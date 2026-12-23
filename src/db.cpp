@@ -44,7 +44,7 @@ private:
 const char* kPlayerCols =
     "steamid,name,first_seen,last_seen,sessions,seconds,note,tags,persona,avatar_url,profile_url,"
     "country,time_created,visibility,vac_bans,game_bans,days_since_ban,community_banned,l4d2_minutes,fetched_at,"
-    "trust,(steamid IN (SELECT steamid FROM friends))";
+    "trust,(steamid IN (SELECT steamid FROM friends)),bans_at,ban_at,later_ban,later_ban_new";
 
 PlayerInfo ReadPlayer(Stmt& q) {
     PlayerInfo p;
@@ -70,6 +70,10 @@ PlayerInfo ReadPlayer(Stmt& q) {
     p.fetchedAt = q.I(19);
     p.trust = (int)q.I(20);
     p.isFriend = q.I(21) != 0;
+    p.bansAt = q.I(22);
+    p.banAt = q.I(23);
+    p.laterBan = q.I(24);
+    p.laterBanNew = q.I(25) != 0;
     return p;
 }
 
@@ -170,7 +174,11 @@ bool Db::Open(const std::string& path) {
     // Columns added after the first release; the error for an existing column is expected.
     for (const char* alter : {"ALTER TABLE players ADD COLUMN trust INTEGER DEFAULT 0",
                               "ALTER TABLE encounters ADD COLUMN game_id INTEGER",
-                              "ALTER TABLE chat ADD COLUMN game_id INTEGER"})
+                              "ALTER TABLE chat ADD COLUMN game_id INTEGER",
+                              "ALTER TABLE players ADD COLUMN bans_at INTEGER DEFAULT 0",
+                              "ALTER TABLE players ADD COLUMN ban_at INTEGER DEFAULT 0",
+                              "ALTER TABLE players ADD COLUMN later_ban INTEGER DEFAULT 0",
+                              "ALTER TABLE players ADD COLUMN later_ban_new INTEGER DEFAULT 0"})
         sqlite3_exec(db_, alter, nullptr, nullptr, nullptr);
     sqlite3_exec(db_, "CREATE INDEX IF NOT EXISTS chat_game ON chat(game_id);", nullptr, nullptr, nullptr);
 
@@ -256,13 +264,72 @@ void Db::SaveProfile(uint64_t sid, const ProfileData& p, int64_t now) {
     if (p.hasHours)
         Stmt(db_, "UPDATE players SET l4d2_minutes=? WHERE steamid=?").Bind(1, p.l4d2Minutes).Bind(2, (int64_t)sid).Run();
     if (!p.hasBans) return;   // fetched_at stays old, so it is asked again
-    Stmt(db_, "UPDATE players SET vac_bans=?, game_bans=?, days_since_ban=?, community_banned=? WHERE steamid=?")
-        .Bind(1, (int64_t)p.vacBans).Bind(2, (int64_t)p.gameBans).Bind(3, (int64_t)p.daysSinceBan)
-        .Bind(4, (int64_t)p.communityBanned).Bind(5, (int64_t)sid).Run();
+    SaveBansLocked(sid, p, now);
     // Something else is missing: show the bans, but date it past the tracker's 24 h so the next meeting fetches again
     int64_t stamp = p.hasSummary && p.hasHours ? now : now - 25 * 3600;
     Stmt(db_, "UPDATE players SET fetched_at=MAX(COALESCE(fetched_at,0),?) WHERE steamid=?")
         .Bind(1, stamp).Bind(2, (int64_t)sid).Run();
+}
+
+// ---------------------------------------------------------------- ban watch
+
+void Db::SaveBansLocked(uint64_t sid, const ProfileData& p, int64_t now) {
+    int64_t firstSeen = 0, vac = 0, game = 0, community = 0, bansAt = 0, banAt = 0, later = 0, laterNew = 0;
+    {
+        Stmt q(db_, "SELECT first_seen,vac_bans,game_bans,community_banned,bans_at,ban_at,later_ban,later_ban_new"
+                    " FROM players WHERE steamid=?");
+        q.Bind(1, (int64_t)sid);
+        if (!q.Row()) return;
+        firstSeen = q.I(0); vac = q.I(1); game = q.I(2); community = q.I(3);
+        bansAt = q.I(4); banAt = q.I(5); later = q.I(6); laterNew = q.I(7);
+    }
+    const int64_t day = 86400;
+    bool dated = p.vacBans > 0 || p.gameBans > 0;   // Steam gives whole days, and none for community bans
+    // One more than at the last check. Profiles from versions before the ban watch (bans_at 0) don't count:
+    // a failed call could leave 0 bans in them.
+    bool more = bansAt > 0 && (p.vacBans > vac || p.gameBans > game || (p.communityBanned && !community));
+    // The ban is up to a day older than the whole days say: only when it is surely from after you met
+    bool afterMeeting = dated && now - (p.daysSinceBan + 1) * day >= firstSeen;
+    if (!dated && !p.communityBanned) {
+        later = laterNew = 0;   // taken back
+    } else if (sid != self_ && (more || (!later && afterMeeting))) {
+        later = now;
+        laterNew = 1;
+    }
+    int64_t newBanAt = dated ? now - p.daysSinceBan * day : 0;
+    // The same ban: keep its day, which would move back and forth with the hour of the check
+    if (banAt && newBanAt && newBanAt - banAt < 2 * day && banAt - newBanAt < 2 * day) newBanAt = banAt;
+    Stmt(db_, "UPDATE players SET vac_bans=?, game_bans=?, days_since_ban=?, community_banned=?, bans_at=?, ban_at=?,"
+              " later_ban=?, later_ban_new=? WHERE steamid=?")
+        .Bind(1, (int64_t)p.vacBans).Bind(2, (int64_t)p.gameBans).Bind(3, (int64_t)p.daysSinceBan)
+        .Bind(4, (int64_t)p.communityBanned).Bind(5, now).Bind(6, newBanAt).Bind(7, later).Bind(8, laterNew)
+        .Bind(9, (int64_t)sid).Run();
+}
+
+std::vector<uint64_t> Db::BansDue(int64_t checkedBefore, int limit) {
+    std::lock_guard<std::mutex> lk(mu_);
+    std::vector<uint64_t> out;
+    Stmt q(db_, "SELECT steamid FROM players WHERE ABS(COALESCE(bans_at,0))<? AND steamid<>? ORDER BY ABS(bans_at) LIMIT ?");
+    q.Bind(1, checkedBefore).Bind(2, (int64_t)self_).Bind(3, (int64_t)limit);
+    while (q.Row()) out.push_back((uint64_t)q.I(0));
+    return out;
+}
+
+void Db::SaveBans(const std::vector<uint64_t>& asked, const std::unordered_map<uint64_t, ProfileData>& answers,
+                  int64_t now) {
+    std::lock_guard<std::mutex> lk(mu_);
+    sqlite3_exec(db_, "BEGIN;", nullptr, nullptr, nullptr);
+    for (uint64_t sid : asked) {
+        auto it = answers.find(sid);
+        if (it != answers.end() && it->second.hasBans) SaveBansLocked(sid, it->second, now);
+        else Stmt(db_, "UPDATE players SET bans_at=CASE WHEN bans_at>0 THEN ?1 ELSE -?1 END WHERE steamid=?2").Bind(1, now).Bind(2, (int64_t)sid).Run();
+    }
+    sqlite3_exec(db_, "COMMIT;", nullptr, nullptr, nullptr);
+}
+
+void Db::MarkLaterBansSeen() {
+    std::lock_guard<std::mutex> lk(mu_);
+    sqlite3_exec(db_, "UPDATE players SET later_ban_new=0 WHERE later_ban_new<>0", nullptr, nullptr, nullptr);
 }
 
 bool Db::SaveNote(uint64_t sid, const std::string& note, const std::string& tags) {

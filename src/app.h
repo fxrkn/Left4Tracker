@@ -12,6 +12,7 @@
 #include <string>
 #include <thread>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include "config.h"
@@ -84,6 +85,9 @@ struct App {
     std::vector<int> historyView;
     bool historyViewDirty = true;
     std::string fetchError;
+    std::vector<PlayerInfo> laterBans;           // banned after you met, newest find first
+    int laterBansNew = 0;                        // of those, not seen in the list yet
+    std::unordered_set<uint64_t> laterBansFresh; // seen now for the first time: marked until you close the tracker
     std::vector<TrackerEvent> events;
     std::vector<ChatEntry> chat;
     char chatSearchBuf[128] = {};
@@ -131,7 +135,8 @@ struct App {
     std::vector<FeatureInfo> features;   // installed features (the features folder, read at startup)
     std::string featureProblems;
     int settingsPage = 0;
-    int historyPage = 0;   // 0 games, 1 players, 2 chat log
+    int historyPage = 0;   // 0 games, 1 players, 2 chat log, 3 banned since
+    int testHistory = -1;  // test builds: the History page to stay on
     int featureSel = 0;    // Settings > Features: the selected feature
     int featureAsk = -1;   // feature whose programs wait for your OK before it turns on
 

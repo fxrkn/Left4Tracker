@@ -103,6 +103,7 @@ void SteamFetcher::SetKey(const std::string& apiKey) {
         key_ = apiKey;
         error_.clear();
         nextFriends_ = 0;
+        nextBans_ = 0;
     }
     cv_.notify_all();   // players queued while there was no key
 }
@@ -174,18 +175,64 @@ void SteamFetcher::FetchFriends(const std::string& key) {
     nextFriends_ = NowUnix() + (ok ? 3600 : 900);
 }
 
+// Bans of up to 100 players, added to `data`. False if Steam didn't answer properly.
+static bool FetchBans(const std::string& key, const std::string& ids, std::unordered_map<uint64_t, ProfileData>& data) {
+    std::string body;
+    DWORD status = 0;
+    if (!HttpGet("https://api.steampowered.com/ISteamUser/GetPlayerBans/v1/?key=" + key + "&steamids=" + ids, body, status) ||
+        status != 200)
+        return false;
+    json j = json::parse(body, nullptr, false);
+    if (!j.is_object() || !j.contains("players")) return false;
+    bool any = false;
+    for (const json& p : j["players"]) {
+        std::string s = JStr(p, "SteamId");
+        if (s.empty() || !p.contains("NumberOfVACBans") || !p.contains("NumberOfGameBans")) continue;
+        ProfileData& d = data[strtoull(s.c_str(), nullptr, 10)];
+        d.hasBans = any = true;
+        d.vacBans = (int)JInt(p, "NumberOfVACBans");
+        d.gameBans = (int)JInt(p, "NumberOfGameBans");
+        d.daysSinceBan = (int)JInt(p, "DaysSinceLastBan");
+        d.communityBanned = JInt(p, "CommunityBanned") != 0;
+    }
+    return any;
+}
+
+static std::string JoinIds(const std::vector<uint64_t>& list) {
+    std::string ids;
+    for (uint64_t sid : list) ids += (ids.empty() ? "" : ",") + std::to_string(sid);
+    return ids;
+}
+
+// Ban watch: everyone you ever met is asked again once a day, 100 at a time.
+void SteamFetcher::CheckBans(const std::string& key) {
+    int64_t now = NowUnix();
+    std::vector<uint64_t> due = db_->BansDue(now - 24 * 3600, 100);
+    int64_t next = now + 1800;   // nobody is due: look again later
+    if (!due.empty()) {
+        std::unordered_map<uint64_t, ProfileData> data;
+        bool ok = FetchBans(key, JoinIds(due), data);
+        if (ok) db_->SaveBans(due, data, NowUnix());
+        next = now + (ok ? 2 : 900);
+    }
+    std::lock_guard<std::mutex> lk(mu_);
+    nextBans_ = next;
+}
+
 void SteamFetcher::Run() {
     const std::string api = "https://api.steampowered.com";
     while (running_) {
         {
             std::string key;
-            bool due = false;
+            bool due = false, bansDue = false;
             {
                 std::lock_guard<std::mutex> lk(mu_);
                 due = selfId_ && !key_.empty() && NowUnix() >= nextFriends_;
+                bansDue = !key_.empty() && NowUnix() >= nextBans_;
                 key = key_;
             }
             if (due) FetchFriends(key);
+            if (bansDue && running_) CheckBans(key);
         }
         std::vector<uint64_t> batch;
         std::string key;
@@ -204,8 +251,7 @@ void SteamFetcher::Run() {
             key = key_;
         }
 
-        std::string ids;
-        for (uint64_t sid : batch) ids += (ids.empty() ? "" : ",") + std::to_string(sid);
+        std::string ids = JoinIds(batch);
 
         std::unordered_map<uint64_t, ProfileData> data;
         std::string err;
@@ -234,23 +280,7 @@ void SteamFetcher::Run() {
             err = Fmt(text.c_str(), (int)status);
         }
 
-        if (err.empty() &&
-            HttpGet(api + "/ISteamUser/GetPlayerBans/v1/?key=" + key + "&steamids=" + ids, body, status) &&
-            status == 200) {
-            json j = json::parse(body, nullptr, false);
-            if (!j.is_discarded() && j.contains("players")) {
-                for (const json& p : j["players"]) {
-                    std::string s = JStr(p, "SteamId");
-                    if (s.empty() || !p.contains("NumberOfVACBans") || !p.contains("NumberOfGameBans")) continue;
-                    ProfileData& d = data[strtoull(s.c_str(), nullptr, 10)];
-                    d.hasBans = true;
-                    d.vacBans = (int)JInt(p, "NumberOfVACBans");
-                    d.gameBans = (int)JInt(p, "NumberOfGameBans");
-                    d.daysSinceBan = (int)JInt(p, "DaysSinceLastBan");
-                    d.communityBanned = JInt(p, "CommunityBanned") != 0;
-                }
-            }
-        }
+        if (err.empty()) FetchBans(key, ids, data);
 
         if (err.empty()) {
             for (auto& [sid, d] : data) {

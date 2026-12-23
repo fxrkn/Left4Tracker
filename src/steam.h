@@ -36,9 +36,11 @@ public:
 private:
     void Run();
     void FetchFriends(const std::string& key);
+    void CheckBans(const std::string& key);
     Db* db_ = nullptr;
     uint64_t selfId_ = 0;
     int64_t nextFriends_ = 0;
+    int64_t nextBans_ = 0;         // ban watch: when to ask for the next players
     std::string friendsStatus_;
     std::thread thread_;
     std::atomic<bool> running_{false};

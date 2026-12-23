@@ -471,6 +471,18 @@ static void RefreshData(App& a, bool force = false) {
     a.currentGameFound = a.lobby.gameId && a.db.GetGame(a.lobby.gameId, a.currentGame);
     a.history = a.db.ListPlayers();
     a.historyViewDirty = true;
+    a.laterBans.clear();
+    int laterNew = 0;
+    for (const PlayerInfo& p : a.history) {
+        if (!p.laterBan) continue;
+        a.laterBans.push_back(p);
+        laterNew += p.laterBanNew;
+    }
+    std::stable_sort(a.laterBans.begin(), a.laterBans.end(), [](const PlayerInfo& x, const PlayerInfo& y) {
+        return x.laterBan != y.laterBan ? x.laterBan > y.laterBan : x.banAt > y.banAt;
+    });
+    if (laterNew > a.laterBansNew) Toast(a, Fmt(T("%d player(s) banned since you met them: see History."), laterNew));
+    a.laterBansNew = laterNew;
     a.games = a.db.ListGames(1000);
     a.events = a.tracker->Events();
     a.chat = a.db.GetChat(0, Trim(a.chatSearchBuf), a.chatLimit);
@@ -893,12 +905,15 @@ static void DrawDetail(App& a) {
         if (p.fetchedAt == 0) ImGui::TextDisabled(T("not fetched yet"));
         else ImGui::Text("%s", p.visibility == 3 ? T("Public") : T("Private"));
         row(T("Bans"));
-        if (p.fetchedAt == 0) ImGui::TextDisabled("-");
+        if (p.fetchedAt == 0 && p.bansAt <= 0) ImGui::TextDisabled("-");
         else if (!IsBanned(p)) ImGui::TextColored(kGreen, T("Clean"));
         else {
             ImGui::TextColored(kRed, T("%d VAC, %d game ban(s)%s"), p.vacBans, p.gameBans,
                                p.communityBanned ? T(", community ban") : "");
-            if (p.daysSinceBan > 0) ImGui::TextDisabled(T("last ban %d days ago"), p.daysSinceBan);
+            // Counted from the ban's day: the number Steam gave gets old
+            int days = p.banAt ? (int)((NowUnix() - p.banAt) / 86400) : p.daysSinceBan;
+            if (days > 0) ImGui::TextDisabled(T("last ban %d days ago"), days);
+            if (p.laterBan) ImGui::TextColored(kYellow, T("banned after you met"));
         }
         row(T("Profile data"));
         ImGui::TextDisabled("%s", p.fetchedAt ? FormatAgo(p.fetchedAt).c_str() : "-");
@@ -1287,7 +1302,7 @@ static void DrawHistory(App& a) {
             ImGui::TableNextColumn(); CenterTextInRow(rowH); ImGui::Text("%s", FormatDay(p.firstSeen).c_str());
             ImGui::TableNextColumn(); CenterTextInRow(rowH); ImGui::Text("%s", HoursText(p).c_str());
             ImGui::TableNextColumn(); CenterTextInRow(rowH);
-            if (p.fetchedAt == 0) ImGui::TextDisabled("-");
+            if (p.fetchedAt == 0 && p.bansAt <= 0) ImGui::TextDisabled("-");
             else if (IsBanned(p)) ImGui::TextColored(kRed, T("%d VAC / %d"), p.vacBans, p.gameBans);
             else ImGui::TextColored(kGreen, T("none"));
             ImGui::TableNextColumn(); CenterTextInRow(rowH);
@@ -1304,6 +1319,83 @@ static void DrawHistory(App& a) {
         }
     }
     ImGui::EndTable();
+}
+
+// Players who got a ban after you first met them.
+static void DrawLaterBans(App& a) {
+    if (a.laterBansNew > 0) {   // looking at the list is seeing them; the new ones stay marked for now
+        for (const PlayerInfo& p : a.laterBans)
+            if (p.laterBanNew) a.laterBansFresh.insert(p.steamId);
+        a.db.MarkLaterBansSeen();
+        a.laterBansNew = 0;
+        for (PlayerInfo& p : a.laterBans) p.laterBanNew = false;
+    }
+    ImGui::TextDisabled(T("%d players banned after you met them"), (int)a.laterBans.size());
+    ImGui::PushTextWrapPos(0.0f);
+    ImGui::TextDisabled(T("Steam is asked once a day about everyone you met. It doesn't say which game a ban is from, so it can "
+                          "be another one than Left 4 Dead 2."));
+    ImGui::PopTextWrapPos();
+    if (a.cfg.apiKey.empty()) ImGui::TextColored(kYellow, T("Needs the Steam API key (Settings > Steam)."));
+    ImGui::Spacing();
+    if (a.laterBans.empty()) return;
+
+    const float rowH = S(28);
+    ImGuiTableFlags flags = ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_ScrollY |
+                            ImGuiTableFlags_Resizable;
+    if (!ImGui::BeginTable("laterbans", 6, flags)) return;
+    ImGui::TableSetupScrollFreeze(0, 1);
+    ImGui::TableSetupColumn(T("Player"), ImGuiTableColumnFlags_WidthStretch);
+    ImGui::TableSetupColumn(T("Banned"), ImGuiTableColumnFlags_WidthFixed);
+    ImGui::TableSetupColumn(T("Last met"), ImGuiTableColumnFlags_WidthFixed);
+    ImGui::TableSetupColumn(T("Games"), ImGuiTableColumnFlags_WidthFixed);
+    ImGui::TableSetupColumn(T("Bans"), ImGuiTableColumnFlags_WidthFixed);
+    ImGui::TableSetupColumn(T("Tags / note"), ImGuiTableColumnFlags_WidthStretch, 0.7f);
+    ImGui::TableHeadersRow();
+    ImGuiListClipper clipper;
+    clipper.Begin((int)a.laterBans.size(), rowH);
+    uint64_t open = 0;   // after the loop: Select refreshes the list
+    while (clipper.Step()) {
+        for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row) {
+            const PlayerInfo& p = a.laterBans[row];
+            ImGui::PushID((void*)(intptr_t)p.steamId);
+            ImGui::TableNextRow(0, rowH);
+            ImGui::TableNextColumn();
+            ImVec2 cursor = ImGui::GetCursorPos();
+            if (ImGui::Selectable("##row", a.selected == p.steamId,
+                                  ImGuiSelectableFlags_SpanAllColumns | ImGuiSelectableFlags_AllowOverlap, ImVec2(0, rowH)))
+                open = p.steamId;
+            ImGui::SetCursorPos(cursor);
+            DrawAvatar(a, p.steamId, p.avatarUrl, rowH);
+            ImGui::SameLine();
+            CenterTextInRow(rowH);
+            float textY = ImGui::GetCursorPosY();
+            ImGui::TextUnformatted(p.name.c_str());
+            if (a.laterBansFresh.count(p.steamId)) {
+                ImGui::SameLine();
+                ImGui::SetCursorPosY(textY);
+                ImGui::TextColored(kYellow, "%s", T("NEW"));
+            }
+            // A community ban has no date: then the day the tracker noticed it
+            ImGui::TableNextColumn(); CenterTextInRow(rowH);
+            int64_t when = p.banAt ? p.banAt : p.laterBan;
+            ImGui::TextUnformatted(FormatDay(when).c_str());
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", FormatAgo(when).c_str());
+            ImGui::TableNextColumn(); CenterTextInRow(rowH);
+            ImGui::TextUnformatted(FormatDay(p.lastSeen).c_str());
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", FormatAgo(p.lastSeen).c_str());
+            ImGui::TableNextColumn(); CenterTextInRow(rowH); ImGui::Text("%d", p.sessions);
+            ImGui::TableNextColumn(); CenterTextInRow(rowH);
+            ImGui::TextColored(kRed, T("%d VAC, %d game ban(s)%s"), p.vacBans, p.gameBans,
+                               p.communityBanned ? T(", community ban") : "");
+            ImGui::TableNextColumn(); CenterTextInRow(rowH);
+            if (p.trust) { ImGui::TextColored(TrustColor(p.trust), "%s", TrustLabel(p.trust)); ImGui::SameLine(); }
+            if (!p.tags.empty()) { ImGui::TextColored(kYellow, "%s", p.tags.c_str()); ImGui::SameLine(); }
+            ImGui::TextDisabled("%s", p.note.empty() && p.tags.empty() && !p.trust ? "-" : p.note.c_str());
+            ImGui::PopID();
+        }
+    }
+    ImGui::EndTable();
+    if (open) Select(a, open);
 }
 
 // ---------------------------------------------------------------- Games tab
@@ -2049,6 +2141,7 @@ static void DrawUi(App& a) {
         if (GetEnvironmentVariableA("TRACKER_TEST_TAB", buf, sizeof(buf))) a.switchTab = atoi(buf);
         if (a.switchTab == 5) a.switchFeature = "lobbies";   // 5: the lobbies feature's tab
         if (GetEnvironmentVariableA("TRACKER_TEST_FEATURE", buf, sizeof(buf))) a.switchFeature = buf;
+        if (GetEnvironmentVariableA("TRACKER_TEST_HISTORY", buf, sizeof(buf))) a.testHistory = atoi(buf);
         if (GetEnvironmentVariableA("TRACKER_TEST_PAGE", buf, sizeof(buf))) a.settingsPage = atoi(buf);
         if (GetEnvironmentVariableA("TRACKER_TEST_ASK", buf, sizeof(buf))) a.featureAsk = atoi(buf);   // "allow its programs?"
         if (GetEnvironmentVariableA("TRACKER_TEST_GAME", buf, sizeof(buf))) SelectGame(a, _atoi64(buf));
@@ -2095,7 +2188,13 @@ static void DrawUi(App& a) {
         auto tabFlags = [&](int tab) { return a.switchTab == tab ? ImGuiTabItemFlags_SetSelected : 0; };
         // Games, players and the chat log are pages of History
         if (a.switchTab >= 1 && a.switchTab <= 3) a.historyPage = a.switchTab - 1;
-        bool historyTab = ImGui::BeginTabItem(T("History###history"), nullptr,
+#ifdef UI_TEST
+        if (a.testHistory >= 0) a.historyPage = a.testHistory;
+#endif
+        std::string newBans = a.laterBansNew ? " (" + std::to_string(a.laterBansNew) + ")" : "";
+        std::string historyLabel = T("History###history");
+        historyLabel.insert(std::min(historyLabel.find("###"), historyLabel.size()), newBans);
+        bool historyTab = ImGui::BeginTabItem(historyLabel.c_str(), nullptr,
                                               a.switchTab >= 1 && a.switchTab <= 3 ? ImGuiTabItemFlags_SetSelected : 0);
         if (historyTab) ImGui::EndTabItem();
         // Tabs of the features that are on
@@ -2130,10 +2229,12 @@ static void DrawUi(App& a) {
             ImGui::EndChild();
         } else {
             if (historyTab) {
-                static const char* kHistoryPages[] = {N_("Games"), N_("Players"), N_("Chat log")};
+                static const char* kHistoryPages[] = {N_("Games"), N_("Players"), N_("Chat log"), N_("Banned since")};
                 ImGui::BeginChild("historypages", ImVec2(S(150), 0), ImGuiChildFlags_Borders);
-                for (int i = 0; i < IM_ARRAYSIZE(kHistoryPages); ++i)
-                    if (ImGui::Selectable(T(kHistoryPages[i]), a.historyPage == i)) a.historyPage = i;
+                for (int i = 0; i < IM_ARRAYSIZE(kHistoryPages); ++i) {
+                    std::string label = T(kHistoryPages[i]) + (i == 3 ? newBans : "") + "###page" + std::to_string(i);
+                    if (ImGui::Selectable(label.c_str(), a.historyPage == i)) a.historyPage = i;
+                }
                 ImGui::EndChild();
                 ImGui::SameLine();
             }
@@ -2159,6 +2260,8 @@ static void DrawUi(App& a) {
                 DrawGames(a);
             } else if (a.historyPage == 2) {
                 DrawChat(a);
+            } else if (a.historyPage == 3) {
+                DrawLaterBans(a);
             } else {
                 DrawHistory(a);
             }

@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <mutex>
 #include <string>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -34,6 +35,11 @@ struct PlayerInfo {
     bool communityBanned = false;
     int64_t l4d2Minutes = -1;    // -1: unknown / private
     int64_t fetchedAt = 0;
+    // Ban watch: bans are asked again every day, also for players you don't meet any more
+    int64_t bansAt = 0;          // last time Steam was asked (0: never; negative: asked, but it never told)
+    int64_t banAt = 0;           // day of the last VAC / game ban (0: none, or not known)
+    int64_t laterBan = 0;        // when the tracker noticed a ban from after you first met (0: none)
+    bool laterBanNew = false;    // you haven't seen it in the list yet
 };
 
 // Encounters from before games were tracked (kept so old history stays visible).
@@ -121,6 +127,11 @@ public:
     int64_t StartEncounter(uint64_t sid, const std::string& server, const std::string& map, int64_t now, int64_t gameId);
     void ExtendEncounter(int64_t encId, uint64_t sid, const std::string& map, int64_t now, int64_t addSeconds);
     void SaveProfile(uint64_t sid, const ProfileData& p, int64_t now);
+    // Ban watch: players (not you) whose bans were last asked before `checkedBefore`, longest ago first.
+    std::vector<uint64_t> BansDue(int64_t checkedBefore, int limit);
+    // Steam's answer for the players in `asked`; one it left out is only marked as asked.
+    void SaveBans(const std::vector<uint64_t>& asked, const std::unordered_map<uint64_t, ProfileData>& answers, int64_t now);
+    void MarkLaterBansSeen();
     // false when the write failed
     bool SaveNote(uint64_t sid, const std::string& note, const std::string& tags);
     bool SaveTrust(uint64_t sid, int trust);
@@ -171,6 +182,7 @@ public:
     bool ImportBackup(const std::string& path, int& count, std::string& error);
 
 private:
+    void SaveBansLocked(uint64_t sid, const ProfileData& p, int64_t now);
     sqlite3* db_ = nullptr;
     std::mutex mu_;
     uint64_t self_ = 0;
