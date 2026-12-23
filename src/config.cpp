@@ -1,6 +1,7 @@
 #include "config.h"
 #include "util.h"
 
+#include <algorithm>
 #include <fstream>
 
 // Settings of the old "server tools" feature, now the lobbies feature's.
@@ -40,6 +41,7 @@ bool LoadConfig(const std::string& path, Config& cfg) {
         }
         else if (key == "language") cfg.language = val.empty() ? "en" : val;
         else if (key == "auto_leave_blocked") cfg.autoLeaveBlocked = val == "1";
+        else if (key == "ban_check_days") cfg.banCheckDays = atoi(val.c_str());
         else if (key == "avatar_days") cfg.avatarDays = atoi(val.c_str());
         else if (key.find('.') != std::string::npos) cfg.features[key] = val;   // a feature's setting
         else if (const char* renamed = OldFeatureKey(key)) {
@@ -72,6 +74,7 @@ bool LoadConfig(const std::string& path, Config& cfg) {
     if (cfg.netconPort <= 0 || cfg.netconPort > 65535) cfg.netconPort = 2121;
     if (cfg.pollSeconds < 2) cfg.pollSeconds = 2;
     if (cfg.avatarDays < 0) cfg.avatarDays = 0;
+    cfg.banCheckDays = std::clamp(cfg.banCheckDays, 0, 365);
     return true;
 }
 
@@ -89,6 +92,8 @@ bool SaveConfig(const std::string& path, const Config& cfg) {
         << "# Left 4 Dead 2 folder for map names and pictures (empty: found through Steam)\n"
         << "game_dir=" << cfg.gameDir << "\n"
         << "detail_open=" << (cfg.detailOpen ? 1 : 0) << "\n"
+        << "# Ask Steam again about the bans of everyone you met, every this many days (0: never)\n"
+        << "ban_check_days=" << cfg.banCheckDays << "\n"
         << "# Avatars of players not seen for this many days are removed (0: keep all)\n"
         << "avatar_days=" << cfg.avatarDays << "\n"
         << "# Theme name: Tracker or Source (built in), or one from the themes folder\n"

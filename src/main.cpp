@@ -1332,10 +1332,10 @@ static void DrawLaterBans(App& a) {
     }
     ImGui::TextDisabled(T("%d players banned after you met them"), (int)a.laterBans.size());
     ImGui::PushTextWrapPos(0.0f);
-    ImGui::TextDisabled(T("Steam is asked once a day about everyone you met. It doesn't say which game a ban is from, so it can "
-                          "be another one than Left 4 Dead 2."));
+    ImGui::TextDisabled(T("Steam doesn't say which game a ban is from, so it can be another one than Left 4 Dead 2."));
     ImGui::PopTextWrapPos();
     if (a.cfg.apiKey.empty()) ImGui::TextColored(kYellow, T("Needs the Steam API key (Settings > Steam)."));
+    else if (a.cfg.banCheckDays == 0) ImGui::TextColored(kYellow, T("The regular ban check is off (Settings > Steam)."));
     ImGui::Spacing();
     if (a.laterBans.empty()) return;
 
@@ -1750,6 +1750,31 @@ static void DrawSettingsSteam(App& a) {
         a.fetcher.RefreshFriendsSoon();
         Toast(a, T("Reloading the friends list..."));
     }
+
+    ImGui::SeparatorText(T("Ban check"));
+    static const int kDays[] = {0, 1, 3, 7, 30};
+    static const char* kDayNames[] = {N_("Never"), N_("Every day"), N_("Every 3 days"), N_("Every week"), N_("Every month")};
+    int sel = 0;   // a number typed into config.ini shows as the nearest shorter one
+    for (int i = 0; i < IM_ARRAYSIZE(kDays); ++i)
+        if (a.cfg.banCheckDays >= kDays[i]) sel = i;
+    ImGui::SetNextItemWidth(S(200));
+    if (ComboT("##bancheck", &sel, kDayNames, IM_ARRAYSIZE(kDays))) {
+        a.cfg.banCheckDays = kDays[sel];
+        a.fetcher.SetBanCheckDays(a.cfg.banCheckDays);
+        SaveConfigSoon(a);
+    }
+    ImGui::SameLine();
+    ImGui::BeginDisabled(a.cfg.apiKey.empty());
+    if (ImGui::Button(T("Check now"))) {
+        a.fetcher.CheckBansNow();
+        Toast(a, T("Asking Steam about everyone you met..."));
+    }
+    ImGui::EndDisabled();
+    ImGui::PushTextWrapPos(0.0f);
+    ImGui::TextDisabled(T("Asks Steam again about the bans of everyone in your history while the tracker is open. Players banned "
+                          "after you met them are listed in History > Banned since."));
+    ImGui::PopTextWrapPos();
+    if (a.cfg.apiKey.empty()) ImGui::TextColored(kYellow, "%s", T("Needs the API key"));
 }
 
 static void DrawSettingsAppearance(App& a) {
@@ -2595,6 +2620,7 @@ int main() {
 
     a.selfId = GetSelfSteamId();
     a.db.SetSelf(a.selfId);
+    a.fetcher.SetBanCheckDays(a.cfg.banCheckDays);
     a.fetcher.Start(&a.db, a.cfg.apiKey, a.selfId);
     // You're a player too: your row is there from the start, with your Steam profile
     if (a.selfId) {

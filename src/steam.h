@@ -31,6 +31,8 @@ public:
     std::string LastError();
     size_t Pending();
     void RefreshFriendsSoon();
+    void SetBanCheckDays(int days);   // ban watch: how often everyone is asked again (0: never)
+    void CheckBansNow();              // everyone once, also when it is off
     std::string FriendsStatus();
 
 private:
@@ -40,6 +42,8 @@ private:
     Db* db_ = nullptr;
     uint64_t selfId_ = 0;
     int64_t nextFriends_ = 0;
+    int banDays_ = 1;
+    int64_t bansNow_ = 0;          // CheckBansNow was asked for at this time (0: no, or done)
     int64_t nextBans_ = 0;         // ban watch: when to ask for the next players
     std::string friendsStatus_;
     std::thread thread_;

@@ -10,6 +10,7 @@ struct Config {
     bool alwaysOnTop = true;
     std::string gameDir;          // "Left 4 Dead 2" folder; empty = find it through Steam
     bool detailOpen = true;       // player detail panel on the left
+    int banCheckDays = 1;         // ask Steam again about the bans of everyone you met, every this many days; 0 = never
     int avatarDays = 180;         // avatars of players not seen for this long are dropped; 0 = keep all
     std::string theme = "Tracker"; // theme name: built-in Tracker or Source, or one from themes\*.ini
     std::string language = "en";  // en (built in) or a locales\*.po file name

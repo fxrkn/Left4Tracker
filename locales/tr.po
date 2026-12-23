@@ -111,7 +111,7 @@ msgstr "SEN"
 msgid ": (wrote something the game can't show: letters like ş ğ ı)"
 msgstr ": (oyunun gösteremediği bir şey yazdı: ş ğ ı gibi harfler)"
 
-#: src/hud.cpp:357 src/main.cpp:2101
+#: src/hud.cpp:357 src/main.cpp:2126
 msgid "L4D2 Tracker"
 msgstr "L4D2 Tracker"
 
@@ -136,11 +136,11 @@ msgstr "Bağlanılıyor:"
 msgid "NEW"
 msgstr "YENİ"
 
-#: src/luahost.cpp:483 src/main.cpp:2034
+#: src/luahost.cpp:483 src/main.cpp:2059
 msgid "This feature stopped because of an error in its script:"
 msgstr "Bu özellik, betiğindeki bir hata yüzünden durdu:"
 
-#: src/luahost.cpp:488 src/main.cpp:2038
+#: src/luahost.cpp:488 src/main.cpp:2063
 msgid "Start it again"
 msgstr "Yeniden başlat"
 
@@ -636,11 +636,11 @@ msgstr "Ara: isim, SteamID, etiket, not"
 msgid "%d / %d players"
 msgstr "%d / %d oyuncu"
 
-#: src/main.cpp:1254 src/main.cpp:2071
+#: src/main.cpp:1254 src/main.cpp:2096
 msgid "Export CSV"
 msgstr "CSV dışa aktar"
 
-#: src/main.cpp:1262 src/main.cpp:1350 src/main.cpp:1494 src/main.cpp:2232
+#: src/main.cpp:1262 src/main.cpp:1350 src/main.cpp:1494 src/main.cpp:2257
 msgid "Games"
 msgstr "Oyunlar"
 
@@ -667,12 +667,16 @@ msgid "%d players banned after you met them"
 msgstr "Karşılaşmanızdan sonra banlanan %d oyuncu"
 
 #: src/main.cpp:1335
-msgid "Steam is asked once a day about everyone you met. It doesn't say which game a ban is from, so it can be another one than Left 4 Dead 2."
-msgstr "Karşılaştığın herkes günde bir kez Steam'e sorulur. Steam banın hangi oyundan olduğunu söylemez, yani Left 4 Dead 2 dışında bir oyundan da olabilir."
+msgid "Steam doesn't say which game a ban is from, so it can be another one than Left 4 Dead 2."
+msgstr "Steam banın hangi oyundan olduğunu söylemez, yani Left 4 Dead 2 dışında bir oyundan da olabilir."
 
-#: src/main.cpp:1338
+#: src/main.cpp:1337
 msgid "Needs the Steam API key (Settings > Steam)."
 msgstr "Steam API anahtarı gerekiyor (Ayarlar > Steam)."
+
+#: src/main.cpp:1338
+msgid "The regular ban check is off (Settings > Steam)."
+msgstr "Düzenli ban kontrolü kapalı (Ayarlar > Steam)."
 
 #: src/main.cpp:1348
 msgid "Banned"
@@ -686,7 +690,7 @@ msgstr "Sunucu"
 msgid "Length"
 msgstr "Süre"
 
-#: src/main.cpp:1415 src/main.cpp:2232
+#: src/main.cpp:1415 src/main.cpp:2257
 msgid "Players"
 msgstr "Oyuncular"
 
@@ -801,23 +805,23 @@ msgstr "Oyun ve konsol"
 msgid "Steam"
 msgstr "Steam"
 
-#: src/main.cpp:1657 src/main.cpp:1756
+#: src/main.cpp:1657 src/main.cpp:1781
 msgid "Appearance"
 msgstr "Görünüm"
 
-#: src/main.cpp:1657 src/main.cpp:1849 src/main.cpp:2336
+#: src/main.cpp:1657 src/main.cpp:1874 src/main.cpp:2361
 msgid "Mini HUD"
 msgstr "Mini HUD"
 
-#: src/main.cpp:1658 src/main.cpp:1871
+#: src/main.cpp:1658 src/main.cpp:1896
 msgid "Hotkeys"
 msgstr "Kısayollar"
 
-#: src/main.cpp:1658 src/main.cpp:1898
+#: src/main.cpp:1658 src/main.cpp:1923
 msgid "Features"
 msgstr "Özellikler"
 
-#: src/main.cpp:1658 src/main.cpp:2067
+#: src/main.cpp:1658 src/main.cpp:2092
 msgid "Data"
 msgstr "Veri"
 
@@ -911,7 +915,7 @@ msgstr "Arkadaşlar"
 msgid "Steam isn't running"
 msgstr "Steam çalışmıyor"
 
-#: src/main.cpp:1745
+#: src/main.cpp:1745 src/main.cpp:1777
 msgid "Needs the API key"
 msgstr "API anahtarı gerekli"
 
@@ -927,347 +931,383 @@ msgstr "Arkadaşları yenile"
 msgid "Reloading the friends list..."
 msgstr "Arkadaş listesi yenileniyor..."
 
-#: src/main.cpp:1757
+#: src/main.cpp:1754
+msgid "Ban check"
+msgstr "Ban kontrolü"
+
+#: src/main.cpp:1756
+msgid "Never"
+msgstr "Hiçbir zaman"
+
+#: src/main.cpp:1756
+msgid "Every day"
+msgstr "Her gün"
+
+#: src/main.cpp:1756
+msgid "Every 3 days"
+msgstr "3 günde bir"
+
+#: src/main.cpp:1756
+msgid "Every week"
+msgstr "Haftada bir"
+
+#: src/main.cpp:1756
+msgid "Every month"
+msgstr "Ayda bir"
+
+#: src/main.cpp:1768
+msgid "Check now"
+msgstr "Şimdi kontrol et"
+
+#: src/main.cpp:1770
+msgid "Asking Steam about everyone you met..."
+msgstr "Karşılaştığın herkes Steam'e soruluyor..."
+
+#: src/main.cpp:1774
+msgid "Asks Steam again about the bans of everyone in your history while the tracker is open. Players banned after you met them are listed in History > Banned since."
+msgstr "Tracker açıkken geçmişindeki herkesin banlarını Steam'e yeniden sorar. Karşılaşmanızdan sonra banlananlar Geçmiş > Sonradan ban sayfasında listelenir."
+
+#: src/main.cpp:1782
 msgid "Language"
 msgstr "Dil"
 
-#: src/main.cpp:1776
+#: src/main.cpp:1801
 msgid "Reload languages"
 msgstr "Dilleri yeniden yükle"
 
-#: src/main.cpp:1779
+#: src/main.cpp:1804
 #, c-format
 msgid "%d languages loaded."
 msgstr "%d dil yüklendi."
 
-#: src/main.cpp:1782
+#: src/main.cpp:1807
 msgid "Open locales folder"
 msgstr "Dil klasörünü aç"
 
-#: src/main.cpp:1788
+#: src/main.cpp:1813
 msgid "Theme"
 msgstr "Tema"
 
-#: src/main.cpp:1829
+#: src/main.cpp:1854
 msgid "Reload themes"
 msgstr "Temaları yeniden yükle"
 
-#: src/main.cpp:1832
+#: src/main.cpp:1857
 #, c-format
 msgid "%d themes loaded."
 msgstr "%d tema yüklendi."
 
-#: src/main.cpp:1835
+#: src/main.cpp:1860
 msgid "Open themes folder"
 msgstr "Tema klasörünü aç"
 
-#: src/main.cpp:1841
+#: src/main.cpp:1866
 msgid "Window"
 msgstr "Pencere"
 
-#: src/main.cpp:1842
+#: src/main.cpp:1867
 msgid "Always on top"
 msgstr "Her zaman üstte"
 
-#: src/main.cpp:1851
+#: src/main.cpp:1876
 msgid "Show the mini HUD over the game"
 msgstr "Mini HUD'u oyunun üstünde göster"
 
-#: src/main.cpp:1852
+#: src/main.cpp:1877
 msgid "Always visible"
 msgstr "Her zaman görünür"
 
-#: src/main.cpp:1852
+#: src/main.cpp:1877
 msgid "Pop up on events"
 msgstr "Olay olunca açılsın"
 
-#: src/main.cpp:1854
+#: src/main.cpp:1879
 msgid "Mode"
 msgstr "Mod"
 
-#: src/main.cpp:1855
+#: src/main.cpp:1880
 msgid "Top left"
 msgstr "Sol üst"
 
-#: src/main.cpp:1855
+#: src/main.cpp:1880
 msgid "Top right"
 msgstr "Sağ üst"
 
-#: src/main.cpp:1855
+#: src/main.cpp:1880
 msgid "Bottom left"
 msgstr "Sol alt"
 
-#: src/main.cpp:1855
+#: src/main.cpp:1880
 msgid "Bottom right"
 msgstr "Sağ alt"
 
-#: src/main.cpp:1857
+#: src/main.cpp:1882
 msgid "Corner"
 msgstr "Köşe"
 
-#: src/main.cpp:1859
+#: src/main.cpp:1884
 msgid "Background opacity"
 msgstr "Arka plan opaklığı"
 
-#: src/main.cpp:1861
+#: src/main.cpp:1886
 msgid "Event duration (s)"
 msgstr "Olay süresi (sn)"
 
-#: src/main.cpp:1863
+#: src/main.cpp:1888
 msgid "Max events"
 msgstr "En fazla olay"
 
-#: src/main.cpp:1864
+#: src/main.cpp:1889
 msgid "Show the player list"
 msgstr "Oyuncu listesini göster"
 
-#: src/main.cpp:1866
+#: src/main.cpp:1891
 msgid "Show chat"
 msgstr "Sohbeti göster"
 
-#: src/main.cpp:1883
+#: src/main.cpp:1908
 msgid "Press a key...  (Esc cancels)"
 msgstr "Bir tuşa bas...  (Esc iptal eder)"
 
-#: src/main.cpp:1889
+#: src/main.cpp:1914
 msgid "taken by another program, pick another key"
 msgstr "başka bir program kullanıyor, başka bir tuş seç"
 
-#: src/main.cpp:1893
+#: src/main.cpp:1918
 msgid "Show / hide this window"
 msgstr "Bu pencereyi göster / gizle"
 
-#: src/main.cpp:1894
+#: src/main.cpp:1919
 msgid "Show / hide the mini HUD"
 msgstr "Mini HUD'u göster / gizle"
 
-#: src/main.cpp:1899
+#: src/main.cpp:1924
 msgid "Open features folder"
 msgstr "Özellikler klasörünü aç"
 
-#: src/main.cpp:1904
+#: src/main.cpp:1929
 msgid "To add a feature, put its folder in there and restart the tracker."
 msgstr "Özellik eklemek için klasörünü buraya koy ve tracker'ı yeniden başlat."
 
-#: src/main.cpp:1908
+#: src/main.cpp:1933
 msgid "No features installed."
 msgstr "Kurulu özellik yok."
 
-#: src/main.cpp:1923
+#: src/main.cpp:1948
 msgid "On"
 msgstr "Açık"
 
-#: src/main.cpp:1924
+#: src/main.cpp:1949
 msgid "Feature"
 msgstr "Özellik"
 
-#: src/main.cpp:1925
+#: src/main.cpp:1950
 msgid "Description"
 msgstr "Açıklama"
 
-#: src/main.cpp:1957
+#: src/main.cpp:1982
 msgid "stopped: an error in its script"
 msgstr "durdu: betiğinde bir hata var"
 
-#: src/main.cpp:1965 src/main.cpp:1966 src/main.cpp:1993
+#: src/main.cpp:1990 src/main.cpp:1991 src/main.cpp:2018
 msgid "Allow its programs?"
 msgstr "Programlarına izin verilsin mi?"
 
-#: src/main.cpp:1971
+#: src/main.cpp:1996
 #, c-format
 msgid "%s runs these programs from its folder:"
 msgstr "%s, klasöründeki şu programları çalıştırır:"
 
-#: src/main.cpp:1974
+#: src/main.cpp:1999
 msgid "Scripts can only do what the tracker lets them, programs can do anything a\nprogram on your PC can. Allow them only if you trust whoever made this feature.\nIf a program changes, the tracker asks you again."
 msgstr "Betikler yalnızca tracker'ın izin verdiğini yapabilir, programlar ise bilgisayarındaki\nherhangi bir program gibi her şeyi yapabilir. Sadece bu özelliği yapana güveniyorsan izin ver.\nBir program değişirse tracker sana yeniden sorar."
 
-#: src/main.cpp:1978
+#: src/main.cpp:2003
 msgid "Allow and turn on"
 msgstr "İzin ver ve aç"
 
-#: src/main.cpp:1986
+#: src/main.cpp:2011
 msgid "Cancel"
 msgstr "İptal"
 
-#: src/main.cpp:1999
+#: src/main.cpp:2024
 msgid "What it can do:"
 msgstr "Neler yapabilir:"
 
-#: src/main.cpp:2005
+#: src/main.cpp:2030
 #, c-format
 msgid "Connect to %s"
 msgstr "Şuralara bağlanır: %s"
 
-#: src/main.cpp:2009
+#: src/main.cpp:2034
 msgid "Ask game servers about themselves and who is on them"
 msgstr "Oyun sunucularına bilgilerini ve kimlerin oynadığını sorar"
 
-#: src/main.cpp:2013
+#: src/main.cpp:2038
 msgid "Show what you're playing on your Discord profile"
 msgstr "Discord profilinde ne oynadığını gösterir"
 
-#: src/main.cpp:2020
+#: src/main.cpp:2045
 #, c-format
 msgid "Run programs: %s"
 msgstr "Program çalıştırır: %s"
 
-#: src/main.cpp:2021
+#: src/main.cpp:2046
 msgid "Programs aren't limited like scripts. You allow them when you turn the feature on."
 msgstr "Programlar betikler gibi sınırlı değildir. Özelliği açarken onlara izin verirsin."
 
-#: src/main.cpp:2024
+#: src/main.cpp:2049
 msgid "Nothing outside the tracker"
 msgstr "Tracker'ın dışında hiçbir şey"
 
-#: src/main.cpp:2029
+#: src/main.cpp:2054
 msgid "Turn it on to change its settings."
 msgstr "Ayarlarını değiştirmek için aç."
 
-#: src/main.cpp:2053
+#: src/main.cpp:2078
 #, c-format
 msgid "Script log (%d)"
 msgstr "Betik günlüğü (%d)"
 
-#: src/main.cpp:2068
+#: src/main.cpp:2093
 #, c-format
 msgid "Database: %s"
 msgstr "Veritabanı: %s"
 
-#: src/main.cpp:2069
+#: src/main.cpp:2094
 msgid "Open folder"
 msgstr "Klasörü aç"
 
-#: src/main.cpp:2073
+#: src/main.cpp:2098
 msgid "Back up notes (JSON)"
 msgstr "Notları yedekle (JSON)"
 
-#: src/main.cpp:2075
+#: src/main.cpp:2100
 msgid "Restore backup..."
 msgstr "Yedeği geri yükle..."
 
-#: src/main.cpp:2077
+#: src/main.cpp:2102
 msgid "Avatars"
 msgstr "Avatarlar"
 
-#: src/main.cpp:2085
+#: src/main.cpp:2110
 #, c-format
 msgid "%d avatars, %.1f MB"
 msgstr "%d avatar, %.1f MB"
 
-#: src/main.cpp:2087
+#: src/main.cpp:2112
 msgid "30 days"
 msgstr "30 gün"
 
-#: src/main.cpp:2087
+#: src/main.cpp:2112
 msgid "90 days"
 msgstr "90 gün"
 
-#: src/main.cpp:2087
+#: src/main.cpp:2112
 msgid "180 days"
 msgstr "180 gün"
 
-#: src/main.cpp:2087
+#: src/main.cpp:2112
 msgid "1 year"
 msgstr "1 yıl"
 
-#: src/main.cpp:2087
+#: src/main.cpp:2112
 msgid "Forever"
 msgstr "Süresiz"
 
-#: src/main.cpp:2092
+#: src/main.cpp:2117
 msgid "Keep avatars of players you haven't seen for"
 msgstr "Görmediğin oyuncuların avatarlarını sakla"
 
-#: src/main.cpp:2097
+#: src/main.cpp:2122
 msgid "Friends and players you marked keep theirs. Removed ones download again when needed."
 msgstr "Arkadaşların ve işaretlediğin oyuncularınkiler silinmez. Silinenler gerekince tekrar indirilir."
 
-#: src/main.cpp:2102
+#: src/main.cpp:2127
 #, c-format
 msgid "Version %s"
 msgstr "Sürüm %s"
 
-#: src/main.cpp:2103
+#: src/main.cpp:2128
 msgid "Remembers the players you meet in Left 4 Dead 2."
 msgstr "Left 4 Dead 2'de karşılaştığın oyuncuları hatırlar."
 
-#: src/main.cpp:2104
+#: src/main.cpp:2129
 msgid "Open source under the MIT license. Not affiliated with or endorsed by Valve."
 msgstr "MIT lisanslı açık kaynak. Valve ile bağlantılı değildir, Valve tarafından onaylanmamıştır."
 
-#: src/main.cpp:2179
+#: src/main.cpp:2204
 msgid "<< Player"
 msgstr "<< Oyuncu"
 
-#: src/main.cpp:2179
+#: src/main.cpp:2204
 msgid ">> Player"
 msgstr ">> Oyuncu"
 
-#: src/main.cpp:2183
+#: src/main.cpp:2208
 msgid "Show / hide the player panel"
 msgstr "Oyuncu panelini göster / gizle"
 
-#: src/main.cpp:2185
+#: src/main.cpp:2210
 #, c-format
 msgid "Current game (%d)"
 msgstr "Şu anki oyun (%d)"
 
-#: src/main.cpp:2195
+#: src/main.cpp:2220
 msgid "History"
 msgstr "Geçmiş"
 
-#: src/main.cpp:2215
+#: src/main.cpp:2240
 msgid "Settings"
 msgstr "Ayarlar"
 
-#: src/main.cpp:2232
+#: src/main.cpp:2257
 msgid "Chat log"
 msgstr "Sohbet kaydı"
 
-#: src/main.cpp:2232
+#: src/main.cpp:2257
 msgid "Banned since"
 msgstr "Sonradan ban"
 
-#: src/main.cpp:2255
+#: src/main.cpp:2280
 msgid "Activity"
 msgstr "Etkinlik"
 
-#: src/main.cpp:2334
+#: src/main.cpp:2359
 msgid "Show window"
 msgstr "Pencereyi göster"
 
-#: src/main.cpp:2338
+#: src/main.cpp:2363
 msgid "Exit"
 msgstr "Çıkış"
 
-#: src/main.cpp:2533
+#: src/main.cpp:2558
 msgid "Couldn't open the database (tracker.db)."
 msgstr "Veritabanı açılamadı (tracker.db)."
 
-#: src/steam.cpp:167
+#: src/steam.cpp:179
 #, c-format
 msgid "%d friends loaded"
 msgstr "%d arkadaş yüklendi"
 
-#: src/steam.cpp:172
+#: src/steam.cpp:184
 msgid "friends list is private"
 msgstr "arkadaş listesi gizli"
 
-#: src/steam.cpp:172
+#: src/steam.cpp:184
 msgid "couldn't load the friends list"
 msgstr "arkadaş listesi yüklenemedi"
 
-#: src/steam.cpp:246
+#: src/steam.cpp:265
 msgid "No Steam API key set."
 msgstr "Steam API anahtarı girilmemiş."
 
-#: src/steam.cpp:278
+#: src/steam.cpp:297
 #, c-format
 msgid "Steam API key rejected (HTTP %d)."
 msgstr "Steam API anahtarı reddedildi (HTTP %d)."
 
-#: src/steam.cpp:279
+#: src/steam.cpp:298
 #, c-format
 msgid "Steam API unreachable (HTTP %d)."
 msgstr "Steam API'ye ulaşılamıyor (HTTP %d)."

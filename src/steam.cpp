@@ -132,6 +132,18 @@ void SteamFetcher::RefreshFriendsSoon() {
     nextFriends_ = 0;
 }
 
+void SteamFetcher::SetBanCheckDays(int days) {
+    std::lock_guard<std::mutex> lk(mu_);
+    banDays_ = days;
+    nextBans_ = 0;
+}
+
+void SteamFetcher::CheckBansNow() {
+    std::lock_guard<std::mutex> lk(mu_);
+    bansNow_ = NowUnix();
+    nextBans_ = 0;
+}
+
 std::string SteamFetcher::FriendsStatus() {
     std::lock_guard<std::mutex> lk(mu_);
     return friendsStatus_;
@@ -204,10 +216,16 @@ static std::string JoinIds(const std::vector<uint64_t>& list) {
     return ids;
 }
 
-// Ban watch: everyone you ever met is asked again once a day, 100 at a time.
+// Ban watch: everyone you ever met is asked again every banDays_ days, 100 at a time.
 void SteamFetcher::CheckBans(const std::string& key) {
-    int64_t now = NowUnix();
-    std::vector<uint64_t> due = db_->BansDue(now - 24 * 3600, 100);
+    int64_t now = NowUnix(), asked, before;
+    {
+        std::lock_guard<std::mutex> lk(mu_);
+        asked = bansNow_;
+        before = std::max(asked, banDays_ > 0 ? now - banDays_ * 86400LL : 0);
+        nextBans_ = now + 1800;   // a change of the settings meanwhile sets it back to 0
+    }
+    std::vector<uint64_t> due = db_->BansDue(before, 100);
     int64_t next = now + 1800;   // nobody is due: look again later
     if (!due.empty()) {
         std::unordered_map<uint64_t, ProfileData> data;
@@ -216,7 +234,8 @@ void SteamFetcher::CheckBans(const std::string& key) {
         next = now + (ok ? 2 : 900);
     }
     std::lock_guard<std::mutex> lk(mu_);
-    nextBans_ = next;
+    if (due.empty() && bansNow_ == asked) bansNow_ = 0;
+    if (nextBans_) nextBans_ = next;
 }
 
 void SteamFetcher::Run() {
@@ -228,7 +247,7 @@ void SteamFetcher::Run() {
             {
                 std::lock_guard<std::mutex> lk(mu_);
                 due = selfId_ && !key_.empty() && NowUnix() >= nextFriends_;
-                bansDue = !key_.empty() && NowUnix() >= nextBans_;
+                bansDue = !key_.empty() && (banDays_ > 0 || bansNow_) && NowUnix() >= nextBans_;
                 key = key_;
             }
             if (due) FetchFriends(key);
