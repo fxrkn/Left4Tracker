@@ -13,7 +13,9 @@
 class Db;
 
 // HTTPS GET with WinHTTP; status is the HTTP status code.
-bool HttpGet(const std::string& url, std::string& body, unsigned long& status);
+// followRedirects false: a 3xx comes back as its status. A body over maxBytes fails.
+bool HttpGet(const std::string& url, std::string& body, unsigned long& status, bool followRedirects = true,
+             size_t maxBytes = 64u << 20);
 struct ID3D11Device;
 struct ID3D11ShaderResourceView;
 

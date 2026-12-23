@@ -25,8 +25,10 @@ bool SetLocale(const std::string& code);
 const std::string& CurrentLocale();
 int LocaleGeneration();   // changes when the language changes
 
+// UI thread only (the same goes for the functions above): its pointers and cache aren't guarded.
 const char* T(const char* english);
-// For texts built at run time (std::string).
+// For texts built at run time (std::string). Safe on any thread: background threads use Tr(N_("...")),
+// with arguments Fmt(Tr(N_("...")).c_str(), ...).
 std::string Tr(const std::string& english);
 // printf into a std::string: Fmt(T("%d players"), n). Translations keep the same %s / %d, in the same order.
 std::string Fmt(const char* fmt, ...);

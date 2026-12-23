@@ -81,6 +81,8 @@ struct ProfileData {
     int vacBans = 0, gameBans = 0, daysSinceBan = 0;
     bool communityBanned = false;
     int64_t l4d2Minutes = -1;
+    // What Steam actually answered; SaveProfile keeps the stored values for the rest
+    bool hasSummary = false, hasBans = false, hasHours = false;
 };
 
 struct ChatEntry {
@@ -112,15 +114,16 @@ public:
     bool Open(const std::string& path);
     void SetSelf(uint64_t sid) { self_ = sid; }   // your SteamID: left out of the games' player counts
 
-    // Returns the player's previous name if it just changed (empty otherwise).
     // Adds a player row without a name if there is none (true if it was added).
     bool EnsurePlayer(uint64_t sid, int64_t now);
+    // Returns the player's previous name if it just changed (empty otherwise).
     std::string TouchPlayer(uint64_t sid, const std::string& name, int64_t now);
     int64_t StartEncounter(uint64_t sid, const std::string& server, const std::string& map, int64_t now, int64_t gameId);
     void ExtendEncounter(int64_t encId, uint64_t sid, const std::string& map, int64_t now, int64_t addSeconds);
     void SaveProfile(uint64_t sid, const ProfileData& p, int64_t now);
-    void SaveNote(uint64_t sid, const std::string& note, const std::string& tags);
-    void SaveTrust(uint64_t sid, int trust);
+    // false when the write failed
+    bool SaveNote(uint64_t sid, const std::string& note, const std::string& tags);
+    bool SaveTrust(uint64_t sid, int trust);
 
     int64_t StartGame(const std::string& server, const std::string& hostname, const std::string& campaign,
                       const std::string& map, int64_t now);
@@ -141,11 +144,9 @@ public:
     void AddChat(const ChatEntry& c);
     // sid 0 = everyone; search matches message or name (ASCII case-insensitive).
     std::vector<ChatEntry> GetChat(uint64_t sid, const std::string& search, int limit);
-    int CountChat(uint64_t sid);
 
     // Your Steam friends (steamid64, friend since).
     void SetFriends(const std::vector<std::pair<uint64_t, int64_t>>& friends);
-    int CountFriends();
 
     // Blocked servers. BlockServer updates the name if the ip (or, without ip, the name) is already there.
     void BlockServer(const std::string& ip, const std::string& name, int64_t now);

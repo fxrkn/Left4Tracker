@@ -20,6 +20,8 @@ uint64_t GetSelfSteamId();
 std::string ExeDir();
 std::string ToLowerAscii(std::string s);
 std::string Trim(const std::string& s);
+// Whether a comma separated map list contains `map`.
+bool HasMap(const std::string& list, const std::string& map);
 
 // Console text is mostly UTF-8, but some players' chat arrives in their Windows code page.
 // Keeps valid UTF-8 as is and reads every other byte as Windows-1254 (Turkish, a superset of Latin-1's letters).

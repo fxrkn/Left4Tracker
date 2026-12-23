@@ -51,6 +51,13 @@ void UseThemeFont(const UiFonts& fonts);
 ImVec4 TrustColor(int trust);
 const char* TrustLabel(int trust);
 extern const ImVec4 kFriendColor;
+// Status colours, the same in every theme (HUD, main window, feature packages).
+inline const ImVec4 kGreen(0.40f, 0.85f, 0.45f, 1.0f);
+inline const ImVec4 kRed(1.00f, 0.38f, 0.35f, 1.0f);
+inline const ImVec4 kYellow(1.00f, 0.80f, 0.30f, 1.0f);
+inline const ImVec4 kBlue(0.45f, 0.70f, 1.00f, 1.0f);
+// The game's window title, to find it.
+extern const wchar_t* const kGameWindow;
 // One event as a line of text (shared by the HUD and the main window's activity list).
 void DrawEventLine(const TrackerEvent& e, bool withTime);
 

@@ -35,8 +35,6 @@ public:
     // chapterIndex is 1-based; nullptr if the map belongs to no known campaign.
     const Campaign* CampaignForMap(const std::string& map, int* chapterIndex = nullptr) const;
     const Campaign* CampaignByKey(const std::string& key) const;
-    // Campaign key for any map: the mission name, or "map:<name>" for unknown maps.
-    std::string CampaignKeyForMap(const std::string& map) const;
     // "Dark Carnival 2/5: Fairgrounds" style text for a map.
     std::string DescribeMap(const std::string& map) const;
     std::string CampaignTitle(const std::string& key) const;

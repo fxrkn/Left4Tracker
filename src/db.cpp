@@ -1,4 +1,5 @@
 #include "db.h"
+#include "i18n.h"
 #include "util.h"
 
 #include <windows.h>
@@ -26,7 +27,7 @@ public:
         return *this;
     }
     bool Row() { return s_ && sqlite3_step(s_) == SQLITE_ROW; }
-    void Run() { if (s_) sqlite3_step(s_); }
+    bool Run() { return s_ && sqlite3_step(s_) == SQLITE_DONE; }
     int64_t I(int c) { return sqlite3_column_int64(s_, c); }
     std::string B(int c) {
         auto p = (const char*)sqlite3_column_blob(s_, c);
@@ -107,14 +108,6 @@ ChatEntry ReadChat(Stmt& q) {
     return c;
 }
 
-bool HasMap(const std::string& list, const std::string& map) {
-    std::stringstream ss(list);
-    std::string item;
-    while (std::getline(ss, item, ','))
-        if (item == map) return true;
-    return false;
-}
-
 std::string AppendMap(const std::string& list, const std::string& map) {
     if (map.empty() || HasMap(list, map)) return list;
     return list.empty() ? map : list + "," + map;
@@ -122,6 +115,8 @@ std::string AppendMap(const std::string& list, const std::string& map) {
 
 std::string CsvField(const std::string& s) {
     std::string out = "\"";
+    // Excel runs a cell that starts like this as a formula, and names come from other players
+    if (!s.empty() && std::string("=+-@\t\r").find(s[0]) != std::string::npos) out += '\'';
     for (char c : s) {
         if (c == '"') out += "\"\"";
         else if (c == '\n' || c == '\r') out += ' ';
@@ -248,26 +243,37 @@ void Db::ExtendEncounter(int64_t encId, uint64_t sid, const std::string& map, in
 
 void Db::SaveProfile(uint64_t sid, const ProfileData& p, int64_t now) {
     std::lock_guard<std::mutex> lk(mu_);
-    // A player added without a name (you, before your first game) takes the Steam name
-    Stmt(db_, "UPDATE players SET name=? WHERE steamid=? AND COALESCE(name,'')=''")
-        .Bind(1, p.persona).Bind(2, (int64_t)sid).Run();
-    Stmt(db_, "UPDATE players SET persona=?, avatar_url=?, profile_url=?, country=?, time_created=?, visibility=?,"
-              " vac_bans=?, game_bans=?, days_since_ban=?, community_banned=?, l4d2_minutes=?, fetched_at=?"
-              " WHERE steamid=?")
-        .Bind(1, p.persona).Bind(2, p.avatarUrl).Bind(3, p.profileUrl).Bind(4, p.country)
-        .Bind(5, p.timeCreated).Bind(6, (int64_t)p.visibility).Bind(7, (int64_t)p.vacBans)
-        .Bind(8, (int64_t)p.gameBans).Bind(9, (int64_t)p.daysSinceBan).Bind(10, (int64_t)p.communityBanned)
-        .Bind(11, p.l4d2Minutes).Bind(12, now).Bind(13, (int64_t)sid).Run();
+    // Only what Steam answered is written: a failed call must not make a banned player look clean
+    if (p.hasSummary) {
+        // A player added without a name (you, before your first game) takes the Steam name
+        Stmt(db_, "UPDATE players SET name=? WHERE steamid=? AND COALESCE(name,'')=''")
+            .Bind(1, p.persona).Bind(2, (int64_t)sid).Run();
+        Stmt(db_, "UPDATE players SET persona=?, avatar_url=?, profile_url=?, country=?, time_created=?, visibility=?"
+                  " WHERE steamid=?")
+            .Bind(1, p.persona).Bind(2, p.avatarUrl).Bind(3, p.profileUrl).Bind(4, p.country)
+            .Bind(5, p.timeCreated).Bind(6, (int64_t)p.visibility).Bind(7, (int64_t)sid).Run();
+    }
+    if (p.hasHours)
+        Stmt(db_, "UPDATE players SET l4d2_minutes=? WHERE steamid=?").Bind(1, p.l4d2Minutes).Bind(2, (int64_t)sid).Run();
+    if (!p.hasBans) return;   // fetched_at stays old, so it is asked again
+    Stmt(db_, "UPDATE players SET vac_bans=?, game_bans=?, days_since_ban=?, community_banned=? WHERE steamid=?")
+        .Bind(1, (int64_t)p.vacBans).Bind(2, (int64_t)p.gameBans).Bind(3, (int64_t)p.daysSinceBan)
+        .Bind(4, (int64_t)p.communityBanned).Bind(5, (int64_t)sid).Run();
+    // Something else is missing: show the bans, but date it past the tracker's 24 h so the next meeting fetches again
+    int64_t stamp = p.hasSummary && p.hasHours ? now : now - 25 * 3600;
+    Stmt(db_, "UPDATE players SET fetched_at=MAX(COALESCE(fetched_at,0),?) WHERE steamid=?")
+        .Bind(1, stamp).Bind(2, (int64_t)sid).Run();
 }
 
-void Db::SaveNote(uint64_t sid, const std::string& note, const std::string& tags) {
+bool Db::SaveNote(uint64_t sid, const std::string& note, const std::string& tags) {
     std::lock_guard<std::mutex> lk(mu_);
-    Stmt(db_, "UPDATE players SET note=?, tags=? WHERE steamid=?").Bind(1, note).Bind(2, tags).Bind(3, (int64_t)sid).Run();
+    return Stmt(db_, "UPDATE players SET note=?, tags=? WHERE steamid=?")
+        .Bind(1, note).Bind(2, tags).Bind(3, (int64_t)sid).Run();
 }
 
-void Db::SaveTrust(uint64_t sid, int trust) {
+bool Db::SaveTrust(uint64_t sid, int trust) {
     std::lock_guard<std::mutex> lk(mu_);
-    Stmt(db_, "UPDATE players SET trust=? WHERE steamid=?").Bind(1, (int64_t)trust).Bind(2, (int64_t)sid).Run();
+    return Stmt(db_, "UPDATE players SET trust=? WHERE steamid=?").Bind(1, (int64_t)trust).Bind(2, (int64_t)sid).Run();
 }
 
 // ---------------------------------------------------------------- avatars
@@ -534,13 +540,6 @@ std::vector<ChatEntry> Db::GetChat(uint64_t sid, const std::string& search, int 
     return out;
 }
 
-int Db::CountChat(uint64_t sid) {
-    std::lock_guard<std::mutex> lk(mu_);
-    Stmt q(db_, "SELECT COUNT(*) FROM chat WHERE steamid=?");
-    q.Bind(1, (int64_t)sid);
-    return q.Row() ? (int)q.I(0) : 0;
-}
-
 // ---------------------------------------------------------------- friends
 
 void Db::SetFriends(const std::vector<std::pair<uint64_t, int64_t>>& friends) {
@@ -549,12 +548,6 @@ void Db::SetFriends(const std::vector<std::pair<uint64_t, int64_t>>& friends) {
     for (const auto& [sid, since] : friends)
         Stmt(db_, "INSERT OR REPLACE INTO friends(steamid,since) VALUES(?,?)").Bind(1, (int64_t)sid).Bind(2, since).Run();
     sqlite3_exec(db_, "COMMIT;", nullptr, nullptr, nullptr);
-}
-
-int Db::CountFriends() {
-    std::lock_guard<std::mutex> lk(mu_);
-    Stmt q(db_, "SELECT COUNT(*) FROM friends");
-    return q.Row() ? (int)q.I(0) : 0;
 }
 
 // ---------------------------------------------------------------- export / backup
@@ -604,12 +597,12 @@ bool Db::ExportBackup(const std::string& path, int& count) {
 bool Db::ImportBackup(const std::string& path, int& count, std::string& error) {
     count = 0;
     std::ifstream in(Widen(path), std::ios::binary);
-    if (!in) { error = "Couldn't open the file."; return false; }
+    if (!in) { error = Tr(N_("Couldn't open the file.")); return false; }
     std::stringstream ss;
     ss << in.rdbuf();
     json root = json::parse(ss.str(), nullptr, false);
     if (root.is_discarded() || !root.is_object() || !root.contains("players") || !root["players"].is_array()) {
-        error = "Not a tracker backup file.";
+        error = Tr(N_("Not a tracker backup file."));
         return false;
     }
     std::lock_guard<std::mutex> lk(mu_);

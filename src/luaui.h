@@ -9,3 +9,4 @@ struct App;
 void OpenLuaUi(lua_State* L, App* app);   // the global "ui" table
 void LuaUiBegin();                        // before a script draws
 void LuaUiEnd();                          // after, also when it failed: closes what it left open
+bool LuaUiTakeClick();                    // did the user just click a widget of the script's? Counts once

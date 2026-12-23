@@ -141,12 +141,14 @@ bool DecodeVtf(const std::string& d, std::vector<uint8_t>& rgba, int& width, int
     int depth = minor >= 2 ? std::max<int>(1, Get<uint16_t>(d, 63)) : 1;
     int faces = (flags & 0x4000) ? (minor < 5 ? 7 : 6) : 1;   // environment maps
     if (w <= 0 || h <= 0 || w > 4096 || h > 4096 || MipBytes(fmt, w, h) == 0) return false;
+    if (mips > 16) return false;   // 4096 has 13; also keeps the shifts below in range
 
     size_t dataOffset = 0;
     if (minor >= 3) {
         uint32_t count = Get<uint32_t>(d, 68);
         for (uint32_t i = 0; i < count && i < 32; ++i) {
             size_t e = 80 + (size_t)i * 8;
+            if (e + 8 > d.size()) break;
             if ((uint8_t)d[e] == 0x30 && d[e + 1] == 0 && d[e + 2] == 0) dataOffset = Get<uint32_t>(d, e + 4);
         }
         if (!dataOffset) return false;

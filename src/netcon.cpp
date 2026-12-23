@@ -4,6 +4,7 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <chrono>
+#include <cstdio>
 
 // ---------------------------------------------------------------- StatusParser
 //
@@ -31,11 +32,23 @@ void StatusParser::Flush() {
 
 static bool StartsWith(const std::string& s, const char* p) { return s.rfind(p, 0) == 0; }
 
+// A player line of a status block: `#  2 1 "Name" STEAM_...` or `# 5 "Coach" BOT active`.
+static bool IsPlayerLine(const std::string& s) {
+    int a = 0, b = 0;
+    char quote = 0;
+    if (sscanf_s(s.c_str(), " # %d %d %c", &a, &b, &quote, 1) == 3 && quote == '"') return true;
+    return sscanf_s(s.c_str(), " # %d %c", &a, &quote, 1) == 2 && quote == '"';
+}
+
 void StatusParser::Feed(const std::string& rawLine) {
     std::string line = Trim(rawLine);
     if (line.empty()) return;
 
-    if (StartsWith(line, "Not connected to server")) {
+    // "Name :  message" is chat, so a player's name mustn't read as a status line
+    size_t colon = line.find(':');
+    bool chat = colon != std::string::npos && colon > 0 && line.compare(colon - 1, 4, " :  ") == 0;
+
+    if (!chat && StartsWith(line, "Not connected to server")) {
         Flush();
         StatusSnapshot s;
         s.connected = false;
@@ -49,7 +62,7 @@ void StatusParser::Feed(const std::string& rawLine) {
         else {
             size_t q1 = line.find('"');
             size_t q2 = line.rfind('"');
-            if (q1 == std::string::npos || q2 <= q1) return;
+            if (!IsPlayerLine(line) || q2 <= q1) return;
             StatusPlayer p;
             p.name = line.substr(q1 + 1, q2 - q1 - 1);
             std::string rest = Trim(line.substr(q2 + 1));
@@ -61,6 +74,8 @@ void StatusParser::Feed(const std::string& rawLine) {
         }
     }
 
+    if (chat) return;
+
     if (StartsWith(line, "# userid") || StartsWith(line, "#userid")) {
         inStatus_ = true;
         inPlayers_ = true;
@@ -68,7 +83,6 @@ void StatusParser::Feed(const std::string& rawLine) {
         return;
     }
 
-    size_t colon = line.find(':');
     if (colon == std::string::npos) return;
     std::string key = Trim(line.substr(0, colon));
     std::string val = Trim(line.substr(colon + 1));
@@ -188,7 +202,8 @@ void Netcon::Run() {
                 // "Name :  hello thereHostname: Valve ..." -> split it back into two lines.
                 std::vector<std::pair<std::string, bool>> lines;   // text, cut
                 size_t glued = line.find("hostname: ");
-                if (glued != std::string::npos && glued > 0) {
+                // Not a status player line: there it's part of the player's name
+                if (glued != std::string::npos && glued > 0 && !IsPlayerLine(line)) {
                     lines.push_back({line.substr(0, glued), true});
                     lines.push_back({line.substr(glued), false});
                 } else {

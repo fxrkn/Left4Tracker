@@ -44,7 +44,6 @@ bool ChildProcess::Start(const std::string& exe, const std::vector<std::string>&
     onLine_ = std::move(onLine);
     onExit_ = std::move(onExit);
     killed_ = false;
-    running_ = true;
     reader_ = std::thread(&ChildProcess::Read, this, (void*)outRead);
     return true;
 }
@@ -76,7 +75,6 @@ void ChildProcess::Read(void* pipe) {
             GetExitCodeProcess((HANDLE)process_, &code);
         }
     }
-    running_ = false;
     if (!killed_ && onExit_) onExit_((int)code);
 }
 
@@ -90,5 +88,4 @@ void ChildProcess::Kill() {
     std::lock_guard<std::mutex> lk(mu_);
     if (process_) CloseHandle((HANDLE)process_);
     process_ = nullptr;
-    running_ = false;
 }

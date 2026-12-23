@@ -15,7 +15,6 @@ public:
     bool Start(const std::string& exe, const std::vector<std::string>& args,
                std::function<void(const std::string&)> onLine, std::function<void(int)> onExit);
     void Kill();          // ends it; onExit is not called after this
-    bool Running() const { return running_; }
 
 private:
     void Read(void* pipe);
@@ -23,7 +22,6 @@ private:
     std::thread reader_;
     std::mutex mu_;
     void* process_ = nullptr;
-    std::atomic<bool> running_{false};
     std::atomic<bool> killed_{false};
     std::function<void(const std::string&)> onLine_;
     std::function<void(int)> onExit_;

@@ -1,5 +1,5 @@
 #pragma once
-// The tracker's state and the UI helpers that optional features (src\features\) may use.
+// The tracker's state and UI helpers, also used by the Lua host of feature packages (luahost.cpp, luaui.cpp).
 
 #include "imgui.h"
 
@@ -121,7 +121,6 @@ struct App {
     char pwBuf[128] = {};
     int portEdit = 2121;
     int pollEdit = 5;
-    bool topmostEdit = true;
     bool showKey = false;
     char gameDirBuf[MAX_PATH] = {};
 
@@ -139,6 +138,7 @@ struct App {
     // Blocked servers
     std::vector<BlockedServer> blocked;
     std::atomic<int> firewallBusy{0};          // firewall changes still running (waiting for UAC / netsh)
+    std::vector<std::thread> firewallThreads;  // joined at exit
     std::mutex asyncMu;
     std::vector<std::string> asyncToasts;      // messages from background threads
     std::atomic<int64_t> lastAutoLeave{0};
@@ -146,11 +146,6 @@ struct App {
 };
 
 // ---------------------------------------------------------------- Helpers (main.cpp)
-
-inline const ImVec4 kGreen(0.40f, 0.85f, 0.45f, 1.0f);
-inline const ImVec4 kRed(1.00f, 0.38f, 0.35f, 1.0f);
-inline const ImVec4 kYellow(1.00f, 0.80f, 0.30f, 1.0f);
-inline const ImVec4 kBlue(0.45f, 0.70f, 1.00f, 1.0f);
 
 double NowSec();                                  // seconds, monotonic
 float S(float v);                                 // scaled for the screen's DPI

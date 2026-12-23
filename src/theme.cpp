@@ -87,7 +87,7 @@ static bool ParseColor(const std::string& s, ImVec4& out) {
 // Reads one theme file; missing colours keep the Source theme's. Returns an error, empty if fine.
 static std::string ReadThemeFile(const std::wstring& path, Theme& t) {
     std::ifstream in(path);
-    if (!in) return "can't open";
+    if (!in) return T("can't open");
     t = SourceTheme();
     t.name.clear();
     struct Field { const char* key; ImVec4 Theme::*color; };
@@ -108,7 +108,7 @@ static std::string ReadThemeFile(const std::wstring& path, Theme& t) {
         line = Trim(line);
         if (line.empty() || line[0] == ';' || line[0] == '#') continue;
         size_t eq = line.find('=');
-        if (eq == std::string::npos) return "line " + std::to_string(lineNo) + ": expected key = value";
+        if (eq == std::string::npos) return Fmt(T("line %d: expected key = value"), lineNo);
         std::string key = ToLowerAscii(Trim(line.substr(0, eq)));
         std::string val = Trim(line.substr(eq + 1));
         if (key == "name") { t.name = val; continue; }
@@ -120,11 +120,11 @@ static std::string ReadThemeFile(const std::wstring& path, Theme& t) {
             if (key != f.key) continue;
             known = true;
             if (val.empty() || !ParseColor(val, t.*(f.color)))
-                return "line " + std::to_string(lineNo) + ": " + key + " is not a colour like #RRGGBB or #RRGGBBAA";
+                return Fmt(T("line %d: %s is not a colour like #RRGGBB or #RRGGBBAA"), lineNo, key.c_str());
         }
-        if (!known) return "line " + std::to_string(lineNo) + ": unknown key \"" + key + "\"";
+        if (!known) return Fmt(T("line %d: unknown key \"%s\""), lineNo, key.c_str());
     }
-    if (t.name.empty()) return "no name = ...";
+    if (t.name.empty()) return T("no name = ...");
     return {};
 }
 
@@ -140,7 +140,7 @@ std::string LoadThemes(const std::string& dir) {
             std::string file = Narrow(fd.cFileName);
             if (file[0] == '_') continue;   // _template.ini
             std::string err = ReadThemeFile(Widen(dir) + L"\\" + fd.cFileName, t);
-            if (err.empty() && FindTheme(t.name) >= 0) err = "a theme called \"" + t.name + "\" is already loaded";
+            if (err.empty() && FindTheme(t.name) >= 0) err = Fmt(T("a theme called \"%s\" is already loaded"), t.name.c_str());
             if (!err.empty()) problems += (problems.empty() ? "" : "\n") + file + ": " + err;
             else g_themes.push_back(std::move(t));
         } while (FindNextFileW(h, &fd));

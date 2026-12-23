@@ -33,6 +33,8 @@ bool VpkArchive::Open(const std::string& path) {
     uint32_t treeSize = header[2];
     uint64_t headerSize = header[1] == 2 ? 28 : 12;
     if (treeSize == 0 || treeSize > 256u * 1024 * 1024) return false;
+    in.seekg(0, std::ios::end);
+    if (headerSize + treeSize > (uint64_t)in.tellg()) return false;
 
     std::string tree(treeSize, '\0');
     in.seekg((std::streamoff)headerSize);
@@ -89,8 +91,9 @@ bool VpkArchive::Read(const std::string& path, std::string& out) const {
         snprintf(num, sizeof(num), "_%03u.vpk", (unsigned)e.archive);
         file = archiveBase_ + num;
     }
-    std::ifstream in(Widen(file), std::ios::binary);
+    std::ifstream in(Widen(file), std::ios::binary | std::ios::ate);   // opened at the end: its size
     if (!in) return false;
+    if (offset + e.length > (uint64_t)in.tellg()) return false;   // a broken entry: don't allocate for it
     in.seekg((std::streamoff)offset);
     size_t base = out.size();
     out.resize(base + e.length);

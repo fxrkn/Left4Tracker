@@ -7,6 +7,7 @@
 #include <cstring>
 #include <fstream>
 #include <map>
+#include <mutex>
 #include <unordered_map>
 
 namespace {
@@ -36,6 +37,9 @@ std::string FormatSpecs(const std::string& s) {
     return out;
 }
 
+// Guards g_catalogs and g_current for Tr() on other threads. Only the UI thread changes them, so it reads
+// them without it. Recursive: LoadLocales calls SetLocale.
+std::recursive_mutex g_mutex;
 std::vector<Catalog> g_catalogs;          // [0] = English, empty
 std::vector<LocaleInfo> g_infos;
 int g_current = 0;
@@ -166,6 +170,7 @@ std::string Translate(const char* english) {
 }  // namespace
 
 std::string LoadLocales(const std::string& dir) {
+    std::lock_guard<std::recursive_mutex> lk(g_mutex);
     std::string current = CurrentLocale();
     g_catalogs.clear();
     Catalog en;
@@ -206,6 +211,7 @@ const std::vector<LocaleInfo>& Locales() {
 }
 
 bool SetLocale(const std::string& code) {
+    std::lock_guard<std::recursive_mutex> lk(g_mutex);
     if (g_catalogs.empty()) LoadLocales("");
     int found = 0;
     for (int i = 0; i < (int)g_catalogs.size(); ++i)
@@ -261,6 +267,7 @@ std::string ReadTranslations(const std::string& poFile, std::unordered_map<std::
 }
 
 std::string Tr(const std::string& english) {
+    std::lock_guard<std::recursive_mutex> lk(g_mutex);
     if (g_current == 0 || g_catalogs.empty()) return english;
     return Translate(english.c_str());
 }

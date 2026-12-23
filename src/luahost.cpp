@@ -49,6 +49,94 @@ const int kMaxRequests = 8;               // http / servers requests running at 
 const int kMaxPrograms = 4;
 const size_t kMaxInbox = 20000;           // results waiting for the main thread
 const size_t kLogLines = 200;
+const size_t kMaxAnswer = 16u << 20;      // one http.get answer
+const size_t kJsonValues = 1000000;       // one json.encode
+const size_t kJsonBytes = 32u << 20;      // text in one json.encode / json.decode
+
+// ---------------------------------------------------------------- time limit
+// A count hook can only stop Lua code while Lua runs hooks, and it turns them off in an xpcall message
+// handler (for an error the hook raised), in __gc (also from lua_close) and in a coroutine an error from
+// the hook killed. All three are closed here.
+
+struct TimeLimit {
+    double deadline = 0;
+    bool expired = false;     // once set, every check fails; the package is stopped after the call
+    unsigned hookCalls = 0;
+};
+
+TimeLimit& Limit(lua_State* L) { return **(TimeLimit**)lua_getextraspace(L); }
+
+void TimeHook(lua_State* L, lua_Debug* ar) {
+    TimeLimit& t = Limit(L);
+    if (!t.expired) {
+        // Calls are checked too: a new coroutine counts its instructions from zero, so a tree of short-lived
+        // coroutines would never get to a count event
+        if (ar->event != LUA_HOOKCOUNT && (++t.hookCalls & 63)) return;
+        if (NowSec() <= t.deadline) return;
+        t.expired = true;
+    }
+    // From now on every instruction fails, so a pcall in the script can't catch this and carry on
+    lua_sethook(L, TimeHook, LUA_MASKCALL | LUA_MASKCOUNT, 1);
+    luaL_error(L, "took too long (an endless loop?)");
+}
+
+// Around the script's xpcall handler: not run for the time limit (it would run with hooks off)
+int MessageHandler(lua_State* L) {
+    if (Limit(L).expired) return 1;   // the error as it is
+    lua_pushvalue(L, lua_upvalueindex(1));
+    lua_insert(L, 1);
+    lua_call(L, lua_gettop(L) - 1, 1);
+    return 1;
+}
+
+int SafeXpcall(lua_State* L) {
+    luaL_checktype(L, 2, LUA_TFUNCTION);
+    lua_pushvalue(L, 2);
+    lua_pushcclosure(L, MessageHandler, 1);
+    lua_replace(L, 2);
+    return lua_tocfunction(L, lua_upvalueindex(1))(L);   // Lua's own xpcall
+}
+
+// Lua marks an object for __gc only here, so refusing it here is enough
+int SafeSetmetatable(lua_State* L) {
+    if (lua_istable(L, 2)) {
+        lua_pushliteral(L, "__gc");
+        if (lua_rawget(L, 2) != LUA_TNIL) luaL_error(L, "setmetatable: features can't use __gc");
+        lua_pop(L, 1);
+    }
+    return lua_tocfunction(L, lua_upvalueindex(1))(L);
+}
+
+// Lua's coroutine.wrap closes a coroutine that failed, inside C, which runs its <close> handlers without
+// hooks if it was the time limit. In this one, calling done() fails first.
+const char* const kSafeWrap = R"lua(
+local create, resume, status, close, raise = coroutine.create, coroutine.resume, coroutine.status,
+    coroutine.close, error
+local function done(co, ok, ...)
+    if ok then return ... end
+    if status(co) == "dead" then close(co) end
+    raise((...), 0)
+end
+function coroutine.wrap(f)
+    local co = create(f)
+    return function(...) return done(co, resume(co, ...)) end
+end
+)lua";
+
+void SetTimeHook(lua_State* L) { lua_sethook(L, TimeHook, LUA_MASKCALL | LUA_MASKCOUNT, 10000); }
+
+// After the base and coroutine libraries are open
+void GuardLibraries(lua_State* L) {
+    lua_getglobal(L, "xpcall");
+    lua_pushcclosure(L, SafeXpcall, 1);
+    lua_setglobal(L, "xpcall");
+    lua_getglobal(L, "setmetatable");
+    lua_pushcclosure(L, SafeSetmetatable, 1);
+    lua_setglobal(L, "setmetatable");
+    if (luaL_loadbufferx(L, kSafeWrap, strlen(kSafeWrap), "=coroutine.wrap", "t") != LUA_OK) lua_error(L);
+    lua_call(L, 0, 0);
+}
+// ---------------------------------------------------------------- end of time limit
 
 struct Inbox {
     std::mutex mu;
@@ -148,8 +236,21 @@ void PushJson(lua_State* L, const json& j, int depth) {
     }
 }
 
-json ToJson(lua_State* L, int i, int depth) {
+// What one json.encode has taken so far: the copy is outside the package's memory limit, and a huge __len
+// or one string used many times would make it any size
+struct JsonSize {
+    size_t values = 0, bytes = 0;
+};
+
+void CountJson(lua_State* L, JsonSize& size, size_t bytes) {
+    size.bytes += bytes;
+    if (++size.values > kJsonValues || size.bytes > kJsonBytes) luaL_error(L, "json.encode: too big");
+}
+
+json ToJson(lua_State* L, int i, int depth, JsonSize& size) {
     if (depth > 100) luaL_error(L, "json.encode: nested too deep (a table inside itself?)");
+    luaL_checkstack(L, 4, "json");
+    CountJson(L, size, lua_type(L, i) == LUA_TSTRING ? (size_t)lua_rawlen(L, i) : 0);
     i = lua_absindex(L, i);
     switch (lua_type(L, i)) {
         case LUA_TNIL: return nullptr;
@@ -168,7 +269,7 @@ json ToJson(lua_State* L, int i, int depth) {
                 json arr = json::array();
                 for (lua_Integer k = 1; k <= n; ++k) {
                     lua_geti(L, i, k);
-                    arr.push_back(ToJson(L, -1, depth + 1));
+                    arr.push_back(ToJson(L, -1, depth + 1, size));
                     lua_pop(L, 1);
                 }
                 return arr;
@@ -177,7 +278,8 @@ json ToJson(lua_State* L, int i, int depth) {
             lua_pushnil(L);
             while (lua_next(L, i)) {
                 if (lua_type(L, -2) != LUA_TSTRING) luaL_error(L, "json.encode: an object's keys must be strings");
-                obj[lua_tostring(L, -2)] = ToJson(L, -1, depth + 1);
+                CountJson(L, size, (size_t)lua_rawlen(L, -2));
+                obj[lua_tostring(L, -2)] = ToJson(L, -1, depth + 1, size);
                 lua_pop(L, 1);
             }
             return obj;
@@ -189,7 +291,7 @@ json ToJson(lua_State* L, int i, int depth) {
 
 // ---------------------------------------------------------------- the package
 
-class LuaFeature : public Feature {
+class LuaFeature : public Feature, public TimeLimit {
 public:
     explicit LuaFeature(const FeatureInfo& f)
         : id_(f.id), dir_(f.dir), network_(f.network), servers_(f.servers), discordId_(f.discord),
@@ -203,8 +305,8 @@ public:
         mem_ = 0;
         L_ = lua_newstate(Alloc, this);
         if (!L_) { error_ = "not enough memory"; return; }
-        *(LuaFeature**)lua_getextraspace(L_) = this;
-        lua_sethook(L_, Hook, LUA_MASKCOUNT, 10000);
+        *(TimeLimit**)lua_getextraspace(L_) = this;
+        SetTimeHook(L_);
         inbox_ = std::make_shared<Inbox>();
         bool ok = Protected("main.lua", kCallSeconds, [&](lua_State* L) {
             OpenLibraries(L);
@@ -253,7 +355,7 @@ public:
 private:
     // ------------------------------------------------------------ running the script
 
-    static LuaFeature* Self(lua_State* L) { return *(LuaFeature**)lua_getextraspace(L); }
+    static LuaFeature* Self(lua_State* L) { return static_cast<LuaFeature*>(&Limit(L)); }
 
     static void* Alloc(void* ud, void* ptr, size_t osize, size_t nsize) {
         LuaFeature* f = (LuaFeature*)ud;
@@ -267,14 +369,6 @@ private:
         void* p = realloc(ptr, nsize);
         if (p) f->mem_ = f->mem_ - old + nsize;
         return p;
-    }
-
-    static void Hook(lua_State* L, lua_Debug*) {
-        LuaFeature* f = Self(L);
-        if (NowSec() <= f->deadline_) return;
-        // From now on every instruction fails, so a pcall in the script can't catch this and carry on
-        lua_sethook(L, Hook, LUA_MASKCOUNT, 1);
-        luaL_error(L, "took too long (an endless loop?)");
     }
 
     static int Traceback(lua_State* L) {
@@ -295,11 +389,12 @@ private:
         if (!L_) return false;
         lua_State* L = L_;
         int top = lua_gettop(L);
-        double prevDeadline = deadline_;
+        double prevDeadline = deadline;
         bool nested = calls_ > 0;
         if (!nested) {
-            deadline_ = NowSec() + seconds;
-            lua_sethook(L, Hook, LUA_MASKCOUNT, 10000);
+            deadline = NowSec() + seconds;
+            expired = false;
+            SetTimeHook(L);
         }
         ++calls_;
         lua_pushcfunction(L, Traceback);
@@ -307,9 +402,12 @@ private:
         lua_pushlightuserdata(L, &body);
         int status = lua_pcall(L, 1, 0, top + 1);
         --calls_;
-        if (!nested) deadline_ = prevDeadline;
-        if (status != LUA_OK) {
-            std::string msg = lua_tostring(L, -1) ? lua_tostring(L, -1) : "error";
+        if (!nested) deadline = prevDeadline;
+        // Over time counts even if the script got to its end: a coroutine can have taken the error
+        if (status != LUA_OK || expired) {
+            std::string msg = status == LUA_OK            ? "took too long (an endless loop?)"
+                              : lua_tostring(L, -1) != 0  ? lua_tostring(L, -1)
+                                                          : "error";
             lua_settop(L, top);
             Fail(std::string(what) + ": " + msg);
             return false;
@@ -427,6 +525,7 @@ private:
             luaL_requiref(L, lib.name, lib.func, 1);
             lua_pop(L, 1);
         }
+        GuardLibraries(L);
         // Files and native code are out; load reads source text only (compiled chunks could break the sandbox)
         for (const char* name : {"dofile", "loadfile"}) {
             lua_pushnil(L);
@@ -561,8 +660,12 @@ private:
         bool ok = !HttpsHost(url).empty() || url.rfind("steam://joinlobby/", 0) == 0 || url.rfind("steam://connect/", 0) == 0;
         for (char c : url) ok &= (unsigned char)c > 32 && c != '"' && c != '\\';
         if (!ok) luaL_argerror(L, 1, "only https:// pages and steam://joinlobby/ or steam://connect/ links");
-        OpenUrl(url);
-        return 0;
+        // Only for something the user just clicked: a script can't open pages on its own
+        bool clicked = LuaUiTakeClick();
+        if (clicked) OpenUrl(url);
+        else Self(L)->AddLog("tracker.open_url: not opened, it works only right after a click: " + url);
+        lua_pushboolean(L, clicked);
+        return 1;
     }
 
     static std::string Key(lua_State* L) {
@@ -693,6 +796,22 @@ private:
     static int JsonDecode(lua_State* L) {
         size_t n;
         const char* s = luaL_checklstring(L, 1, &n);
+        // Checked before parsing: the parsed copy is outside the package's memory limit
+        if (n > kJsonBytes) luaL_error(L, "json.decode: too big");
+        int depth = 0;
+        bool quoted = false;
+        for (size_t i = 0; i < n; ++i) {
+            if (quoted) {
+                if (s[i] == '\\') ++i;
+                else if (s[i] == '"') quoted = false;
+            } else if (s[i] == '"') {
+                quoted = true;
+            } else if (s[i] == '[' || s[i] == '{') {
+                if (++depth > 101) luaL_error(L, "json is nested too deep");
+            } else if (s[i] == ']' || s[i] == '}') {
+                --depth;
+            }
+        }
         json j = json::parse(s, s + n, nullptr, false);
         if (j.is_discarded()) {
             lua_pushnil(L);
@@ -704,7 +823,9 @@ private:
     }
 
     static int JsonEncode(lua_State* L) {
-        std::string s = ToJson(L, 1, 0).dump(-1, ' ', false, json::error_handler_t::replace);
+        luaL_checkany(L, 1);
+        JsonSize size;
+        std::string s = ToJson(L, 1, 0, size).dump(-1, ' ', false, json::error_handler_t::replace);
         lua_pushlstring(L, s.data(), s.size());
         return 1;
     }
@@ -863,7 +984,8 @@ private:
         std::thread([inbox, ref, url] {
             std::string body;
             unsigned long status = 0;
-            bool ok = HttpGet(url, body, status);
+            // No redirects: they could lead to a site that isn't listed, or take the Steam key along
+            bool ok = HttpGet(url, body, status, false, kMaxAnswer);
             --inbox->requests;
             inbox->Post([=](lua_State* L) { CallRef(L, ref, false, [&](lua_State* L) {
                 if (!ok) {
@@ -979,11 +1101,13 @@ private:
             lua_pushstring(L, why);
             return 2;
         };
-        // Allowed as it is now: the same file you said yes to
-        std::string allowed = f->app_->cfg.Get(f->id_ + ".allowed");
+        // Allowed as it is now: the same files you said yes to
         std::string path = f->dir_ + "\\" + listed;
-        if (("," + allowed + ",").find("," + listed + ":" + FileSha256(path) + ",") == std::string::npos)
-            return fail("this program changed since you allowed it: turn the feature off and on again");
+        FeatureInfo now;
+        now.dir = f->dir_;
+        now.programs = f->programNames_;
+        if (f->app_->cfg.Get(f->id_ + ".allowed") != now.ProgramsHash())
+            return fail("this program, or a file next to it, changed since you allowed it: turn the feature off and on again");
 
         std::vector<std::string> args;
         lua_Integer n = luaL_len(L, 2);
@@ -1066,7 +1190,6 @@ private:
     App* app_ = nullptr;
     lua_State* L_ = nullptr;
     size_t mem_ = 0;
-    double deadline_ = 0;
     int calls_ = 0;           // protected calls in progress (callbacks can't close the state under them)
     bool failed_ = false;
     int featureRef_ = LUA_NOREF;

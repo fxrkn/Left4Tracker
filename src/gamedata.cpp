@@ -36,7 +36,7 @@ public:
     KV ParseRoot() {
         KV root;
         root.block = true;
-        ParseBlock(root, true);
+        ParseBlock(root, 0);
         return root;
     }
 
@@ -76,7 +76,7 @@ private:
         return Str;
     }
 
-    void ParseBlock(KV& parent, bool root) {
+    void ParseBlock(KV& parent, int depth) {
         std::string key, val;
         for (;;) {
             Tok t = Next(key);
@@ -87,7 +87,9 @@ private:
             kv.key = key;
             if (t2 == Open) {
                 kv.block = true;
-                ParseBlock(kv, false);
+                // Real files nest a few levels; a broken one mustn't run out of stack
+                if (depth < 64) ParseBlock(kv, depth + 1);
+                else p_ = s_.size();
             } else if (t2 == Str) {
                 kv.value = val;
             } else {
@@ -96,7 +98,6 @@ private:
             }
             parent.children.push_back(std::move(kv));
         }
-        (void)root;
     }
 
     const std::string& s_;
@@ -190,8 +191,10 @@ bool GameData::Load(const std::string& gameDirOverride) {
     }
     for (const char* sub : {"\\left4dead2\\addons", "\\left4dead2\\addons\\workshop"})
         for (const std::string& f : ListDir(gameDir_ + sub, "*.vpk")) {
-            auto vpk = std::make_unique<VpkArchive>();
-            if (vpk->Open(f)) addons_.push_back(std::move(vpk));
+            try {   // a broken addon is left out; an exception here would end the program
+                auto vpk = std::make_unique<VpkArchive>();
+                if (vpk->Open(f)) addons_.push_back(std::move(vpk));
+            } catch (const std::exception&) {}
         }
 
     LoadLocalization();
@@ -207,8 +210,10 @@ bool GameData::Load(const std::string& gameDirOverride) {
         }
     for (const auto& vpk : addons_)
         for (const std::string& p : vpk->List("missions/", "txt")) {
-            std::string text;
-            if (vpk->Read(p, text)) LoadMissions(ToUtf8Text(text), false);
+            try {
+                std::string text;
+                if (vpk->Read(p, text)) LoadMissions(ToUtf8Text(text), false);
+            } catch (const std::exception&) {}
         }
 
     loaded_ = !campaigns_.empty();
@@ -321,11 +326,6 @@ const Campaign* GameData::CampaignByKey(const std::string& key) const {
     for (const Campaign& c : campaigns_)
         if (c.key == key) return &c;
     return nullptr;
-}
-
-std::string GameData::CampaignKeyForMap(const std::string& map) const {
-    const Campaign* c = CampaignForMap(map);
-    return c ? c->key : "map:" + ToLowerAscii(map);
 }
 
 std::string GameData::CampaignTitle(const std::string& key) const {

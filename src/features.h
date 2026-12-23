@@ -17,8 +17,8 @@ struct App;
 // Delete the folder and the package is gone: nothing of it is in the tracker. Scripts run in a sandbox:
 // no files, no other programs, no network except what feature.ini lists, and they never see the Steam
 // API key. Programs can do anything a program can, so a package that has them asks you first, and again
-// whenever one of them changes. Turning a package on and off is in Settings > Features; its settings go
-// into config.ini as "<id>.<name>=..." ("<id>.enabled" is on / off, "<id>.allowed" the programs you allowed).
+// whenever one of them (or a file next to them that isn't plain content) changes.
+// Turning a package on and off is in Settings > Features; its settings go into config.ini as "<id>.<name>=..." ("<id>.enabled" is on / off, "<id>.allowed" the programs you allowed).
 class Feature {
 public:
     virtual ~Feature() = default;
@@ -48,7 +48,8 @@ struct FeatureInfo {
 
     std::string Name() const;           // in the current language if the file has it
     std::string Description() const;
-    std::string ProgramsHash() const;   // "<program>:<sha256>,..." as the files are now
+    // "<program>:<sha256>,...,files:<sha256 of every file that isn't plain content>" as they are now
+    std::string ProgramsHash() const;
 };
 
 // Reads features\*\feature.ini. Returns problems (empty if none).

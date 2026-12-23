@@ -1,6 +1,7 @@
 #include "tracker.h"
 #include "db.h"
 #include "gamedata.h"
+#include "i18n.h"
 #include "steam.h"
 #include "util.h"
 
@@ -183,7 +184,7 @@ void Tracker::OnSnapshot(const StatusSnapshot& s) {
         if (wasInGame_ && now - lastInGame_ > kReconnectGrace) {
             TrackerEvent e;
             e.type = EventType::Info;
-            e.text = "Left the server";
+            e.text = Tr(N_("Left the server"));   // netcon thread: Tr, not T
             Push(e);
             present_.clear();
             wasInGame_ = false;
@@ -502,7 +503,8 @@ void Tracker::AddChat(uint64_t sid, const std::string& name, const std::string& 
     ChatEntry c;
     c.steamId = sid;
     c.name = name;
-    if (message.empty()) c.message = "[unreadable: the game can't print letters like \xC5\x9F \xC4\x9F \xC4\xB1]";
+    // Saved as text, so it keeps the language it had when the line came in
+    if (message.empty()) c.message = Tr(N_("[unreadable: the game can't print letters like ş ğ ı]"));
     else c.message = cut ? message + " [...]" : message;
     c.team = team;
     c.time = NowUnix();

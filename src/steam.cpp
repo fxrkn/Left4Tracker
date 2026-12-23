@@ -1,6 +1,8 @@
 #include "steam.h"
 #include "db.h"
+#include "i18n.h"
 #include "util.h"
+#include "version.h"
 
 #include <windows.h>
 #include <winhttp.h>
@@ -16,7 +18,7 @@ using json = nlohmann::json;
 
 // ---------------------------------------------------------------- HTTP
 
-bool HttpGet(const std::string& url, std::string& body, DWORD& status) {
+bool HttpGet(const std::string& url, std::string& body, DWORD& status, bool followRedirects, size_t maxBytes) {
     body.clear();
     status = 0;
     std::wstring wurl = Widen(url);
@@ -34,7 +36,7 @@ bool HttpGet(const std::string& url, std::string& body, DWORD& status) {
     if (!WinHttpCrackUrl(wurl.c_str(), 0, 0, &uc)) return false;
     std::wstring fullPath = std::wstring(path, uc.dwUrlPathLength) + std::wstring(extra, uc.dwExtraInfoLength);
 
-    HINTERNET session = WinHttpOpen(L"L4D2Tracker/1.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
+    HINTERNET session = WinHttpOpen(L"L4D2Tracker/" TRACKER_VERSION, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
                                     WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!session) return false;
     WinHttpSetTimeouts(session, 5000, 5000, 10000, 15000);
@@ -43,6 +45,14 @@ bool HttpGet(const std::string& url, std::string& body, DWORD& status) {
                                               WINHTTP_DEFAULT_ACCEPT_TYPES,
                                               uc.nScheme == INTERNET_SCHEME_HTTPS ? WINHTTP_FLAG_SECURE : 0)
                          : nullptr;
+    if (req && !followRedirects) {
+        DWORD policy = WINHTTP_OPTION_REDIRECT_POLICY_NEVER;
+        // Following one after being told not to would be worse than failing
+        if (!WinHttpSetOption(req, WINHTTP_OPTION_REDIRECT_POLICY, &policy, sizeof(policy))) {
+            WinHttpCloseHandle(req);
+            req = nullptr;
+        }
+    }
     bool ok = req && WinHttpSendRequest(req, WINHTTP_NO_ADDITIONAL_HEADERS, 0, WINHTTP_NO_REQUEST_DATA, 0, 0, 0) &&
               WinHttpReceiveResponse(req, nullptr);
     if (ok) {
@@ -51,6 +61,11 @@ bool HttpGet(const std::string& url, std::string& body, DWORD& status) {
                             &status, &size, WINHTTP_NO_HEADER_INDEX);
         DWORD avail = 0;
         while (WinHttpQueryDataAvailable(req, &avail) && avail > 0) {
+            if (body.size() + avail > maxBytes) {
+                body.clear();
+                ok = false;
+                break;
+            }
             std::string chunk(avail, '\0');
             DWORD read = 0;
             if (!WinHttpReadData(req, chunk.data(), avail, &read) || read == 0) break;
@@ -67,8 +82,11 @@ bool HttpGet(const std::string& url, std::string& body, DWORD& status) {
 
 void SteamFetcher::Start(Db* db, const std::string& apiKey, uint64_t selfId) {
     db_ = db;
-    selfId_ = selfId;
-    key_ = apiKey;
+    {
+        std::lock_guard<std::mutex> lk(mu_);
+        selfId_ = selfId;
+        key_ = apiKey;
+    }
     running_ = true;
     thread_ = std::thread(&SteamFetcher::Run, this);
 }
@@ -80,10 +98,13 @@ void SteamFetcher::Stop() {
 }
 
 void SteamFetcher::SetKey(const std::string& apiKey) {
-    std::lock_guard<std::mutex> lk(mu_);
-    key_ = apiKey;
-    error_.clear();
-    nextFriends_ = 0;
+    {
+        std::lock_guard<std::mutex> lk(mu_);
+        key_ = apiKey;
+        error_.clear();
+        nextFriends_ = 0;
+    }
+    cv_.notify_all();   // players queued while there was no key
 }
 
 void SteamFetcher::Enqueue(uint64_t sid) {
@@ -142,12 +163,12 @@ void SteamFetcher::FetchFriends(const std::string& key) {
             for (const json& f : j["friendslist"]["friends"])
                 friends.push_back({strtoull(JStr(f, "steamid").c_str(), nullptr, 10), JInt(f, "friend_since")});
             db_->SetFriends(friends);
-            status = std::to_string(friends.size()) + " friends loaded";
+            status = Fmt(Tr(N_("%d friends loaded")).c_str(), (int)friends.size());
             ok = true;
         }
     }
     if (!ok)
-        status = http == 401 || http == 403 ? "friends list is private" : "couldn't load the friends list";
+        status = http == 401 || http == 403 ? Tr(N_("friends list is private")) : Tr(N_("couldn't load the friends list"));
     std::lock_guard<std::mutex> lk(mu_);
     friendsStatus_ = status;
     nextFriends_ = NowUnix() + (ok ? 3600 : 900);
@@ -170,10 +191,12 @@ void SteamFetcher::Run() {
         std::string key;
         {
             std::unique_lock<std::mutex> lk(mu_);
-            cv_.wait_for(lk, std::chrono::seconds(1), [&] { return !running_ || !queue_.empty(); });
+            // Without a key nothing can be fetched: sleep and keep the queue (SetKey wakes us)
+            cv_.wait_for(lk, std::chrono::seconds(1),
+                         [&] { return !running_ || (!queue_.empty() && !key_.empty()); });
             if (!running_) break;
             if (queue_.empty()) continue;
-            if (key_.empty()) { error_ = "No Steam API key set."; continue; }
+            if (key_.empty()) { error_ = Tr(N_("No Steam API key set.")); continue; }
             while (!queue_.empty() && batch.size() < 100) {
                 batch.push_back(queue_.front());
                 queue_.pop_front();
@@ -202,11 +225,13 @@ void SteamFetcher::Run() {
                     d.country = JStr(p, "loccountrycode");
                     d.timeCreated = JInt(p, "timecreated");
                     d.visibility = (int)JInt(p, "communityvisibilitystate");
+                    d.hasSummary = true;
                 }
             }
         } else {
-            err = (status == 401 || status == 403) ? "Steam API key rejected (HTTP " + std::to_string(status) + ")."
-                                                   : "Steam API unreachable (HTTP " + std::to_string(status) + ").";
+            std::string text = (status == 401 || status == 403) ? Tr(N_("Steam API key rejected (HTTP %d)."))
+                                                                : Tr(N_("Steam API unreachable (HTTP %d)."));
+            err = Fmt(text.c_str(), (int)status);
         }
 
         if (err.empty() &&
@@ -216,8 +241,9 @@ void SteamFetcher::Run() {
             if (!j.is_discarded() && j.contains("players")) {
                 for (const json& p : j["players"]) {
                     std::string s = JStr(p, "SteamId");
-                    if (s.empty()) continue;
+                    if (s.empty() || !p.contains("NumberOfVACBans") || !p.contains("NumberOfGameBans")) continue;
                     ProfileData& d = data[strtoull(s.c_str(), nullptr, 10)];
+                    d.hasBans = true;
                     d.vacBans = (int)JInt(p, "NumberOfVACBans");
                     d.gameBans = (int)JInt(p, "NumberOfGameBans");
                     d.daysSinceBan = (int)JInt(p, "DaysSinceLastBan");
@@ -229,14 +255,17 @@ void SteamFetcher::Run() {
         if (err.empty()) {
             for (auto& [sid, d] : data) {
                 if (!running_) break;
-                if (d.visibility != 3) continue;  // private profile: games list is hidden
+                if (!d.hasSummary) continue;
+                if (d.visibility != 3) { d.hasHours = true; continue; }  // private profile: games list is hidden
                 std::string url = api + "/IPlayerService/GetOwnedGames/v1/?key=" + key + "&steamid=" +
                                   std::to_string(sid) + "&include_played_free_games=1&appids_filter%5B0%5D=550";
                 if (HttpGet(url, body, status) && status == 200) {
                     json j = json::parse(body, nullptr, false);
-                    if (!j.is_discarded() && j.contains("response") && j["response"].contains("games")) {
-                        for (const json& g : j["response"]["games"])
-                            if (JInt(g, "appid") == 550) d.l4d2Minutes = JInt(g, "playtime_forever", -1);
+                    if (!j.is_discarded() && j.contains("response") && j["response"].is_object()) {
+                        d.hasHours = true;   // an answer without the game: unknown / private
+                        if (j["response"].contains("games"))
+                            for (const json& g : j["response"]["games"])
+                                if (JInt(g, "appid") == 550) d.l4d2Minutes = JInt(g, "playtime_forever", -1);
                     }
                 }
             }

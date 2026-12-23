@@ -67,7 +67,7 @@ The tracker calls these functions in it, if they are there:
 |---|---|
 | `feature.tab` | Not a function: the tab's title. Leave it out for a feature without a tab. |
 | `feature.start()` | Right after `main.lua` ran. |
-| `feature.update()` | About once a second, while it is on. |
+| `feature.update()` | About once a second while it is on, sometimes more often: measure time with `tracker.clock()`, don't count calls. |
 | `feature.draw()` | Draws its tab, every frame while the tab is open. |
 | `feature.settings()` | Draws its part of Settings > Features. |
 
@@ -83,14 +83,15 @@ same time as `draw()` or each other.
 that feature. Its tab and Settings > Features show the error with a *Start it again* button, which reads
 `main.lua` again, so you can fix the file and retry without restarting the tracker.
 
-Limits: one `draw()` / `settings()` call may take 1 s, everything else 3 s (an endless loop stops the feature);
-256 MB of memory; 8 `http` / `servers` requests and 4 programs at once.
+Limits: one `draw()` / `settings()` call may take 1 s, everything else 3 s (an endless loop stops the feature,
+`pcall` or not); 256 MB of memory; 8 `http` / `servers` requests and 4 programs at once.
 
 ## What a script has
 
 Lua's `string`, `table`, `math`, `utf8` and `coroutine`; the base functions without `dofile` / `loadfile`
 (`load` takes source text only); `os.time()` and `os.clock()`; `require("name")` for `name.lua` in the
-package's own folder; `print`. Not there: `io`, the rest of `os`, `package`, `debug`.
+package's own folder; `print`. Not there: `io`, the rest of `os`, `package`, `debug`, and `__gc` metamethods
+(`setmetatable` refuses them: they can't be time limited).
 
 ### tracker
 
@@ -102,7 +103,7 @@ package's own folder; `print`. Not there: `io`, the rest of `os`, `package`, `de
 | `tracker.now()` | Unix time in seconds. |
 | `tracker.clock()` | Seconds, for measuring time (doesn't jump with the clock). |
 | `tracker.toast(text)` | A short message in the corner. |
-| `tracker.open_url(url)` | Opens an `https://` page, or a `steam://joinlobby/` / `steam://connect/` link. |
+| `tracker.open_url(url)` | Opens an `https://` page, or a `steam://joinlobby/` / `steam://connect/` link, right after a click (see below). `true` if it did. |
 | `tracker.has_steam_key()` | Whether the user set a Steam API key (the key itself stays hidden). |
 | `tracker.game()` | The game you're in, from the console: `{console, in_game, server_name, address, connect_address, map, players, bots, started, updated}`. `console`: the tracker is talking to the game. `players`: the others, without you. `started`: when this game began (unix time). |
 | `tracker.game_data_ready()` | Whether campaigns have been read from the game files (a few seconds after start). |
@@ -113,12 +114,19 @@ package's own folder; `print`. Not there: `io`, the rest of `os`, `package`, `de
 | `tracker.format_duration(seconds)` | `"2 h 15 min"` |
 | `tracker.thousands(n)` | `"12,345"` |
 
+`tracker.open_url` works only inside `draw()` / `settings()`, in a frame where one of your widgets was clicked:
+`ui.button`, `ui.small_button`, `ui.selectable`, `ui.clicked()` or `ui.double_clicked()` returned true, or
+`ui.checkbox` / `ui.combo` changed. One click opens one link. Otherwise it does nothing, writes a line to the
+script log and returns `false`. This stops a script opening pages by itself; it can't tell what the user meant
+by the click, so a script can still open something other than what its button says.
+
 ### ui
 
 Dear ImGui, the library the tracker draws with. Only inside `draw()` and `settings()`. Sizes are in pixels at
 100% scale (the tracker scales them for the screen). A widget's label is also its id: two buttons named "OK"
 need `"OK##1"` and `"OK##2"` (or a `ui.push_id`). Whatever a script opens and forgets to close, the tracker
-closes for it.
+closes for it (at most 64 things open inside each other). A label or id can't be empty (`"##name"` is an id
+without a visible label). Sizes and positions are kept within 100000 pixels.
 
 Colors: `"green"`, `"red"`, `"yellow"`, `"blue"`, `"dim"`, `"text"` or `"#RRGGBB"` / `"#RRGGBBAA"`.
 
@@ -145,7 +153,7 @@ Colors: `"green"`, `"red"`, `"yellow"`, `"blue"`, `"dim"`, `"text"` or `"#RRGGBB
 | `ui.indent()` / `ui.unindent()`, `ui.push_wrap()` / `ui.pop_wrap()` | |
 | `ui.next_width(w)` | width of the next input |
 | `ui.width()`, `ui.height()` | space left |
-| `ui.cursor()`, `ui.set_cursor(x, y)`, `ui.screen_cursor()`, `ui.set_screen_cursor(x, y)` | |
+| `ui.cursor()`, `ui.set_cursor(x, y)`, `ui.screen_cursor()`, `ui.set_screen_cursor(x, y)` | moving the cursor alone doesn't make the window's contents bigger: draw something there |
 | `ui.begin_disabled([yes])` / `ui.end_disabled()` | |
 | `ui.push_id(x)` / `ui.pop_id()` | |
 | `ui.begin_child(id, w, h [, {border, resize_x}])` / `ui.end_child()` | a scrolling area; 0 = the rest of the space |
@@ -156,7 +164,7 @@ Colors: `"green"`, `"red"`, `"yellow"`, `"blue"`, `"dim"`, `"text"` or `"#RRGGBB
 | `ui.table_column(label [, width])` | before the first row; no width = shares the rest |
 | `ui.table_freeze(columns, rows)`, `ui.table_headers()` | |
 | `ui.next_row()`, `ui.next_column()` | |
-| `ui.clipper(count, function(i) ... end)` | calls the function only for rows in view: for long lists |
+| `ui.clipper(count, function(i) ... end)` | calls the function only for rows in view: for long lists. Each call draws one row of the same height (in a table: one `ui.next_row()`); at most 1000000 |
 
 | Popups and the game's pictures | |
 |---|---|
@@ -167,7 +175,8 @@ Colors: `"green"`, `"red"`, `"yellow"`, `"blue"`, `"dim"`, `"text"` or `"#RRGGBB
 ### http
 
 `http.get(url, function(status, body) ... end)`: a GET request to a site `feature.ini`'s `network` lists.
-`status` is the HTTP status (200...), or `nil` with the reason in `body` when it couldn't connect.
+`status` is the HTTP status (200...), or `nil` with the reason in `body` when it couldn't connect or the answer
+is over 16 MB. Redirects aren't followed: you get the 3xx status itself, so ask for the final address.
 
 For the Steam Web API, write `{steam_key}` where the key goes:
 `https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?key={steam_key}&steamids=...`
@@ -175,7 +184,8 @@ The tracker fills it in, only for api.steampowered.com; the script never sees th
 
 ### json
 
-`json.decode(text)` gives a Lua value (or `nil, reason`); `json.encode(value)` gives text.
+`json.decode(text)` gives a Lua value (or `nil, reason`); `json.encode(value)` gives text. Very big or deeply
+nested values are an error: over 100 levels, 32 MB of text, or (encoding) a million values.
 
 ### servers
 
@@ -213,6 +223,11 @@ Some things Lua can't do, like talking to Steam through the game's `steam_api.dl
 anything a program can. So a package with programs asks the user before it turns on, shows which programs it
 runs, and asks again whenever one of them changes. Ship a program's source with your package, so people can
 see what it does.
+
+What the user allows is the whole folder, subfolders too, except plain content (`.lua`, `.po`, `.pot`, `.ini`,
+`.md`, `.txt`, `.png`, `.jpg`): a DLL next to a program runs with it, so adding or changing any other file asks
+again, and `program.start` refuses until then. So a program shouldn't write other kinds of files (logs, caches,
+data) into the package's folder.
 
 `program.start(name, {args}, on_line [, on_exit])` runs `name` (listed in `programs`) from the package's
 folder. Every line it prints calls `on_line(line)`; when it ends, `on_exit(exit_code)`. It returns an id for

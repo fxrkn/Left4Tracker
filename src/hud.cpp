@@ -12,11 +12,7 @@
 #include <algorithm>
 #include <ctime>
 
-static const ImVec4 kGreen(0.40f, 0.85f, 0.45f, 1.0f);
-static const ImVec4 kRed(1.00f, 0.38f, 0.35f, 1.0f);
-static const ImVec4 kYellow(1.00f, 0.80f, 0.30f, 1.0f);
-static const ImVec4 kBlue(0.45f, 0.70f, 1.00f, 1.0f);
-static const wchar_t* kGameWindow = L"Left 4 Dead 2 - Direct3D 9";
+const wchar_t* const kGameWindow = L"Left 4 Dead 2 - Direct3D 9";
 const ImVec4 kFriendColor(0.35f, 0.85f, 0.85f, 1.0f);
 
 static ImVec4 Grey() { return CurrentTheme().textDim; }

@@ -62,12 +62,14 @@ bool QueryOne(const std::string& addr, uint8_t type, std::vector<uint8_t>& reply
     setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, (const char*)&timeout, sizeof(timeout));
     uint8_t req[9] = {0xFF, 0xFF, 0xFF, 0xFF, type, 0xFF, 0xFF, 0xFF, 0xFF};
     bool ok = false;
+    // A server repeating the same fragment would reset the receive timeout forever
+    auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
     for (int attempt = 0; attempt < 3 && !ok; ++attempt) {
         sendto(s, (const char*)req, sizeof(req), 0, (sockaddr*)&to, sizeof(to));
         std::map<int, std::vector<uint8_t>> parts;
         int total = 1;
         uint8_t buf[2048];
-        while ((int)parts.size() < total) {
+        while ((int)parts.size() < total && std::chrono::steady_clock::now() < deadline) {
             int n = recv(s, (char*)buf, sizeof(buf), 0);
             if (n < 5) break;
             if (buf[0] == 0xFE && n >= 12) {   // split: id(4) total(1) number(1) size(2), then the data

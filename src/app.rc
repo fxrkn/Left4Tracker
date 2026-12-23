@@ -17,8 +17,8 @@ BEGIN
     BEGIN
         BLOCK "040904B0"
         BEGIN
-            VALUE "FileDescription", "L4D2 Player Tracker"
-            VALUE "ProductName", "L4D2 Player Tracker"
+            VALUE "FileDescription", "L4D2 Tracker"
+            VALUE "ProductName", "L4D2 Tracker"
             VALUE "FileVersion", TRACKER_VERSION
             VALUE "ProductVersion", TRACKER_VERSION
             VALUE "OriginalFilename", "l4d2-tracker.exe"

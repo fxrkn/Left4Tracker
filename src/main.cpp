@@ -19,7 +19,6 @@
 #include <ctime>
 #include <memory>
 #include <mutex>
-#include <sstream>
 #include <string>
 #include <thread>
 #include <unordered_map>
@@ -127,7 +126,7 @@ static void LeaveBlockedServer(App& a, const std::string& what) {
     if (now - a.lastAutoLeave < 5) return;   // "Connecting to" and "Connected to" both get here
     a.lastAutoLeave = now;
     a.netcon.SendCommand("disconnect");
-    a.tracker->Notice(Fmt(T("Left blocked server %s"), what.c_str()));
+    a.tracker->Notice(Fmt(Tr(N_("Left blocked server %s")).c_str(), what.c_str()));   // Tr: T() is for the UI thread
 }
 
 static void StartNetcon(App& a) {
@@ -154,15 +153,17 @@ static bool IsPrivateIp(const std::string& ip) {
 // Adds a firewall rule in the background (Windows asks for permission first).
 static void FirewallAsync(App& a, const std::string& ip, bool block, int64_t unblockId) {
     a.firewallBusy++;
-    std::thread([&a, ip, block, unblockId] {
+    // Kept, not detached: it uses App, so exiting waits for it
+    a.firewallThreads.emplace_back([&a, ip, block, unblockId] {
         bool ok = block ? FirewallBlockIp(ip) : FirewallUnblockIp(ip);
         if (ok && block) a.db.SetBlockedFirewall(ip, true);
         if (ok && !block) a.db.UnblockServer(unblockId);
-        if (block) AsyncToast(a, ok ? Fmt(T("Firewall rule added: %s can't be reached any more."), ip.c_str())
-                                    : std::string(T("No firewall rule (permission refused?). Auto-leave still works.")));
-        else AsyncToast(a, ok ? Fmt(T("Unblocked %s."), ip.c_str()) : std::string(T("Couldn't remove the firewall rule (permission refused?).")));
+        if (block) AsyncToast(a, ok ? Fmt(Tr(N_("Firewall rule added: %s can't be reached any more.")).c_str(), ip.c_str())
+                                    : Tr(N_("No firewall rule (permission refused?). Auto-leave still works.")));
+        else AsyncToast(a, ok ? Fmt(Tr(N_("Unblocked %s.")).c_str(), ip.c_str())
+                              : Tr(N_("Couldn't remove the firewall rule (permission refused?).")));
         a.firewallBusy--;
-    }).detach();
+    });
 }
 
 static void BlockServer(App& a, const std::string& address, const std::string& name) {
@@ -216,7 +217,7 @@ static std::string KeyName(unsigned vk, unsigned mods) {
     wchar_t buf[64];
     if (vk == VK_PAUSE) s += "Pause";
     else if (sc && GetKeyNameTextW((LONG)(sc << 16), buf, 64) > 0) s += Narrow(buf);
-    else s += "Key " + std::to_string(vk);
+    else s += Fmt(T("Key %u"), vk);
     return s;
 }
 
@@ -272,7 +273,6 @@ static void LoadEditBuffers(App& a) {
     strncpy_s(a.pwBuf, a.cfg.netconPassword.c_str(), _TRUNCATE);
     a.portEdit = a.cfg.netconPort;
     a.pollEdit = a.cfg.pollSeconds;
-    a.topmostEdit = a.cfg.alwaysOnTop;
     strncpy_s(a.gameDirBuf, a.cfg.gameDir.c_str(), _TRUNCATE);
 }
 
@@ -327,14 +327,6 @@ static void SelectGame(App& a, int64_t id) {
 // ---------------------------------------------------------------- Campaigns and pictures
 
 bool GameDataReady(const App& a) { return a.gameDataReady && a.gameData.Loaded(); }
-
-static bool HasMap(const std::string& list, const std::string& map) {
-    std::stringstream ss(list);
-    std::string item;
-    while (std::getline(ss, item, ','))
-        if (item == map) return true;
-    return false;
-}
 
 std::string CampaignTitle(const App& a, const std::string& key) {
     if (GameDataReady(a)) return a.gameData.CampaignTitle(key);
@@ -559,7 +551,7 @@ static bool IsBanned(const PlayerInfo& p) { return p.vacBans > 0 || p.gameBans >
 static std::string HoursText(const PlayerInfo& p) {
     if (p.l4d2Minutes >= 0) {
         char buf[32];
-        snprintf(buf, sizeof(buf), "%lld h", p.l4d2Minutes / 60);
+        snprintf(buf, sizeof(buf), T("%lld h"), p.l4d2Minutes / 60);
         return buf;
     }
     if (p.fetchedAt == 0) return "...";
@@ -662,7 +654,7 @@ static void DrawTitleBar() {
     ImGui::SameLine(0, S(16));
     if (g_app && g_app->cfg.mainHotkey) {
         std::string hint = KeyName(g_app->cfg.mainKey, g_app->cfg.mainKeyMods) + T(": show / hide");
-        if (g_app->cfg.hudHotkey) hint += "    " + KeyName(g_app->cfg.hudKey, g_app->cfg.hudKeyMods) + ": HUD";
+        if (g_app->cfg.hudHotkey) hint += "    " + KeyName(g_app->cfg.hudKey, g_app->cfg.hudKeyMods) + T(": HUD");
         ImGui::TextDisabled("%s", hint.c_str());
     }
 
@@ -859,10 +851,13 @@ static void DrawDetail(App& a) {
         ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(col.x * 0.45f, col.y * 0.45f, col.z * 0.45f, 1.0f));
         ImGui::PushStyleColor(ImGuiCol_Text, on ? ImVec4(1, 1, 1, 1) : col);
         ImGui::PushID(i);
-        if (ImGui::Button(trustNames[i]) && !on) {
-            a.db.SaveTrust(p.steamId, i);
-            RefreshData(a, true);
-            Toast(a, i ? Fmt(T("Marked as %s."), T(trustNames[i])) : std::string(T("Verdict cleared.")));
+        if (ImGui::Button(T(trustNames[i])) && !on) {
+            if (a.db.SaveTrust(p.steamId, i)) {
+                RefreshData(a, true);
+                Toast(a, i ? Fmt(T("Marked as %s."), T(trustNames[i])) : std::string(T("Verdict cleared.")));
+            } else {
+                Toast(a, T("Couldn't save the verdict."));
+            }
         }
         ImGui::PopID();
         ImGui::PopStyleColor(3);
@@ -915,9 +910,12 @@ static void DrawDetail(App& a) {
     ImGui::InputTextWithHint("##tags", T("tags: good medic, rusher, afk..."), a.tagsBuf, sizeof(a.tagsBuf));
     ImGui::InputTextMultiline("##note", a.noteBuf, sizeof(a.noteBuf), ImVec2(-1, ImGui::GetTextLineHeight() * 4));
     if (ImGui::Button(T("Save"))) {
-        a.db.SaveNote(p.steamId, a.noteBuf, Trim(a.tagsBuf));
-        RefreshData(a, true);
-        Toast(a, T("Note saved."));
+        if (a.db.SaveNote(p.steamId, a.noteBuf, Trim(a.tagsBuf))) {
+            RefreshData(a, true);
+            Toast(a, T("Note saved."));
+        } else {
+            Toast(a, T("Couldn't save the note."));   // the text stays in the boxes to try again
+        }
     }
 
     char header[64];
@@ -1497,7 +1495,12 @@ static void ImportBackup(App& a) {
     std::wstring dir = Widen(a.dataDir);
     OPENFILENAMEW ofn{sizeof(ofn)};
     ofn.hwndOwner = g_hwnd;
-    ofn.lpstrFilter = L"Tracker backup (*.json)\0*.json\0All files\0*.*\0";
+    // "name\0pattern\0" pairs, with the names translated
+    std::wstring filter = Widen(T("Tracker backup (*.json)"));
+    filter.append(L"\0*.json\0", 8);
+    filter += Widen(T("All files"));
+    filter.append(L"\0*.*\0", 5);
+    ofn.lpstrFilter = filter.c_str();
     ofn.lpstrFile = file;
     ofn.nMaxFile = MAX_PATH;
     ofn.lpstrInitialDir = dir.c_str();
@@ -1745,7 +1748,6 @@ static void DrawSettingsAppearance(App& a) {
 
     ImGui::SeparatorText(T("Window"));
     if (ImGui::Checkbox(T("Always on top"), &a.cfg.alwaysOnTop)) {
-        a.topmostEdit = a.cfg.alwaysOnTop;
         ApplyWindowOptions(a);
         SaveConfigSoon(a);
     }
@@ -2004,7 +2006,7 @@ static void DrawSettingsData(App& a) {
 }
 
 static void DrawSettingsAbout(App&) {
-    PageTitle(T("L4D2 Player Tracker"));
+    PageTitle(T("L4D2 Tracker"));
     ImGui::TextDisabled(T("Version %s"), TRACKER_VERSION);
     ImGui::TextUnformatted(T("Remembers the players you meet in Left 4 Dead 2."));
     ImGui::TextDisabled(T("Open source under the MIT license. Not affiliated with or endorsed by Valve."));
@@ -2192,7 +2194,7 @@ static void ToggleWindow() {
     bool visible = IsWindowVisible(g_hwnd) && !IsIconic(g_hwnd);
     if (visible && GetForegroundWindow() == g_hwnd) {
         ShowWindow(g_hwnd, SW_HIDE);
-        if (HWND game = FindWindowW(nullptr, L"Left 4 Dead 2 - Direct3D 9")) SetForegroundWindow(game);
+        if (HWND game = FindWindowW(nullptr, kGameWindow)) SetForegroundWindow(game);
     } else {
         ShowMainWindow();
     }
@@ -2213,7 +2215,7 @@ static void AddTrayIcon() {
     nid.hIcon = (HICON)LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(1), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON),
                                    GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR);
     if (!nid.hIcon) nid.hIcon = LoadIconW(nullptr, IDI_APPLICATION);   // built without assets\icon.ico
-    wcscpy_s(nid.szTip, L"L4D2 Player Tracker");
+    wcscpy_s(nid.szTip, L"L4D2 Tracker");
     Shell_NotifyIconW(NIM_ADD, &nid);
 }
 
@@ -2226,11 +2228,11 @@ static void RemoveTrayIcon() {
 
 static void ShowTrayMenu() {
     HMENU menu = CreatePopupMenu();
-    AppendMenuW(menu, MF_STRING, kTrayShow, L"Show window");
+    AppendMenuW(menu, MF_STRING, kTrayShow, Widen(T("Show window")).c_str());
     if (g_app)
-        AppendMenuW(menu, MF_STRING | (g_app->cfg.hudEnabled ? MF_CHECKED : 0), kTrayHud, L"Mini HUD");
+        AppendMenuW(menu, MF_STRING | (g_app->cfg.hudEnabled ? MF_CHECKED : 0), kTrayHud, Widen(T("Mini HUD")).c_str());
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(menu, MF_STRING, kTrayExit, L"Exit");
+    AppendMenuW(menu, MF_STRING, kTrayExit, Widen(T("Exit")).c_str());
     POINT pt;
     GetCursorPos(&pt);
     SetForegroundWindow(g_hwnd);   // so the menu closes when clicking elsewhere
@@ -2423,7 +2425,9 @@ int main() {
     LoadEditBuffers(a);
 
     if (!a.db.Open(a.dbPath)) {
-        MessageBoxW(nullptr, L"Couldn't open the database (tracker.db).", L"L4D2 Player Tracker", MB_ICONERROR);
+        LoadLocales(a.dataDir + "\\locales");
+        SetLocale(a.cfg.language);
+        MessageBoxW(nullptr, Widen(T("Couldn't open the database (tracker.db).")).c_str(), L"L4D2 Tracker", MB_ICONERROR);
         return 1;
     }
 
@@ -2443,7 +2447,7 @@ int main() {
     int w = (int)S(1180), h = (int)S(720);
     RECT work;
     SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0);
-    g_hwnd = CreateWindowExW(0, wc.lpszClassName, L"L4D2 Player Tracker", style,
+    g_hwnd = CreateWindowExW(0, wc.lpszClassName, L"L4D2 Tracker", style,
                              work.left + (work.right - work.left - w) / 2, work.top + (work.bottom - work.top - h) / 2,
                              w, h, nullptr, nullptr, wc.hInstance, nullptr);
     MARGINS shadow = {0, 0, 0, 1};
@@ -2465,9 +2469,9 @@ int main() {
     ImGuiIO& io = ImGui::GetIO();
     io.IniFilename = nullptr;
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
-    a.themeProblems = LoadThemes(a.dataDir + "\\themes");
     a.localeProblems = LoadLocales(a.dataDir + "\\locales");
     SetLocale(a.cfg.language);
+    a.themeProblems = LoadThemes(a.dataDir + "\\themes");   // after the language: its problems are translated
     a.featureProblems = LoadFeatures(a.dataDir + "\\features", a.features);
     for (FeatureInfo& f : a.features) {
         if (!f.impl) continue;
@@ -2507,7 +2511,11 @@ int main() {
     // Campaign names come from the game files; the console connection starts once they are read
     // (well under a second), so the first game is already grouped by campaign.
     a.gameDataThread = std::thread([&a, dir = a.cfg.gameDir] {
-        a.gameData.Load(dir);
+        try {
+            a.gameData.Load(dir);
+        } catch (...) {
+            // A broken addon file: go on without the game data (it stays not Loaded)
+        }
         a.gameDataReady = true;
     });
     ApplyWindowOptions(a);
@@ -2611,6 +2619,9 @@ int main() {
     a.avatars.Stop();
     if (a.gameDataThread.joinable()) a.gameDataThread.join();
     a.hud.Destroy();
+    // A firewall change may still be waiting for Windows' permission prompt. The window (closed), the tray icon
+    // and the HUD are gone by now, so waiting here doesn't look like a hang.
+    for (std::thread& t : a.firewallThreads) t.join();
     ImGui::SetCurrentContext(mainContext);
     g_app = nullptr;
     app.reset();   // releases avatar textures before the device goes away

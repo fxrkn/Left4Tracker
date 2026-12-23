@@ -21,6 +21,19 @@ enum class Open { Child, Table, Disabled, Tooltip, Popup, Id, Indent, Wrap };
 App* g_app = nullptr;
 bool g_active = false;   // inside draw() / settings()
 std::vector<Open> g_stack;
+size_t g_floor = 0;      // what was open when a clipper started: its function can't close that
+bool g_click = false;    // a widget reported a click in this draw() / settings()
+
+// True if it was clicked, which it also remembers (for tracker.open_url)
+bool Clicked(bool yes) {
+    g_click |= yes;
+    return yes;
+}
+
+// Every ImGui assert ends the tracker, one of them for windows nested too deep
+void Room(lua_State* L) {
+    if (g_stack.size() >= 64) luaL_error(L, "ui: too much opened inside each other");
+}
 
 const char* Name(Open o) {
     switch (o) {
@@ -39,7 +52,13 @@ const char* Name(Open o) {
 void Close(Open o) {
     switch (o) {
         case Open::Child: ImGui::EndChild(); break;
-        case Open::Table: ImGui::EndTable(); break;
+        case Open::Table: {
+            // ImGui asserts if something outside a row (text, set_cursor) moved the cursor
+            ImGuiTable* t = ImGui::GetCurrentTable();
+            if (t && !t->IsInsideRow) t->InnerWindow->DC.CursorPos.y = t->RowPosY2;
+            ImGui::EndTable();
+            break;
+        }
         case Open::Disabled: ImGui::EndDisabled(); break;
         case Open::Tooltip: ImGui::EndTooltip(); break;
         case Open::Popup: ImGui::EndPopup(); break;
@@ -55,13 +74,18 @@ void Active(lua_State* L) {
 
 void Pop(lua_State* L, Open o) {
     Active(L);
-    if (g_stack.empty() || g_stack.back() != o)
+    if (g_stack.size() <= g_floor || g_stack.back() != o)
         luaL_error(L, "nothing to end: the last thing opened is %s", g_stack.empty() ? "nothing" : Name(g_stack.back()));
     g_stack.pop_back();
     Close(o);
 }
 
-float Px(lua_State* L, int i, float def = 0) { return S((float)luaL_optnumber(L, i, def)); }
+// NaN, infinity and absurd sizes end up in ImGui's asserts
+float Px(lua_State* L, int i, float def = 0) {
+    double v = luaL_optnumber(L, i, def);
+    if (v != v) v = def;
+    return S((float)std::clamp(v, -1e5, 1e5));
+}
 void PushPx(lua_State* L, float v) { lua_pushnumber(L, v / S(1)); }
 
 std::string Str(lua_State* L, int i) {
@@ -74,9 +98,13 @@ std::string Str(lua_State* L, int i) {
 
 const char* Label(lua_State* L, int i) {
     const char* s = luaL_checkstring(L, i);
-    if (!*s) luaL_argerror(L, i, "can't be empty");
+    // ImGui asserts on an empty id; "###" at the end of a label is one too
+    if (ImHashStr(s) == ImHashStr("")) luaL_argerror(L, i, "can't be empty");
     return s;
 }
+
+// Its own ending keeps a script's popup from being one of the tracker's windows
+std::string PopupName(lua_State* L) { return std::string(Label(L, 1)) + "##feature"; }
 
 bool Opt(lua_State* L, int table, const char* key) {
     if (!lua_istable(L, table)) return false;
@@ -137,13 +165,13 @@ int align_text(lua_State* L) { Active(L); ImGui::AlignTextToFramePadding(); retu
 
 int button(lua_State* L) {
     Active(L);
-    lua_pushboolean(L, ImGui::Button(luaL_checkstring(L, 1), ImVec2(Px(L, 2), Px(L, 3))));
+    lua_pushboolean(L, Clicked(ImGui::Button(Label(L, 1), ImVec2(Px(L, 2), Px(L, 3)))));
     return 1;
 }
 
 int small_button(lua_State* L) {
     Active(L);
-    lua_pushboolean(L, ImGui::SmallButton(luaL_checkstring(L, 1)));
+    lua_pushboolean(L, Clicked(ImGui::SmallButton(Label(L, 1))));
     return 1;
 }
 
@@ -151,7 +179,7 @@ int small_button(lua_State* L) {
 int checkbox(lua_State* L) {
     Active(L);
     bool v = lua_toboolean(L, 2);
-    bool changed = ImGui::Checkbox(luaL_checkstring(L, 1), &v);
+    bool changed = Clicked(ImGui::Checkbox(Label(L, 1), &v));
     lua_pushboolean(L, v);
     lua_pushboolean(L, changed);
     return 2;
@@ -160,7 +188,7 @@ int checkbox(lua_State* L) {
 // index, changed = ui.combo(label, index, {"a", "b"})   (index from 1)
 int combo(lua_State* L) {
     Active(L);
-    const char* label = luaL_checkstring(L, 1);
+    const char* label = Label(L, 1);
     int index = (int)luaL_checkinteger(L, 2) - 1;
     luaL_checktype(L, 3, LUA_TTABLE);
     int n = (int)luaL_len(L, 3);
@@ -173,7 +201,7 @@ int combo(lua_State* L) {
     }
     std::vector<const char*> ptrs;
     for (const std::string& s : items) ptrs.push_back(s.c_str());
-    bool changed = n > 0 && ImGui::Combo(label, &index, ptrs.data(), n);
+    bool changed = Clicked(n > 0 && ImGui::Combo(label, &index, ptrs.data(), n));
     lua_pushinteger(L, index + 1);
     lua_pushboolean(L, changed);
     return 2;
@@ -182,7 +210,7 @@ int combo(lua_State* L) {
 // text, changed = ui.input_text(label, text, hint, max_length)
 int input_text(lua_State* L) {
     Active(L);
-    const char* label = luaL_checkstring(L, 1);
+    const char* label = Label(L, 1);
     size_t len;
     const char* cur = luaL_optlstring(L, 2, "", &len);
     const char* hint = luaL_optstring(L, 3, "");
@@ -203,13 +231,19 @@ int selectable(lua_State* L) {
     if (Opt(L, 3, "span_all")) flags |= ImGuiSelectableFlags_SpanAllColumns;
     if (Opt(L, 3, "allow_overlap")) flags |= ImGuiSelectableFlags_AllowOverlap;
     if (Opt(L, 3, "double_click")) flags |= ImGuiSelectableFlags_AllowDoubleClick;
-    lua_pushboolean(L, ImGui::Selectable(luaL_checkstring(L, 1), lua_toboolean(L, 2), flags));
+    lua_pushboolean(L, Clicked(ImGui::Selectable(Label(L, 1), lua_toboolean(L, 2), flags)));
     return 1;
 }
 
-int double_clicked(lua_State* L) { Active(L); lua_pushboolean(L, ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)); return 1; }
+int double_clicked(lua_State* L) {
+    Active(L);
+    bool yes = ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left);
+    Clicked(yes && ImGui::IsItemHovered());   // a double click elsewhere isn't on this widget
+    lua_pushboolean(L, yes);
+    return 1;
+}
 int hovered(lua_State* L) { Active(L); lua_pushboolean(L, ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)); return 1; }
-int clicked(lua_State* L) { Active(L); lua_pushboolean(L, ImGui::IsItemClicked()); return 1; }
+int clicked(lua_State* L) { Active(L); lua_pushboolean(L, Clicked(ImGui::IsItemClicked())); return 1; }
 
 // Shown while the last item is hovered
 int tooltip(lua_State* L) {
@@ -220,6 +254,7 @@ int tooltip(lua_State* L) {
 
 int begin_tooltip(lua_State* L) {
     Active(L);
+    Room(L);
     bool open = ImGui::BeginTooltip();
     if (open) g_stack.push_back(Open::Tooltip);
     lua_pushboolean(L, open);
@@ -237,20 +272,24 @@ int next_width(lua_State* L) { Active(L); ImGui::SetNextItemWidth(Px(L, 1)); ret
 int width(lua_State* L) { Active(L); PushPx(L, ImGui::GetContentRegionAvail().x); return 1; }
 int height(lua_State* L) { Active(L); PushPx(L, ImGui::GetContentRegionAvail().y); return 1; }
 
-int indent(lua_State* L) { Active(L); ImGui::Indent(); g_stack.push_back(Open::Indent); return 0; }
+int indent(lua_State* L) { Active(L); Room(L); ImGui::Indent(); g_stack.push_back(Open::Indent); return 0; }
 int unindent(lua_State* L) { Pop(L, Open::Indent); return 0; }
 
-int push_wrap(lua_State* L) { Active(L); ImGui::PushTextWrapPos(0); g_stack.push_back(Open::Wrap); return 0; }
+int push_wrap(lua_State* L) { Active(L); Room(L); ImGui::PushTextWrapPos(0); g_stack.push_back(Open::Wrap); return 0; }
 int pop_wrap(lua_State* L) { Pop(L, Open::Wrap); return 0; }
 
 // Position inside the window (x, y), and on the screen
 int cursor(lua_State* L) { Active(L); ImVec2 p = ImGui::GetCursorPos(); PushPx(L, p.x); PushPx(L, p.y); return 2; }
-int set_cursor(lua_State* L) { Active(L); ImGui::SetCursorPos(ImVec2(Px(L, 1), Px(L, 2))); return 0; }
+// ImGui asserts when a window or cell ends on a moved cursor with nothing drawn there; clearing the mark
+// only means the move alone doesn't make the contents any bigger
+void Moved() { ImGui::GetCurrentWindow()->DC.IsSetPos = false; }
+int set_cursor(lua_State* L) { Active(L); ImGui::SetCursorPos(ImVec2(Px(L, 1), Px(L, 2))); Moved(); return 0; }
 int screen_cursor(lua_State* L) { Active(L); ImVec2 p = ImGui::GetCursorScreenPos(); PushPx(L, p.x); PushPx(L, p.y); return 2; }
-int set_screen_cursor(lua_State* L) { Active(L); ImGui::SetCursorScreenPos(ImVec2(Px(L, 1), Px(L, 2))); return 0; }
+int set_screen_cursor(lua_State* L) { Active(L); ImGui::SetCursorScreenPos(ImVec2(Px(L, 1), Px(L, 2))); Moved(); return 0; }
 
 int begin_disabled(lua_State* L) {
     Active(L);
+    Room(L);
     ImGui::BeginDisabled(lua_isnoneornil(L, 1) ? true : lua_toboolean(L, 1));
     g_stack.push_back(Open::Disabled);
     return 0;
@@ -259,6 +298,7 @@ int end_disabled(lua_State* L) { Pop(L, Open::Disabled); return 0; }
 
 int push_id(lua_State* L) {
     Active(L);
+    Room(L);
     ImGui::PushID(Str(L, 1).c_str());
     g_stack.push_back(Open::Id);
     return 0;
@@ -268,6 +308,7 @@ int pop_id(lua_State* L) { Pop(L, Open::Id); return 0; }
 // ui.begin_child(id, width, height, {border, resize_x}); 0 = the rest of the space
 int begin_child(lua_State* L) {
     Active(L);
+    Room(L);
     ImGuiChildFlags flags = 0;
     if (Opt(L, 4, "border")) flags |= ImGuiChildFlags_Borders;
     if (Opt(L, 4, "resize_x")) flags |= ImGuiChildFlags_ResizeX;
@@ -289,6 +330,11 @@ int begin_table(lua_State* L) {
     if (Opt(L, 3, "row_bg")) flags |= ImGuiTableFlags_RowBg;
     if (Opt(L, 3, "scroll_y")) flags |= ImGuiTableFlags_ScrollY;
     if (Opt(L, 3, "borders")) flags |= ImGuiTableFlags_BordersOuter | ImGuiTableFlags_BordersInnerH;
+    Room(L);
+    // The same table twice in a frame must keep its column count (an ImGui assert)
+    ImGuiTable* same = ImGui::TableFindByID(ImGui::GetID(id));
+    if (same && same->LastFrameActive == ImGui::GetFrameCount() && same->ColumnsCount != columns)
+        luaL_error(L, "begin_table: \"%s\" was already drawn with another number of columns", id);
     bool shown = ImGui::BeginTable(id, columns, flags);
     if (shown) g_stack.push_back(Open::Table);
     lua_pushboolean(L, shown);
@@ -322,30 +368,72 @@ int table_headers(lua_State* L) { Active(L); CurrentTable(L); ImGui::TableHeader
 int next_row(lua_State* L) { Active(L); CurrentTable(L); ImGui::TableNextRow(); return 0; }
 int next_column(lua_State* L) { Active(L); CurrentTable(L); lua_pushboolean(L, ImGui::TableNextColumn()); return 1; }
 
+void CloseDownTo(size_t n) {
+    while (g_stack.size() > n) {
+        Close(g_stack.back());
+        g_stack.pop_back();
+    }
+}
+
+// After its first row the clipper works out the row height, and asserts if that row didn't move down by
+// one (in a table: if it wasn't exactly one table row)
+void CheckFirstRow(lua_State* L, ImGuiListClipper& c) {
+    const ImGuiListClipperData* data = (const ImGuiListClipperData*)c.TempData;
+    if (c.ItemsHeight > 0 || !data || data->StepNo != 1) return;
+    ImGuiTable* t = ImGui::GetCurrentTable();
+    if (t && t->IsInsideRow) ImGui::TableEndRow(t);
+    float y = ImGui::GetCurrentWindow()->DC.CursorPos.y;
+    if (y - c.StartPosY < 1 || y > 1e7f || c.StartPosY < -1e7f ||
+        (t && (t->RowPosY1 != c.StartPosY || t->RowPosY2 != y)))
+        luaL_error(L, "clipper: the function has to draw one row (in a table: one next_row) below the last one");
+}
+
 // ui.clipper(count, function(i) ... end): calls it only for the rows that are in view (i from 1)
 int clipper(lua_State* L) {
     Active(L);
-    int count = (int)luaL_checkinteger(L, 1);
+    lua_Integer count = luaL_checkinteger(L, 1);
     luaL_checktype(L, 2, LUA_TFUNCTION);
     if (count <= 0) return 0;
+    if (count > 1000000) luaL_argerror(L, 1, "at most 1000000 rows");
     ImGuiListClipper c;
-    c.Begin(count);
-    while (c.Step())
+    // Also on an error: closes what the function left open before the clipper ends, and keeps the clipper
+    // from moving the cursor by a row height it may not have
+    struct Guard {
+        ImGuiListClipper& c;
+        size_t floor;
+        bool done;
+        ~Guard() {
+            CloseDownTo(g_floor);
+            g_floor = floor;
+            if (!done) c.DisplayStart = -1;
+        }
+    } guard{c, g_floor, false};
+    g_floor = g_stack.size();
+    c.Begin((int)count);
+    while (c.Step()) {
         for (int i = c.DisplayStart; i < c.DisplayEnd; ++i) {
             lua_pushvalue(L, 2);
             lua_pushinteger(L, i + 1);
-            lua_call(L, 1, 0);   // an error here is the script's; the clipper ends with this function
+            lua_call(L, 1, 0);   // an error here is the script's
+            CloseDownTo(g_floor);
         }
+        CheckFirstRow(L, c);
+    }
+    guard.done = true;
     return 0;
 }
 
 // ---------------------------------------------------------------- popups
 
-int open_popup(lua_State* L) { Active(L); ImGui::OpenPopup(Label(L, 1)); return 0; }
+int open_popup(lua_State* L) { Active(L); ImGui::OpenPopup(PopupName(L).c_str()); return 0; }
 
 int begin_popup_modal(lua_State* L) {
     Active(L);
-    bool open = ImGui::BeginPopupModal(Label(L, 1), nullptr, ImGuiWindowFlags_AlwaysAutoResize);
+    Room(L);
+    std::string name = PopupName(L);
+    ImGuiWindow* same = ImGui::FindWindowByName(name.c_str());
+    if (same && ImGui::IsWindowInBeginStack(same)) luaL_error(L, "begin_popup_modal: already inside this popup");
+    bool open = ImGui::BeginPopupModal(name.c_str(), nullptr, ImGuiWindowFlags_AlwaysAutoResize);
     if (open) g_stack.push_back(Open::Popup);
     lua_pushboolean(L, open);
     return 1;
@@ -402,13 +490,19 @@ void OpenLuaUi(lua_State* L, App* app) {
 
 void LuaUiBegin() {
     g_stack.clear();
+    g_floor = 0;
+    g_click = false;
     g_active = true;
 }
 
 void LuaUiEnd() {
-    while (!g_stack.empty()) {   // left open by the script, or by an error half way
-        Close(g_stack.back());
-        g_stack.pop_back();
-    }
+    CloseDownTo(0);   // left open by the script, or by an error half way
+    g_click = false;
     g_active = false;
+}
+
+bool LuaUiTakeClick() {
+    bool click = g_active && g_click;
+    g_click = false;
+    return click;
 }

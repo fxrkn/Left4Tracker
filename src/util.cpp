@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <cstdio>
 #include <ctime>
+#include <sstream>
 
 static const uint64_t kSteamId64Base = 76561197960265728ULL;
 
@@ -97,6 +98,14 @@ std::string Trim(const std::string& s) {
     if (a == std::string::npos) return {};
     size_t b = s.find_last_not_of(" \t\r\n");
     return s.substr(a, b - a + 1);
+}
+
+bool HasMap(const std::string& list, const std::string& map) {
+    std::stringstream ss(list);
+    std::string item;
+    while (std::getline(ss, item, ','))
+        if (item == map) return true;
+    return false;
 }
 
 // Length of the valid UTF-8 sequence starting at s[i], or 0 if it isn't one.

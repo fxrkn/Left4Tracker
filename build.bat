@@ -48,8 +48,11 @@ link /nologo /OUT:bin\l4d2-tracker.exe /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup 
 rem Themes, languages and feature packages are read from folders next to the exe
 xcopy /y /q /i themes bin\themes >nul || exit /b 1
 xcopy /y /q /i locales bin\locales >nul || exit /b 1
-if exist bin\features rmdir /s /q bin\features
-xcopy /y /q /i /e features bin\features >nul || exit /b 1
+rem Only the repo's packages are refreshed: others you put in bin\features yourself stay
+for /d %%F in (features\*) do (
+    if exist "bin\features\%%~nxF" rmdir /s /q "bin\features\%%~nxF"
+    xcopy /y /q /i /e "%%F" "bin\features\%%~nxF" >nul || exit /b 1
+)
 
 rem Programs a package runs are built from src\features\<id>\build-files.bat <VS folder> <output folder> <obj folder>
 for /d %%F in (src\features\*) do (
