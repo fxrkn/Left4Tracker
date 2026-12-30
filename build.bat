@@ -4,9 +4,9 @@ cd /d "%~dp0"
 
 set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
 set VS=
-"%VSWHERE%" -latest -property installationPath > "%TEMP%\l4d2tracker_vs.txt"
-set /p VS=<"%TEMP%\l4d2tracker_vs.txt"
-del "%TEMP%\l4d2tracker_vs.txt" >nul 2>&1
+"%VSWHERE%" -latest -property installationPath > "%TEMP%\left4tools_vs.txt"
+set /p VS=<"%TEMP%\left4tools_vs.txt"
+del "%TEMP%\left4tools_vs.txt" >nul 2>&1
 if not defined VS (
     echo Visual Studio 2022 with the C++ desktop workload is needed.
     exit /b 1
@@ -41,7 +41,7 @@ if exist assets\icon.ico set RCFLAGS=/dHAVE_ICON
 rc /nologo %RCFLAGS% /fo obj\app.res src\app.rc || exit /b 1
 set RES=obj\app.res
 
-link /nologo /OUT:bin\l4d2-tracker.exe /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup obj\*.obj obj\lua\*.obj %RES% ^
+link /nologo /OUT:bin\left4tools.exe /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup obj\*.obj obj\lua\*.obj %RES% ^
    d3d11.lib dxgi.lib d3dcompiler.lib ws2_32.lib winhttp.lib winsqlite3.lib windowscodecs.lib bcrypt.lib ^
    ole32.lib shell32.lib user32.lib gdi32.lib advapi32.lib dwmapi.lib comdlg32.lib || exit /b 1
 
@@ -63,4 +63,4 @@ for /d %%F in (src\features\*) do (
 )
 
 echo.
-echo Built: bin\l4d2-tracker.exe with bin\themes, bin\locales and bin\features
+echo Built: bin\left4tools.exe with bin\themes, bin\locales and bin\features

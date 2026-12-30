@@ -1,5 +1,5 @@
 #pragma once
-// Discord Rich Presence: "Playing L4D2 Tracker" plus a few lines on your Discord profile, through the
+// Discord Rich Presence: "Playing Left4Tools" plus a few lines on your Discord profile, through the
 // Discord app's local pipe (\\.\pipe\discord-ipc-N). Nothing goes over the internet from here; the Discord
 // app does that. One connection per Discord application id (a package names its own in feature.ini).
 // Closing the connection (or the tracker) takes the presence away.

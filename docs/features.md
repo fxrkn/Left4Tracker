@@ -1,7 +1,7 @@
 # Making a feature package
 
-A feature package adds something to L4D2 Tracker, like a mod adds something to a game. It is a folder in
-`features\` next to `l4d2-tracker.exe`. Delete the folder and the feature is gone, nothing of it stays in the
+A feature package adds something to Left4Tools, like a mod adds something to a game. It is a folder in
+`features\` next to `left4tools.exe`. Delete the folder and the feature is gone, nothing of it stays in the
 tracker. `features\lobbies` is a complete example.
 
 Packages are written in [Lua](https://www.lua.org) 5.4. Scripts run in a sandbox: they can draw their own tab,
@@ -198,7 +198,7 @@ Needs `servers = yes`.
 
 ### discord
 
-Your Discord status ("Playing L4D2 Tracker" and a few lines under it), through the Discord app on the same PC.
+Your Discord status ("Playing Left4Tools" and a few lines under it), through the Discord app on the same PC.
 Needs `discord = <application id>` in `feature.ini`. The application's name is the "Playing ..." line. Use
 Left 4 Dead 2's own, `356954277803065354` (from Discord's game list), and the status goes under the
 "Playing Left 4 Dead 2" Discord shows anyway; or make an application of your own at

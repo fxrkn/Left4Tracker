@@ -662,7 +662,7 @@ static void DrawTitleBar() {
         x = S(10) + size + S(8);
     }
     ImGui::SetCursorPos(ImVec2(x, (h - ImGui::GetTextLineHeight()) * 0.5f));
-    ImGui::TextUnformatted("L4D2 Tracker");
+    ImGui::TextUnformatted("Left4Tools");
     ImGui::SameLine(0, S(16));
     if (g_app && g_app->cfg.mainHotkey) {
         std::string hint = KeyName(g_app->cfg.mainKey, g_app->cfg.mainKeyMods) + T(": show / hide");
@@ -1929,10 +1929,6 @@ static void DrawSettingsFeatures(App& a) {
     ImGui::TextDisabled(T("To add a feature, put its folder in there and restart the tracker."));
     if (!a.featureProblems.empty()) ImGui::TextColored(kRed, "%s", a.featureProblems.c_str());
     ImGui::Spacing();
-    if (a.features.empty()) {
-        ImGui::TextDisabled(T("No features installed."));
-        return;
-    }
 
     auto turnOn = [&](FeatureInfo& f) {
         f.on = true;
@@ -1942,13 +1938,26 @@ static void DrawSettingsFeatures(App& a) {
     };
 
     // The list: one row per installed feature; the selected one's settings are below it
-    a.featureSel = std::clamp(a.featureSel, 0, (int)a.features.size() - 1);
+    a.featureSel = std::clamp(a.featureSel, 0, std::max(0, (int)a.features.size() - 1));
     if (ImGui::BeginTable("features", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersOuter | ImGuiTableFlags_BordersInnerH |
                                              ImGuiTableFlags_SizingStretchProp)) {
         ImGui::TableSetupColumn(T("On"), ImGuiTableColumnFlags_WidthFixed, S(40));
         ImGui::TableSetupColumn(T("Feature"), ImGuiTableColumnFlags_WidthFixed, S(180));
         ImGui::TableSetupColumn(T("Description"), ImGuiTableColumnFlags_WidthStretch);
         ImGui::TableHeadersRow();
+        // The tracker itself comes first. It is built in: the packages get the game's data from it
+        ImGui::TableNextRow();
+        ImGui::TableNextColumn();
+        ImGui::BeginDisabled();
+        bool always = true;
+        ImGui::Checkbox("##tracker", &always);
+        ImGui::EndDisabled();
+        ImGui::TableNextColumn();
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextUnformatted(T("Tracker"));
+        ImGui::TableNextColumn();
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextDisabled("%s", T("Built in: players, history, chat and bans."));
         for (int i = 0; i < (int)a.features.size(); ++i) {
             FeatureInfo& f = a.features[i];
             bool known = f.impl != nullptr;
@@ -1984,6 +1993,10 @@ static void DrawSettingsFeatures(App& a) {
             ImGui::PopID();
         }
         ImGui::EndTable();
+    }
+    if (a.features.empty()) {
+        ImGui::TextDisabled(T("No other features installed."));
+        return;
     }
 
     // Programs run outside the sandbox: say so, and turn the package on only after a yes
@@ -2123,9 +2136,9 @@ static void DrawSettingsData(App& a) {
 }
 
 static void DrawSettingsAbout(App&) {
-    PageTitle(T("L4D2 Tracker"));
+    PageTitle(T("Left4Tools"));
     ImGui::TextDisabled(T("Version %s"), TRACKER_VERSION);
-    ImGui::TextUnformatted(T("Remembers the players you meet in Left 4 Dead 2."));
+    ImGui::TextUnformatted(T("A player tracker for Left 4 Dead 2, with optional tools."));
     ImGui::TextDisabled(T("Open source under the MIT license. Not affiliated with or endorsed by Valve."));
     ImGui::Spacing();
     if (ImGui::Button("GitHub")) OpenUrl(kRepoUrl);
@@ -2343,7 +2356,7 @@ static void AddTrayIcon() {
     nid.hIcon = (HICON)LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(1), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON),
                                    GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR);
     if (!nid.hIcon) nid.hIcon = LoadIconW(nullptr, IDI_APPLICATION);   // built without assets\icon.ico
-    wcscpy_s(nid.szTip, L"L4D2 Tracker");
+    wcscpy_s(nid.szTip, L"Left4Tools");
     Shell_NotifyIconW(NIM_ADD, &nid);
 }
 
@@ -2555,7 +2568,7 @@ int main() {
     if (!a.db.Open(a.dbPath)) {
         LoadLocales(a.dataDir + "\\locales");
         SetLocale(a.cfg.language);
-        MessageBoxW(nullptr, Widen(T("Couldn't open the database (tracker.db).")).c_str(), L"L4D2 Tracker", MB_ICONERROR);
+        MessageBoxW(nullptr, Widen(T("Couldn't open the database (tracker.db).")).c_str(), L"Left4Tools", MB_ICONERROR);
         return 1;
     }
 
@@ -2575,7 +2588,7 @@ int main() {
     int w = (int)S(1180), h = (int)S(720);
     RECT work;
     SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0);
-    g_hwnd = CreateWindowExW(0, wc.lpszClassName, L"L4D2 Tracker", style,
+    g_hwnd = CreateWindowExW(0, wc.lpszClassName, L"Left4Tools", style,
                              work.left + (work.right - work.left - w) / 2, work.top + (work.bottom - work.top - h) / 2,
                              w, h, nullptr, nullptr, wc.hInstance, nullptr);
     MARGINS shadow = {0, 0, 0, 1};

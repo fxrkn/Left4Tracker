@@ -39,6 +39,7 @@ static bool RunElevated(const std::wstring& command) {
     return code == 0;
 }
 
+// The app's old name on purpose: rules made before it became Left4Tools must still be found and removed
 static std::wstring RuleName(const std::string& ip) { return L"L4D2 Tracker block " + Widen(ip); }
 
 bool FirewallBlockIp(const std::string& ip) {

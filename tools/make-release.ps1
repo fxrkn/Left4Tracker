@@ -1,5 +1,5 @@
 # Builds the tracker and packs the release zips:
-#   release\l4d2-tracker-<version>.zip    the tracker: exe, themes, locales (no feature packages)
+#   release\left4tools-<version>.zip    the tracker: exe, themes, locales (no feature packages)
 #   release\<feature>-<version>.zip       one per package in features\, to add if you want it:
 #                                         its folder goes into the tracker's features folder
 #   powershell -ExecutionPolicy Bypass -File tools\make-release.ps1
@@ -27,11 +27,11 @@ function New-Zip([string]$stage, [string]$zip) {
 }
 
 # The tracker
-$name = "l4d2-tracker-$version"
+$name = "left4tools-$version"
 $stage = Join-Path $out $name
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force $stage | Out-Null
-Copy-Item (Join-Path $bin 'l4d2-tracker.exe') $stage
+Copy-Item (Join-Path $bin 'left4tools.exe') $stage
 # Themes and languages from the repo (bin\ may hold extra files of yours)
 foreach ($dir in 'themes', 'locales') { Copy-Item (Join-Path $root $dir) $stage -Recurse }
 Copy-Item (Join-Path $root 'LICENSE') $stage

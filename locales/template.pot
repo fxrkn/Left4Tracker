@@ -1,4 +1,4 @@
-# Translation template for L4D2 Tracker.
+# Translation template for Left4Tools.
 #
 # To translate: copy this file to locales\<code>.po (de.po, es.po, pt-BR.po...), fill in every msgstr,
 # put your language's name in X-Language-Name, then restart the tracker (or Settings > Appearance > Reload languages).
@@ -111,8 +111,8 @@ msgstr ""
 msgid ": (wrote something the game can't show: letters like ş ğ ı)"
 msgstr ""
 
-#: src/hud.cpp:357 src/main.cpp:2126
-msgid "L4D2 Tracker"
+#: src/hud.cpp:357 src/main.cpp:2139
+msgid "Left4Tools"
 msgstr ""
 
 #: src/hud.cpp:359
@@ -136,11 +136,11 @@ msgstr ""
 msgid "NEW"
 msgstr ""
 
-#: src/luahost.cpp:483 src/main.cpp:2059
+#: src/luahost.cpp:483 src/main.cpp:2072
 msgid "This feature stopped because of an error in its script:"
 msgstr ""
 
-#: src/luahost.cpp:488 src/main.cpp:2063
+#: src/luahost.cpp:488 src/main.cpp:2076
 msgid "Start it again"
 msgstr ""
 
@@ -636,11 +636,11 @@ msgstr ""
 msgid "%d / %d players"
 msgstr ""
 
-#: src/main.cpp:1254 src/main.cpp:2096
+#: src/main.cpp:1254 src/main.cpp:2109
 msgid "Export CSV"
 msgstr ""
 
-#: src/main.cpp:1262 src/main.cpp:1350 src/main.cpp:1494 src/main.cpp:2257
+#: src/main.cpp:1262 src/main.cpp:1350 src/main.cpp:1494 src/main.cpp:2270
 msgid "Games"
 msgstr ""
 
@@ -690,7 +690,7 @@ msgstr ""
 msgid "Length"
 msgstr ""
 
-#: src/main.cpp:1415 src/main.cpp:2257
+#: src/main.cpp:1415 src/main.cpp:2270
 msgid "Players"
 msgstr ""
 
@@ -809,7 +809,7 @@ msgstr ""
 msgid "Appearance"
 msgstr ""
 
-#: src/main.cpp:1657 src/main.cpp:1874 src/main.cpp:2361
+#: src/main.cpp:1657 src/main.cpp:1874 src/main.cpp:2374
 msgid "Mini HUD"
 msgstr ""
 
@@ -821,7 +821,7 @@ msgstr ""
 msgid "Features"
 msgstr ""
 
-#: src/main.cpp:1658 src/main.cpp:2092
+#: src/main.cpp:1658 src/main.cpp:2105
 msgid "Data"
 msgstr ""
 
@@ -1089,199 +1089,207 @@ msgstr ""
 msgid "To add a feature, put its folder in there and restart the tracker."
 msgstr ""
 
-#: src/main.cpp:1933
-msgid "No features installed."
-msgstr ""
-
-#: src/main.cpp:1948
+#: src/main.cpp:1944
 msgid "On"
 msgstr ""
 
-#: src/main.cpp:1949
+#: src/main.cpp:1945
 msgid "Feature"
 msgstr ""
 
-#: src/main.cpp:1950
+#: src/main.cpp:1946
 msgid "Description"
 msgstr ""
 
-#: src/main.cpp:1982
+#: src/main.cpp:1957
+msgid "Tracker"
+msgstr ""
+
+#: src/main.cpp:1960
+msgid "Built in: players, history, chat and bans."
+msgstr ""
+
+#: src/main.cpp:1991
 msgid "stopped: an error in its script"
 msgstr ""
 
-#: src/main.cpp:1990 src/main.cpp:1991 src/main.cpp:2018
+#: src/main.cpp:1998
+msgid "No other features installed."
+msgstr ""
+
+#: src/main.cpp:2003 src/main.cpp:2004 src/main.cpp:2031
 msgid "Allow its programs?"
 msgstr ""
 
-#: src/main.cpp:1996
+#: src/main.cpp:2009
 #, c-format
 msgid "%s runs these programs from its folder:"
 msgstr ""
 
-#: src/main.cpp:1999
+#: src/main.cpp:2012
 msgid "Scripts can only do what the tracker lets them, programs can do anything a\nprogram on your PC can. Allow them only if you trust whoever made this feature.\nIf a program changes, the tracker asks you again."
 msgstr ""
 
-#: src/main.cpp:2003
+#: src/main.cpp:2016
 msgid "Allow and turn on"
 msgstr ""
 
-#: src/main.cpp:2011
+#: src/main.cpp:2024
 msgid "Cancel"
 msgstr ""
 
-#: src/main.cpp:2024
+#: src/main.cpp:2037
 msgid "What it can do:"
 msgstr ""
 
-#: src/main.cpp:2030
+#: src/main.cpp:2043
 #, c-format
 msgid "Connect to %s"
 msgstr ""
 
-#: src/main.cpp:2034
+#: src/main.cpp:2047
 msgid "Ask game servers about themselves and who is on them"
 msgstr ""
 
-#: src/main.cpp:2038
+#: src/main.cpp:2051
 msgid "Show what you're playing on your Discord profile"
 msgstr ""
 
-#: src/main.cpp:2045
+#: src/main.cpp:2058
 #, c-format
 msgid "Run programs: %s"
 msgstr ""
 
-#: src/main.cpp:2046
+#: src/main.cpp:2059
 msgid "Programs aren't limited like scripts. You allow them when you turn the feature on."
 msgstr ""
 
-#: src/main.cpp:2049
+#: src/main.cpp:2062
 msgid "Nothing outside the tracker"
 msgstr ""
 
-#: src/main.cpp:2054
+#: src/main.cpp:2067
 msgid "Turn it on to change its settings."
 msgstr ""
 
-#: src/main.cpp:2078
+#: src/main.cpp:2091
 #, c-format
 msgid "Script log (%d)"
 msgstr ""
 
-#: src/main.cpp:2093
+#: src/main.cpp:2106
 #, c-format
 msgid "Database: %s"
 msgstr ""
 
-#: src/main.cpp:2094
+#: src/main.cpp:2107
 msgid "Open folder"
 msgstr ""
 
-#: src/main.cpp:2098
+#: src/main.cpp:2111
 msgid "Back up notes (JSON)"
 msgstr ""
 
-#: src/main.cpp:2100
+#: src/main.cpp:2113
 msgid "Restore backup..."
 msgstr ""
 
-#: src/main.cpp:2102
+#: src/main.cpp:2115
 msgid "Avatars"
 msgstr ""
 
-#: src/main.cpp:2110
+#: src/main.cpp:2123
 #, c-format
 msgid "%d avatars, %.1f MB"
 msgstr ""
 
-#: src/main.cpp:2112
+#: src/main.cpp:2125
 msgid "30 days"
 msgstr ""
 
-#: src/main.cpp:2112
+#: src/main.cpp:2125
 msgid "90 days"
 msgstr ""
 
-#: src/main.cpp:2112
+#: src/main.cpp:2125
 msgid "180 days"
 msgstr ""
 
-#: src/main.cpp:2112
+#: src/main.cpp:2125
 msgid "1 year"
 msgstr ""
 
-#: src/main.cpp:2112
+#: src/main.cpp:2125
 msgid "Forever"
 msgstr ""
 
-#: src/main.cpp:2117
+#: src/main.cpp:2130
 msgid "Keep avatars of players you haven't seen for"
 msgstr ""
 
-#: src/main.cpp:2122
+#: src/main.cpp:2135
 msgid "Friends and players you marked keep theirs. Removed ones download again when needed."
 msgstr ""
 
-#: src/main.cpp:2127
+#: src/main.cpp:2140
 #, c-format
 msgid "Version %s"
 msgstr ""
 
-#: src/main.cpp:2128
-msgid "Remembers the players you meet in Left 4 Dead 2."
+#: src/main.cpp:2141
+msgid "A player tracker for Left 4 Dead 2, with optional tools."
 msgstr ""
 
-#: src/main.cpp:2129
+#: src/main.cpp:2142
 msgid "Open source under the MIT license. Not affiliated with or endorsed by Valve."
 msgstr ""
 
-#: src/main.cpp:2204
+#: src/main.cpp:2217
 msgid "<< Player"
 msgstr ""
 
-#: src/main.cpp:2204
+#: src/main.cpp:2217
 msgid ">> Player"
 msgstr ""
 
-#: src/main.cpp:2208
+#: src/main.cpp:2221
 msgid "Show / hide the player panel"
 msgstr ""
 
-#: src/main.cpp:2210
+#: src/main.cpp:2223
 #, c-format
 msgid "Current game (%d)"
 msgstr ""
 
-#: src/main.cpp:2220
+#: src/main.cpp:2233
 msgid "History"
 msgstr ""
 
-#: src/main.cpp:2240
+#: src/main.cpp:2253
 msgid "Settings"
 msgstr ""
 
-#: src/main.cpp:2257
+#: src/main.cpp:2270
 msgid "Chat log"
 msgstr ""
 
-#: src/main.cpp:2257
+#: src/main.cpp:2270
 msgid "Banned since"
 msgstr ""
 
-#: src/main.cpp:2280
+#: src/main.cpp:2293
 msgid "Activity"
 msgstr ""
 
-#: src/main.cpp:2359
+#: src/main.cpp:2372
 msgid "Show window"
 msgstr ""
 
-#: src/main.cpp:2363
+#: src/main.cpp:2376
 msgid "Exit"
 msgstr ""
 
-#: src/main.cpp:2558
+#: src/main.cpp:2571
 msgid "Couldn't open the database (tracker.db)."
 msgstr ""
 

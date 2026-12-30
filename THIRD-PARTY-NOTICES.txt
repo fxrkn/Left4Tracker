@@ -1,4 +1,4 @@
-L4D2 Player Tracker includes the following third-party software.
+Left4Tools includes the following third-party software.
 SQLite is not included: the tracker uses the copy that comes with Windows (winsqlite3).
 
 ================================================================================

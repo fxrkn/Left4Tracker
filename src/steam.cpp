@@ -36,7 +36,7 @@ bool HttpGet(const std::string& url, std::string& body, DWORD& status, bool foll
     if (!WinHttpCrackUrl(wurl.c_str(), 0, 0, &uc)) return false;
     std::wstring fullPath = std::wstring(path, uc.dwUrlPathLength) + std::wstring(extra, uc.dwExtraInfoLength);
 
-    HINTERNET session = WinHttpOpen(L"L4D2Tracker/" TRACKER_VERSION, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
+    HINTERNET session = WinHttpOpen(L"Left4Tools/" TRACKER_VERSION, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
                                     WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!session) return false;
     WinHttpSetTimeouts(session, 5000, 5000, 10000, 15000);

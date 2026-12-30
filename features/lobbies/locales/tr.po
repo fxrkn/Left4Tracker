@@ -1,4 +1,4 @@
-# Lobbies feature of L4D2 Tracker: Türkçe translation.
+# Lobbies feature of Left4Tools: Türkçe translation.
 # Made from template.pot (tools\make-pot.ps1 -Feature lobbies). Keep %s, %d and \n as they are.
 msgid ""
 msgstr ""

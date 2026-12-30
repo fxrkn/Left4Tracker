@@ -1,4 +1,4 @@
-# L4D2 Tracker: Türkçe translation.
+# Left4Tools: Türkçe translation.
 #
 # To translate: copy this file to locales\<code>.po (de.po, es.po, pt-BR.po...), fill in every msgstr,
 # put your language's name in X-Language-Name, then Settings > Appearance > Reload languages.
@@ -112,8 +112,8 @@ msgid ": (wrote something the game can't show: letters like ş ğ ı)"
 msgstr ": (oyunun gösteremediği bir şey yazdı: ş ğ ı gibi harfler)"
 
 #: src/hud.cpp:357 src/main.cpp:2126
-msgid "L4D2 Tracker"
-msgstr "L4D2 Tracker"
+msgid "Left4Tools"
+msgstr "Left4Tools"
 
 #: src/hud.cpp:359
 msgid "waiting for the game"
@@ -1090,8 +1090,8 @@ msgid "To add a feature, put its folder in there and restart the tracker."
 msgstr "Özellik eklemek için klasörünü buraya koy ve tracker'ı yeniden başlat."
 
 #: src/main.cpp:1933
-msgid "No features installed."
-msgstr "Kurulu özellik yok."
+msgid "No other features installed."
+msgstr "Başka özellik kurulu değil."
 
 #: src/main.cpp:1948
 msgid "On"
@@ -1229,8 +1229,14 @@ msgid "Version %s"
 msgstr "Sürüm %s"
 
 #: src/main.cpp:2128
-msgid "Remembers the players you meet in Left 4 Dead 2."
-msgstr "Left 4 Dead 2'de karşılaştığın oyuncuları hatırlar."
+msgid "A player tracker for Left 4 Dead 2, with optional tools."
+msgstr "Left 4 Dead 2 için oyuncu takibi ve isteğe bağlı araçlar."
+
+msgid "Tracker"
+msgstr "Tracker"
+
+msgid "Built in: players, history, chat and bans."
+msgstr "Hazır gelir: oyuncular, geçmiş, sohbet ve banlar."
 
 #: src/main.cpp:2129
 msgid "Open source under the MIT license. Not affiliated with or endorsed by Valve."

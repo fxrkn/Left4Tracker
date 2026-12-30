@@ -17,11 +17,11 @@ BEGIN
     BEGIN
         BLOCK "040904B0"
         BEGIN
-            VALUE "FileDescription", "L4D2 Tracker"
-            VALUE "ProductName", "L4D2 Tracker"
+            VALUE "FileDescription", "Left4Tools"
+            VALUE "ProductName", "Left4Tools"
             VALUE "FileVersion", TRACKER_VERSION
             VALUE "ProductVersion", TRACKER_VERSION
-            VALUE "OriginalFilename", "l4d2-tracker.exe"
+            VALUE "OriginalFilename", "left4tools.exe"
             VALUE "LegalCopyright", "MIT license"
         END
     END

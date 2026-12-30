@@ -1,4 +1,4 @@
-# Translation template for the lobbies feature of L4D2 Tracker.
+# Translation template for the lobbies feature of Left4Tools.
 #
 # To translate: copy this file to features\lobbies\locales\<code>.po (de.po, es.po, pt-BR.po...), fill in every msgstr,
 # put your language's name in X-Language-Name, then restart the tracker (or Settings > Appearance > Reload languages).
