@@ -1239,8 +1239,8 @@ msgid "Built in: players, history, chat and bans."
 msgstr "Hazır gelir: oyuncular, geçmiş, sohbet ve banlar."
 
 #: src/main.cpp:2129
-msgid "Open source under the MIT license. Not affiliated with or endorsed by Valve."
-msgstr "MIT lisanslı açık kaynak. Valve ile bağlantılı değildir, Valve tarafından onaylanmamıştır."
+msgid "Free software under the GNU GPL v3, without any warranty. Not affiliated with or endorsed by Valve."
+msgstr "GNU GPL v3 lisanslı özgür yazılım, hiçbir garantisi yoktur. Valve ile bağlantılı değildir, Valve tarafından onaylanmamıştır."
 
 #: src/main.cpp:2204
 msgid "<< Player"

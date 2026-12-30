@@ -22,7 +22,7 @@ BEGIN
             VALUE "FileVersion", TRACKER_VERSION
             VALUE "ProductVersion", TRACKER_VERSION
             VALUE "OriginalFilename", "left4tools.exe"
-            VALUE "LegalCopyright", "MIT license"
+            VALUE "LegalCopyright", "Copyright (C) 2026 fxrkn. GNU GPL v3"
         END
     END
     BLOCK "VarFileInfo"

@@ -2139,7 +2139,7 @@ static void DrawSettingsAbout(App&) {
     PageTitle(T("Left4Tools"));
     ImGui::TextDisabled(T("Version %s"), TRACKER_VERSION);
     ImGui::TextUnformatted(T("A player tracker for Left 4 Dead 2, with optional tools."));
-    ImGui::TextDisabled(T("Open source under the MIT license. Not affiliated with or endorsed by Valve."));
+    ImGui::TextDisabled(T("Free software under the GNU GPL v3, without any warranty. Not affiliated with or endorsed by Valve."));
     ImGui::Spacing();
     if (ImGui::Button("GitHub")) OpenUrl(kRepoUrl);
     ImGui::SameLine();

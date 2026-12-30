@@ -1241,7 +1241,7 @@ msgid "A player tracker for Left 4 Dead 2, with optional tools."
 msgstr ""
 
 #: src/main.cpp:2142
-msgid "Open source under the MIT license. Not affiliated with or endorsed by Valve."
+msgid "Free software under the GNU GPL v3, without any warranty. Not affiliated with or endorsed by Valve."
 msgstr ""
 
 #: src/main.cpp:2217

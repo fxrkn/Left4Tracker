@@ -255,5 +255,8 @@ work. Keep `%s` / `%d` as they are: a translation where they don't match is left
 
 ## Sharing it
 
+Your package can have any license you like, as long as you didn't copy code from Left4Tools (see
+[LICENSE-EXCEPTIONS.md](../LICENSE-EXCEPTIONS.md)).
+
 Zip the folder. To install, people put it in `features\` and restart the tracker. Pull requests with
 packages are welcome too.

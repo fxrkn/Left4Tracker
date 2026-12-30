@@ -48,6 +48,9 @@ it's the console's.
 Left4Tools used to be called L4D2 Tracker. This is a new project, so things can change. The logo too, it might be temporary. If you have a better logo idea
 feel free to send it, I'm open to new ones.
 
-Build it yourself: `build.bat` (Visual Studio 2022). MIT license.
+Build it yourself: `build.bat` (Visual Studio 2022).
+
+License: [GPL-3.0](LICENSE), with [two extra permissions](LICENSE-EXCEPTIONS.md) for Steam's library and
+feature packages. Versions up to 0.2.0 were MIT.
 
 *Fan-made tool, not affiliated with or endorsed by Valve. Left 4 Dead is a trademark of Valve Corporation.*

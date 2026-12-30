@@ -35,6 +35,7 @@ Copy-Item (Join-Path $bin 'left4tools.exe') $stage
 # Themes and languages from the repo (bin\ may hold extra files of yours)
 foreach ($dir in 'themes', 'locales') { Copy-Item (Join-Path $root $dir) $stage -Recurse }
 Copy-Item (Join-Path $root 'LICENSE') $stage
+Copy-Item (Join-Path $root 'LICENSE-EXCEPTIONS.md') $stage
 Copy-Item (Join-Path $root 'THIRD-PARTY-NOTICES.txt') $stage   # Dear ImGui, nlohmann/json and Lua are built into the exe
 New-Zip $stage (Join-Path $out "$name.zip")
 
@@ -44,5 +45,8 @@ foreach ($pkg in Get-ChildItem (Join-Path $root 'features') -Directory) {
     $stage = Join-Path $out "packages\$($pkg.Name)"
     if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
     Copy-Item (Join-Path $bin "features\$($pkg.Name)") $stage -Recurse
+    # As .txt / .md: any other kind of file would be part of what the user allows (docs\features.md, Programs)
+    Copy-Item (Join-Path $root 'LICENSE') (Join-Path $stage 'LICENSE.txt')
+    Copy-Item (Join-Path $root 'LICENSE-EXCEPTIONS.md') $stage
     New-Zip $stage (Join-Path $out "$($pkg.Name)-$version.zip")
 }
