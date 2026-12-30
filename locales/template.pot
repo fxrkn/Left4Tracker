@@ -11,6 +11,58 @@ msgstr ""
 "X-Language-Name: \n"
 "Last-Translator: \n"
 
+#: src/bikvideo.cpp:13
+msgid "the file is bigger than 64 MB"
+msgstr ""
+
+#: src/bikvideo.cpp:13
+msgid "not a Bink 1 video"
+msgstr ""
+
+#: src/bikvideo.cpp:13
+msgid "this Bink version isn't supported"
+msgstr ""
+
+#: src/bikvideo.cpp:14
+msgid "the file is cut short"
+msgstr ""
+
+#: src/bikvideo.cpp:14
+msgid "bad frame count"
+msgstr ""
+
+#: src/bikvideo.cpp:14
+msgid "bad picture size (the most is 1920x1080)"
+msgstr ""
+
+#: src/bikvideo.cpp:15
+msgid "bad frame rate"
+msgstr ""
+
+#: src/bikvideo.cpp:15
+msgid "videos with transparency aren't supported"
+msgstr ""
+
+#: src/bikvideo.cpp:15
+msgid "bad audio track count"
+msgstr ""
+
+#: src/bikvideo.cpp:16
+msgid "bad frame index"
+msgstr ""
+
+#: src/bikvideo.cpp:22 src/bikvideo.cpp:26
+msgid "can't open the file"
+msgstr ""
+
+#: src/bikvideo.cpp:31
+msgid "can't read the file"
+msgstr ""
+
+#: src/bikvideo.cpp:85
+msgid "the video is damaged"
+msgstr ""
+
 #: src/db.cpp:667
 msgid "Couldn't open the file."
 msgstr ""
@@ -111,7 +163,7 @@ msgstr ""
 msgid ": (wrote something the game can't show: letters like ş ğ ı)"
 msgstr ""
 
-#: src/hud.cpp:357 src/main.cpp:2139
+#: src/hud.cpp:357 src/main.cpp:2162
 msgid "Left4Tools"
 msgstr ""
 
@@ -136,11 +188,11 @@ msgstr ""
 msgid "NEW"
 msgstr ""
 
-#: src/luahost.cpp:483 src/main.cpp:2072
+#: src/luahost.cpp:483 src/main.cpp:2095
 msgid "This feature stopped because of an error in its script:"
 msgstr ""
 
-#: src/luahost.cpp:488 src/main.cpp:2076
+#: src/luahost.cpp:488 src/main.cpp:2099
 msgid "Start it again"
 msgstr ""
 
@@ -636,11 +688,11 @@ msgstr ""
 msgid "%d / %d players"
 msgstr ""
 
-#: src/main.cpp:1254 src/main.cpp:2109
+#: src/main.cpp:1254 src/main.cpp:2132
 msgid "Export CSV"
 msgstr ""
 
-#: src/main.cpp:1262 src/main.cpp:1350 src/main.cpp:1494 src/main.cpp:2270
+#: src/main.cpp:1262 src/main.cpp:1350 src/main.cpp:1494 src/main.cpp:2300
 msgid "Games"
 msgstr ""
 
@@ -690,7 +742,7 @@ msgstr ""
 msgid "Length"
 msgstr ""
 
-#: src/main.cpp:1415 src/main.cpp:2270
+#: src/main.cpp:1415 src/main.cpp:2300
 msgid "Players"
 msgstr ""
 
@@ -809,19 +861,19 @@ msgstr ""
 msgid "Appearance"
 msgstr ""
 
-#: src/main.cpp:1657 src/main.cpp:1874 src/main.cpp:2374
+#: src/main.cpp:1657 src/main.cpp:1897 src/main.cpp:2436
 msgid "Mini HUD"
 msgstr ""
 
-#: src/main.cpp:1658 src/main.cpp:1896
+#: src/main.cpp:1658 src/main.cpp:1919
 msgid "Hotkeys"
 msgstr ""
 
-#: src/main.cpp:1658 src/main.cpp:1923
+#: src/main.cpp:1658 src/main.cpp:1946
 msgid "Features"
 msgstr ""
 
-#: src/main.cpp:1658 src/main.cpp:2105
+#: src/main.cpp:1658 src/main.cpp:2128
 msgid "Data"
 msgstr ""
 
@@ -879,7 +931,7 @@ msgstr ""
 msgid "in %s"
 msgstr ""
 
-#: src/main.cpp:1720
+#: src/main.cpp:1720 src/main.cpp:1885
 msgid "Left 4 Dead 2 not found."
 msgstr ""
 
@@ -992,304 +1044,333 @@ msgstr ""
 msgid "Reload themes"
 msgstr ""
 
-#: src/main.cpp:1857
+#: src/main.cpp:1858
 #, c-format
 msgid "%d themes loaded."
 msgstr ""
 
-#: src/main.cpp:1860
+#: src/main.cpp:1861
 msgid "Open themes folder"
 msgstr ""
 
-#: src/main.cpp:1866
-msgid "Window"
-msgstr ""
-
 #: src/main.cpp:1867
-msgid "Always on top"
+msgid "Background video"
 msgstr ""
 
-#: src/main.cpp:1876
-msgid "Show the mini HUD over the game"
+#: src/main.cpp:1868
+msgid "Off"
 msgstr ""
 
-#: src/main.cpp:1877
-msgid "Always visible"
+#: src/main.cpp:1868
+msgid "Game menu"
 msgstr ""
 
-#: src/main.cpp:1877
-msgid "Pop up on events"
+#: src/main.cpp:1868
+msgid "Theme's own"
 msgstr ""
 
-#: src/main.cpp:1879
-msgid "Mode"
-msgstr ""
-
-#: src/main.cpp:1880
-msgid "Top left"
-msgstr ""
-
-#: src/main.cpp:1880
-msgid "Top right"
-msgstr ""
-
-#: src/main.cpp:1880
-msgid "Bottom left"
-msgstr ""
-
-#: src/main.cpp:1880
-msgid "Bottom right"
+#: src/main.cpp:1878
+msgid "Next video"
 msgstr ""
 
 #: src/main.cpp:1882
-msgid "Corner"
-msgstr ""
-
-#: src/main.cpp:1884
-msgid "Background opacity"
+msgid "Video darkness"
 msgstr ""
 
 #: src/main.cpp:1886
-msgid "Event duration (s)"
-msgstr ""
-
-#: src/main.cpp:1888
-msgid "Max events"
+#, c-format
+msgid "Can't play the video: %s"
 msgstr ""
 
 #: src/main.cpp:1889
+msgid "Window"
+msgstr ""
+
+#: src/main.cpp:1890
+msgid "Always on top"
+msgstr ""
+
+#: src/main.cpp:1899
+msgid "Show the mini HUD over the game"
+msgstr ""
+
+#: src/main.cpp:1900
+msgid "Always visible"
+msgstr ""
+
+#: src/main.cpp:1900
+msgid "Pop up on events"
+msgstr ""
+
+#: src/main.cpp:1902
+msgid "Mode"
+msgstr ""
+
+#: src/main.cpp:1903
+msgid "Top left"
+msgstr ""
+
+#: src/main.cpp:1903
+msgid "Top right"
+msgstr ""
+
+#: src/main.cpp:1903
+msgid "Bottom left"
+msgstr ""
+
+#: src/main.cpp:1903
+msgid "Bottom right"
+msgstr ""
+
+#: src/main.cpp:1905
+msgid "Corner"
+msgstr ""
+
+#: src/main.cpp:1907
+msgid "Background opacity"
+msgstr ""
+
+#: src/main.cpp:1909
+msgid "Event duration (s)"
+msgstr ""
+
+#: src/main.cpp:1911
+msgid "Max events"
+msgstr ""
+
+#: src/main.cpp:1912
 msgid "Show the player list"
 msgstr ""
 
-#: src/main.cpp:1891
+#: src/main.cpp:1914
 msgid "Show chat"
 msgstr ""
 
-#: src/main.cpp:1908
+#: src/main.cpp:1931
 msgid "Press a key...  (Esc cancels)"
 msgstr ""
 
-#: src/main.cpp:1914
+#: src/main.cpp:1937
 msgid "taken by another program, pick another key"
 msgstr ""
 
-#: src/main.cpp:1918
+#: src/main.cpp:1941
 msgid "Show / hide this window"
 msgstr ""
 
-#: src/main.cpp:1919
+#: src/main.cpp:1942
 msgid "Show / hide the mini HUD"
 msgstr ""
 
-#: src/main.cpp:1924
+#: src/main.cpp:1947
 msgid "Open features folder"
 msgstr ""
 
-#: src/main.cpp:1929
+#: src/main.cpp:1952
 msgid "To add a feature, put its folder in there and restart the tracker."
 msgstr ""
 
-#: src/main.cpp:1944
+#: src/main.cpp:1967
 msgid "On"
 msgstr ""
 
-#: src/main.cpp:1945
+#: src/main.cpp:1968
 msgid "Feature"
 msgstr ""
 
-#: src/main.cpp:1946
+#: src/main.cpp:1969
 msgid "Description"
 msgstr ""
 
-#: src/main.cpp:1957
+#: src/main.cpp:1980
 msgid "Tracker"
 msgstr ""
 
-#: src/main.cpp:1960
+#: src/main.cpp:1983
 msgid "Built in: players, history, chat and bans."
 msgstr ""
 
-#: src/main.cpp:1991
+#: src/main.cpp:2014
 msgid "stopped: an error in its script"
 msgstr ""
 
-#: src/main.cpp:1998
+#: src/main.cpp:2021
 msgid "No other features installed."
 msgstr ""
 
-#: src/main.cpp:2003 src/main.cpp:2004 src/main.cpp:2031
+#: src/main.cpp:2026 src/main.cpp:2027 src/main.cpp:2054
 msgid "Allow its programs?"
 msgstr ""
 
-#: src/main.cpp:2009
+#: src/main.cpp:2032
 #, c-format
 msgid "%s runs these programs from its folder:"
 msgstr ""
 
-#: src/main.cpp:2012
+#: src/main.cpp:2035
 msgid "Scripts can only do what the tracker lets them, programs can do anything a\nprogram on your PC can. Allow them only if you trust whoever made this feature.\nIf a program changes, the tracker asks you again."
 msgstr ""
 
-#: src/main.cpp:2016
+#: src/main.cpp:2039
 msgid "Allow and turn on"
 msgstr ""
 
-#: src/main.cpp:2024
+#: src/main.cpp:2047
 msgid "Cancel"
 msgstr ""
 
-#: src/main.cpp:2037
+#: src/main.cpp:2060
 msgid "What it can do:"
 msgstr ""
 
-#: src/main.cpp:2043
+#: src/main.cpp:2066
 #, c-format
 msgid "Connect to %s"
 msgstr ""
 
-#: src/main.cpp:2047
+#: src/main.cpp:2070
 msgid "Ask game servers about themselves and who is on them"
 msgstr ""
 
-#: src/main.cpp:2051
+#: src/main.cpp:2074
 msgid "Show what you're playing on your Discord profile"
 msgstr ""
 
-#: src/main.cpp:2058
+#: src/main.cpp:2081
 #, c-format
 msgid "Run programs: %s"
 msgstr ""
 
-#: src/main.cpp:2059
+#: src/main.cpp:2082
 msgid "Programs aren't limited like scripts. You allow them when you turn the feature on."
 msgstr ""
 
-#: src/main.cpp:2062
+#: src/main.cpp:2085
 msgid "Nothing outside the tracker"
 msgstr ""
 
-#: src/main.cpp:2067
+#: src/main.cpp:2090
 msgid "Turn it on to change its settings."
 msgstr ""
 
-#: src/main.cpp:2091
+#: src/main.cpp:2114
 #, c-format
 msgid "Script log (%d)"
 msgstr ""
 
-#: src/main.cpp:2106
+#: src/main.cpp:2129
 #, c-format
 msgid "Database: %s"
 msgstr ""
 
-#: src/main.cpp:2107
+#: src/main.cpp:2130
 msgid "Open folder"
 msgstr ""
 
-#: src/main.cpp:2111
+#: src/main.cpp:2134
 msgid "Back up notes (JSON)"
 msgstr ""
 
-#: src/main.cpp:2113
+#: src/main.cpp:2136
 msgid "Restore backup..."
 msgstr ""
 
-#: src/main.cpp:2115
+#: src/main.cpp:2138
 msgid "Avatars"
 msgstr ""
 
-#: src/main.cpp:2123
+#: src/main.cpp:2146
 #, c-format
 msgid "%d avatars, %.1f MB"
 msgstr ""
 
-#: src/main.cpp:2125
+#: src/main.cpp:2148
 msgid "30 days"
 msgstr ""
 
-#: src/main.cpp:2125
+#: src/main.cpp:2148
 msgid "90 days"
 msgstr ""
 
-#: src/main.cpp:2125
+#: src/main.cpp:2148
 msgid "180 days"
 msgstr ""
 
-#: src/main.cpp:2125
+#: src/main.cpp:2148
 msgid "1 year"
 msgstr ""
 
-#: src/main.cpp:2125
+#: src/main.cpp:2148
 msgid "Forever"
 msgstr ""
 
-#: src/main.cpp:2130
+#: src/main.cpp:2153
 msgid "Keep avatars of players you haven't seen for"
 msgstr ""
 
-#: src/main.cpp:2135
+#: src/main.cpp:2158
 msgid "Friends and players you marked keep theirs. Removed ones download again when needed."
 msgstr ""
 
-#: src/main.cpp:2140
+#: src/main.cpp:2163
 #, c-format
 msgid "Version %s"
 msgstr ""
 
-#: src/main.cpp:2141
+#: src/main.cpp:2164
 msgid "A player tracker for Left 4 Dead 2, with optional tools."
 msgstr ""
 
-#: src/main.cpp:2142
+#: src/main.cpp:2165
 msgid "Free software under the GNU GPL v3, without any warranty. Not affiliated with or endorsed by Valve."
 msgstr ""
 
-#: src/main.cpp:2217
+#: src/main.cpp:2247
 msgid "<< Player"
 msgstr ""
 
-#: src/main.cpp:2217
+#: src/main.cpp:2247
 msgid ">> Player"
 msgstr ""
 
-#: src/main.cpp:2221
+#: src/main.cpp:2251
 msgid "Show / hide the player panel"
 msgstr ""
 
-#: src/main.cpp:2223
+#: src/main.cpp:2253
 #, c-format
 msgid "Current game (%d)"
 msgstr ""
 
-#: src/main.cpp:2233
+#: src/main.cpp:2263
 msgid "History"
 msgstr ""
 
-#: src/main.cpp:2253
+#: src/main.cpp:2283
 msgid "Settings"
 msgstr ""
 
-#: src/main.cpp:2270
+#: src/main.cpp:2300
 msgid "Chat log"
 msgstr ""
 
-#: src/main.cpp:2270
+#: src/main.cpp:2300
 msgid "Banned since"
 msgstr ""
 
-#: src/main.cpp:2293
+#: src/main.cpp:2323
 msgid "Activity"
 msgstr ""
 
-#: src/main.cpp:2372
+#: src/main.cpp:2434
 msgid "Show window"
 msgstr ""
 
-#: src/main.cpp:2376
+#: src/main.cpp:2438
 msgid "Exit"
 msgstr ""
 
-#: src/main.cpp:2571
+#: src/main.cpp:2636
 msgid "Couldn't open the database (tracker.db)."
 msgstr ""
 
@@ -1329,21 +1410,26 @@ msgstr ""
 msgid "line %d: expected key = value"
 msgstr ""
 
-#: src/theme.cpp:123
+#: src/theme.cpp:120
+#, c-format
+msgid "line %d: video must be the name of a file in the themes folder"
+msgstr ""
+
+#: src/theme.cpp:129
 #, c-format
 msgid "line %d: %s is not a colour like #RRGGBB or #RRGGBBAA"
 msgstr ""
 
-#: src/theme.cpp:125
+#: src/theme.cpp:131
 #, c-format
 msgid "line %d: unknown key \"%s\""
 msgstr ""
 
-#: src/theme.cpp:127
+#: src/theme.cpp:133
 msgid "no name = ..."
 msgstr ""
 
-#: src/theme.cpp:143
+#: src/theme.cpp:149
 #, c-format
 msgid "a theme called \"%s\" is already loaded"
 msgstr ""

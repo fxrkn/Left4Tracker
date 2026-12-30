@@ -15,6 +15,7 @@
 #include <unordered_set>
 #include <vector>
 
+#include "bikvideo.h"
 #include "config.h"
 #include "db.h"
 #include "features.h"
@@ -106,6 +107,10 @@ struct App {
     bool hotkeyFailed[2] = {};
 
     int chatLimit = 500;
+
+    // Background video
+    BikVideo video;
+    int videoPick = 0;           // which of the game's five menu videos
 
     // Selection / detail panel
     uint64_t selected = 0;

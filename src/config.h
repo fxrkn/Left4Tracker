@@ -14,6 +14,8 @@ struct Config {
     int avatarDays = 180;         // avatars of players not seen for this long are dropped; 0 = keep all
     std::string theme = "Tracker"; // theme name: built-in Tracker or Source, or one from themes\*.ini
     std::string language = "en";  // en (built in) or a locales\*.po file name
+    int bgVideo = 0;              // video behind the window: 0 off, 1 the game's menu, 2 the theme's own
+    int videoDarkness = 60;       // how much of the theme's background colour covers it, percent
     bool autoLeaveBlocked = true; // disconnect right away when you land on a blocked server
 
     // Hotkeys: virtual-key code + MOD_* flags (MOD_ALT 1, MOD_CONTROL 2, MOD_SHIFT 4)

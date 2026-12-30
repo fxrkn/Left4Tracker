@@ -27,7 +27,7 @@ set CFLAGS=/nologo /MP /O2 /EHsc /std:c++17 /utf-8 /MT /W3 /DUNICODE /D_UNICODE 
    /I%IM% /I%IM%\backends /Ithird_party\json /Ithird_party\lua /Isrc
 cl %CFLAGS% /Fo"obj\\" /c ^
    src\*.cpp %IM%\imgui.cpp %IM%\imgui_draw.cpp %IM%\imgui_tables.cpp %IM%\imgui_widgets.cpp ^
-   %IM%\backends\imgui_impl_win32.cpp %IM%\backends\imgui_impl_dx11.cpp || exit /b 1
+   %IM%\backends\imgui_impl_win32.cpp %IM%\backends\imgui_impl_dx11.cpp third_party\bink\bink.cpp || exit /b 1
 
 rem Lua, for feature scripts. Built as C++ (/TP): a script error then unwinds the tracker's code
 rem properly instead of jumping over it. Only the safe libraries are in third_party\lua (no io, os,

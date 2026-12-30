@@ -115,6 +115,12 @@ static std::string ReadThemeFile(const std::wstring& path, Theme& t) {
         if (key.rfind("description", 0) == 0) continue;   // older theme files had one; no longer shown
         val = Trim(val.substr(0, val.find(';')));   // "#171A1C   ; comment"
         if (key == "classic") { t.classic = val == "1" || ToLowerAscii(val) == "true"; continue; }
+        if (key == "video") {   // a shared theme can't point anywhere else on the disk
+            if (val.find_first_of("/\\:") != std::string::npos || val.find("..") != std::string::npos)
+                return Fmt(T("line %d: video must be the name of a file in the themes folder"), lineNo);
+            t.video = val;
+            continue;
+        }
         bool known = false;
         for (const Field& f : fields) {
             if (key != f.key) continue;

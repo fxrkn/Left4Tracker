@@ -1651,6 +1651,39 @@ static void DrawBlockedServers(App& a) {
     }
 }
 
+// ---------------------------------------------------------------- Background video
+
+static const int kMenuVideos = 5;   // media\l4d2_background01.bik ... 05.bik
+
+// Plays what the settings ask for; decoding stops while the window can't be seen or you are in the game.
+static void UpdateVideo(App& a, bool visible) {
+    std::string path;
+    if (a.cfg.bgVideo == 1 && GameDataReady(a))
+        path = a.gameData.GameDir() + "\\left4dead2\\media\\l4d2_background0" + std::to_string(a.videoPick + 1) + ".bik";
+    else if (a.cfg.bgVideo == 2 && !CurrentTheme().video.empty())
+        path = a.dataDir + "\\themes\\" + CurrentTheme().video;
+    a.video.Play(path);
+    wchar_t cls[16] = L"";
+    GetClassNameW(GetForegroundWindow(), cls, 16);   // Valve001: a Source game's window
+    a.video.SetPaused(!visible || wcscmp(cls, L"Valve001") == 0);
+}
+
+// Draws the video behind everything, cropped to fill the window, under the theme's background colour.
+// The windows and panels on top must then let it through: returns false when there is no picture.
+static bool DrawVideo(App& a, const ImGuiViewport* vp) {
+    ID3D11ShaderResourceView* frame = a.video.Frame(g_device, g_context);
+    if (!frame) return false;
+    ImVec2 size = vp->WorkSize, end(vp->WorkPos.x + size.x, vp->WorkPos.y + size.y);
+    float scale = std::max(size.x / a.video.Width(), size.y / a.video.Height());
+    ImVec2 cut((1 - size.x / (a.video.Width() * scale)) * 0.5f, (1 - size.y / (a.video.Height() * scale)) * 0.5f);
+    ImDrawList* dl = ImGui::GetBackgroundDrawList();
+    dl->AddImage((ImTextureID)(intptr_t)frame, vp->WorkPos, end, cut, ImVec2(1 - cut.x, 1 - cut.y));
+    ImVec4 shade = CurrentTheme().bg;
+    shade.w = a.cfg.videoDarkness / 100.0f;
+    dl->AddRectFilled(vp->WorkPos, end, ImGui::ColorConvertFloat4ToU32(shade));
+    return true;
+}
+
 // ---------------------------------------------------------------- Settings
 
 enum SettingsPage { PageGame, PageSteam, PageAppearance, PageHud, PageHotkeys, PageFeatures, PageData, PageAbout, PageCount };
@@ -1854,6 +1887,7 @@ static void DrawSettingsAppearance(App& a) {
     if (ImGui::Button(T("Reload themes"))) {
         a.themeProblems = LoadThemes(a.dataDir + "\\themes");
         UseTheme(a, FindTheme(a.cfg.theme));
+        a.video.Play("");   // a theme's video file may have changed too
         Toast(a, Fmt(T("%d themes loaded."), ThemeCount()));
     }
     ImGui::SameLine();
@@ -1862,6 +1896,28 @@ static void DrawSettingsAppearance(App& a) {
         OpenUrl(a.dataDir + "\\themes");
     }
     if (!a.themeProblems.empty()) ImGui::TextColored(kRed, "%s", a.themeProblems.c_str());
+
+    ImGui::SeparatorText(T("Background video"));
+    static const char* kVideos[] = {N_("Off"), N_("Game menu"), N_("Theme's own")};
+    const int choices = CurrentTheme().video.empty() ? 2 : 3;   // the last one only for a theme with a video
+    int mode = a.cfg.bgVideo < choices ? a.cfg.bgVideo : 0;
+    ImGui::SetNextItemWidth(S(220));
+    if (ComboT("##video", &mode, kVideos, choices)) {
+        a.cfg.bgVideo = mode;
+        SaveConfigSoon(a);
+    }
+    if (mode == 1) {
+        ImGui::SameLine();
+        if (ImGui::Button(T("Next video"))) a.videoPick = (a.videoPick + 1) % kMenuVideos;
+    }
+    if (mode) {
+        ImGui::SetNextItemWidth(S(220));
+        if (ImGui::SliderInt(T("Video darkness"), &a.cfg.videoDarkness, 40, 95, "%d%%", ImGuiSliderFlags_AlwaysClamp))
+            SaveConfigSoon(a);
+        std::string why = a.video.Error();
+        if (mode == 1 && a.gameDataReady && !a.gameData.Loaded()) ImGui::TextColored(kYellow, "%s", T("Left 4 Dead 2 not found."));
+        else if (!why.empty()) ImGui::TextColored(kRed, T("Can't play the video: %s"), Tr(why).c_str());
+    }
 
     ImGui::SeparatorText(T("Window"));
     if (ImGui::Checkbox(T("Always on top"), &a.cfg.alwaysOnTop)) {
@@ -2194,6 +2250,13 @@ static void DrawUi(App& a) {
 #endif
 
     const ImGuiViewport* vp = ImGui::GetMainViewport();
+    const bool video = DrawVideo(a, vp);
+    if (video) {   // popups and tooltips keep their own background
+        ImVec4 panel = CurrentTheme().panel;
+        panel.w *= 0.25f;   // panels lie on each other, so a little goes a long way
+        ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0, 0, 0, 0));
+        ImGui::PushStyleColor(ImGuiCol_ChildBg, panel);
+    }
     ImGui::SetNextWindowPos(vp->WorkPos);
     ImGui::SetNextWindowSize(vp->WorkSize);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
@@ -2321,6 +2384,7 @@ static void DrawUi(App& a) {
         dl->AddText(pos, ThemeU32(CurrentTheme().text), a.toast.c_str());
     }
     ImGui::End();
+    if (video) ImGui::PopStyleColor(2);
 }
 
 // ---------------------------------------------------------------- Window
@@ -2564,6 +2628,9 @@ int main() {
     a.dbPath = a.dataDir + "\\tracker.db";
     if (!LoadConfig(a.cfgPath, a.cfg)) SaveConfig(a.cfgPath, a.cfg);
     LoadEditBuffers(a);
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    a.videoPick = (int)(now.QuadPart % kMenuVideos);
 
     if (!a.db.Open(a.dbPath)) {
         LoadLocales(a.dataDir + "\\locales");
@@ -2695,6 +2762,7 @@ int main() {
         bool mainVisible = IsWindowVisible(g_hwnd) && !IsIconic(g_hwnd) &&
                            !(g_occluded && g_swapChain->Present(0, DXGI_PRESENT_TEST) == DXGI_STATUS_OCCLUDED);
 #endif
+        UpdateVideo(a, mainVisible);
         if (mainVisible) {
             g_occluded = false;
             if (g_resizeW != 0 && g_resizeH != 0) {

@@ -76,3 +76,18 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+================================================================================
+FFmpeg's Bink video decoder - https://ffmpeg.org (plays the background video)
+================================================================================
+
+Copyright (c) 2009 Konstantin Shishkov
+Copyright (c) 2008-2011 Peter Ross <pross@xvid.org>
+Copyright (c) 2009 Daniel Verkamp (daniel@drv.nu)
+
+A changed copy of a few FFmpeg files (third_party\bink in the source code, built
+into left4tools.exe), free software under the GNU Lesser General Public License,
+version 2.1 or later, without any warranty. The license text is in
+COPYING.LGPLv2.1 (in the release zip; third_party\bink in the source) and at
+https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
+The videos themselves are not included: they are read from your own game.

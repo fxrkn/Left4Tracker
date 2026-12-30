@@ -40,6 +40,8 @@ bool LoadConfig(const std::string& path, Config& cfg) {
             else if (!val.empty()) cfg.theme = val;
         }
         else if (key == "language") cfg.language = val.empty() ? "en" : val;
+        else if (key == "background_video") cfg.bgVideo = atoi(val.c_str());
+        else if (key == "video_darkness") cfg.videoDarkness = atoi(val.c_str());
         else if (key == "auto_leave_blocked") cfg.autoLeaveBlocked = val == "1";
         else if (key == "ban_check_days") cfg.banCheckDays = atoi(val.c_str());
         else if (key == "avatar_days") cfg.avatarDays = atoi(val.c_str());
@@ -75,6 +77,8 @@ bool LoadConfig(const std::string& path, Config& cfg) {
     if (cfg.pollSeconds < 2) cfg.pollSeconds = 2;
     if (cfg.avatarDays < 0) cfg.avatarDays = 0;
     cfg.banCheckDays = std::clamp(cfg.banCheckDays, 0, 365);
+    cfg.bgVideo = std::clamp(cfg.bgVideo, 0, 2);
+    cfg.videoDarkness = std::clamp(cfg.videoDarkness, 40, 95);
     return true;
 }
 
@@ -100,6 +104,9 @@ bool SaveConfig(const std::string& path, const Config& cfg) {
         << "theme=" << cfg.theme << "\n"
         << "# Language: en (built in) or the name of a file in the locales folder (tr for tr.po)\n"
         << "language=" << cfg.language << "\n"
+        << "# Video behind the window: 0 off, 1 the game's menu videos, 2 the theme's own. Darkness: 40 to 95\n"
+        << "background_video=" << cfg.bgVideo << "\n"
+        << "video_darkness=" << cfg.videoDarkness << "\n"
         << "# Disconnect right away from servers on your block list\n"
         << "auto_leave_blocked=" << (cfg.autoLeaveBlocked ? 1 : 0) << "\n"
         << "# Hotkeys: Windows virtual-key code, modifiers 1 Alt, 2 Ctrl, 4 Shift (change them in the app)\n"

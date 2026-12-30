@@ -22,6 +22,7 @@ struct Theme {
     ImVec4 accent;        // highlights: title, your own chat, played chapters
     ImVec4 hudBg;
     bool classic = false; // VGUI look: Tahoma, bevelled frames
+    std::string video;    // the theme's own background video: a .bik in the themes folder, or empty
 };
 
 // The built-in themes plus every themes\*.ini in `dir`. Returns the problems found (empty: none).

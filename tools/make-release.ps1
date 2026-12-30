@@ -36,7 +36,8 @@ Copy-Item (Join-Path $bin 'left4tools.exe') $stage
 foreach ($dir in 'themes', 'locales') { Copy-Item (Join-Path $root $dir) $stage -Recurse }
 Copy-Item (Join-Path $root 'LICENSE') $stage
 Copy-Item (Join-Path $root 'LICENSE-EXCEPTIONS.md') $stage
-Copy-Item (Join-Path $root 'THIRD-PARTY-NOTICES.txt') $stage   # Dear ImGui, nlohmann/json and Lua are built into the exe
+Copy-Item (Join-Path $root 'THIRD-PARTY-NOTICES.txt') $stage   # Dear ImGui, nlohmann/json, Lua and the Bink decoder are built into the exe
+Copy-Item (Join-Path $root 'third_party\bink\COPYING.LGPLv2.1') $stage   # the Bink decoder's license
 New-Zip $stage (Join-Path $out "$name.zip")
 
 # Each package: the repo's folder plus what build.bat built into bin\features\<id> (its programs)

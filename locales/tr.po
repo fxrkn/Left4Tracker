@@ -1393,3 +1393,88 @@ msgstr "%lld dk"
 msgid "%lld h %lld min"
 msgstr "%lld sa %lld dk"
 
+#: src/bikvideo.cpp:13
+msgid "the file is bigger than 64 MB"
+msgstr "dosya 64 MB'tan büyük"
+
+#: src/bikvideo.cpp:13
+msgid "not a Bink 1 video"
+msgstr "Bink 1 videosu değil"
+
+#: src/bikvideo.cpp:13
+msgid "this Bink version isn't supported"
+msgstr "bu Bink sürümü desteklenmiyor"
+
+#: src/bikvideo.cpp:14
+msgid "the file is cut short"
+msgstr "dosya yarım kalmış"
+
+#: src/bikvideo.cpp:14
+msgid "bad frame count"
+msgstr "kare sayısı hatalı"
+
+#: src/bikvideo.cpp:14
+msgid "bad picture size (the most is 1920x1080)"
+msgstr "görüntü boyutu hatalı (en fazla 1920x1080)"
+
+#: src/bikvideo.cpp:15
+msgid "bad frame rate"
+msgstr "kare hızı hatalı"
+
+#: src/bikvideo.cpp:15
+msgid "videos with transparency aren't supported"
+msgstr "saydamlık içeren videolar desteklenmiyor"
+
+#: src/bikvideo.cpp:15
+msgid "bad audio track count"
+msgstr "ses izi sayısı hatalı"
+
+#: src/bikvideo.cpp:16
+msgid "bad frame index"
+msgstr "kare dizini hatalı"
+
+#: src/bikvideo.cpp:22 src/bikvideo.cpp:26
+msgid "can't open the file"
+msgstr "dosya açılamıyor"
+
+#: src/bikvideo.cpp:31
+msgid "can't read the file"
+msgstr "dosya okunamıyor"
+
+#: src/bikvideo.cpp:85
+msgid "the video is damaged"
+msgstr "video bozuk"
+
+#: src/main.cpp:1867
+msgid "Background video"
+msgstr "Arka plan videosu"
+
+#: src/main.cpp:1868
+msgid "Off"
+msgstr "Kapalı"
+
+#: src/main.cpp:1868
+msgid "Game menu"
+msgstr "Oyun menüsü"
+
+#: src/main.cpp:1868
+msgid "Theme's own"
+msgstr "Temanın videosu"
+
+#: src/main.cpp:1878
+msgid "Next video"
+msgstr "Sonraki video"
+
+#: src/main.cpp:1882
+msgid "Video darkness"
+msgstr "Video karartma"
+
+#: src/main.cpp:1886
+#, c-format
+msgid "Can't play the video: %s"
+msgstr "Video oynatılamıyor: %s"
+
+#: src/theme.cpp:120
+#, c-format
+msgid "line %d: video must be the name of a file in the themes folder"
+msgstr "satır %d: video, themes klasöründeki bir dosyanın adı olmalı"
