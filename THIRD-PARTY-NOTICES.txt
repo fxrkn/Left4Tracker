@@ -1,4 +1,4 @@
-Left4Tools includes the following third-party software.
+Left4Tracker includes the following third-party software.
 SQLite is not included: the tracker uses the copy that comes with Windows (winsqlite3).
 
 ================================================================================
@@ -113,7 +113,7 @@ Copyright (c) 2008-2011 Peter Ross <pross@xvid.org>
 Copyright (c) 2009 Daniel Verkamp (daniel@drv.nu)
 
 A changed copy of a few FFmpeg files (third_party\bink in the source code, built
-into left4tools.exe), free software under the GNU Lesser General Public License,
+into left4tracker.exe), free software under the GNU Lesser General Public License,
 version 2.1 or later, without any warranty. The license text is in
 COPYING.LGPLv2.1 (in the release zip; third_party\bink in the source) and at
 https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html

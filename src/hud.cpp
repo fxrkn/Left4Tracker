@@ -194,7 +194,7 @@ bool Hud::Create(ID3D11Device* device, ID3D11DeviceContext* context, float scale
 
     // Layered + transparent: clicks go to the game below; no activation, no taskbar button.
     hwnd_ = CreateWindowExW(WS_EX_TOPMOST | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
-                            wc.lpszClassName, L"Left4Tools HUD", WS_POPUP, 0, 0, w_, h_, nullptr, nullptr,
+                            wc.lpszClassName, L"Left4Tracker HUD", WS_POPUP, 0, 0, w_, h_, nullptr, nullptr,
                             wc.hInstance, nullptr);
     if (!hwnd_) return false;
     SetLayeredWindowAttributes(hwnd_, 0, 255, LWA_ALPHA);
@@ -387,7 +387,7 @@ void Hud::Draw(const Config& cfg, const HudFrame& f) {
                      ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing);
 
     // Header
-    ImGui::TextColored(kAccent, T("Left4Tools"));
+    ImGui::TextColored(kAccent, T("Left4Tracker"));
     ImGui::SameLine();
     if (!f.connected) ImGui::TextColored(Grey(), T("waiting for the game"));
     else if (!f.inGame) ImGui::TextColored(Grey(), T("main menu"));

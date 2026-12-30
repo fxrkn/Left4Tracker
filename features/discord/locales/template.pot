@@ -1,4 +1,4 @@
-# Translation template for the discord feature of Left4Tools.
+# Translation template for the discord feature of Left4Tracker.
 #
 # To translate: copy this file to features\discord\locales\<code>.po (de.po, es.po, pt-BR.po...), fill in every msgstr,
 # put your language's name in X-Language-Name, then restart the tracker (or Settings > Appearance > Reload languages).

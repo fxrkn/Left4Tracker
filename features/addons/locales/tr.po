@@ -1,4 +1,4 @@
-# Addons feature of Left4Tools: Türkçe translation.
+# Addons feature of Left4Tracker: Türkçe translation.
 # Made from template.pot (tools\make-pot.ps1 -Feature addons). Keep %s, %d and \n as they are.
 msgid ""
 msgstr ""
@@ -64,8 +64,8 @@ msgid "addonlist.txt changed meanwhile. Look again and repeat."
 msgstr "addonlist.txt bu arada değişti. Bir daha bakıp tekrarla."
 
 #: features/addons/main.lua:22
-msgid "The addons-data folder next to Left4Tools can't be written."
-msgstr "Left4Tools'un yanındaki addons-data klasörüne yazılamıyor."
+msgid "The addons-data folder next to Left4Tracker can't be written."
+msgstr "Left4Tracker'ın yanındaki addons-data klasörüne yazılamıyor."
 
 #: features/addons/main.lua:23
 msgid "An addon's name can't be written into addonlist.txt."

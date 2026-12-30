@@ -1,4 +1,4 @@
-# Translation template for the addons feature of Left4Tools.
+# Translation template for the addons feature of Left4Tracker.
 #
 # To translate: copy this file to features\addons\locales\<code>.po (de.po, es.po, pt-BR.po...), fill in every msgstr,
 # put your language's name in X-Language-Name, then restart the tracker (or Settings > Appearance > Reload languages).
@@ -68,7 +68,7 @@ msgid "addonlist.txt changed meanwhile. Look again and repeat."
 msgstr ""
 
 #: features/addons/main.lua:22
-msgid "The addons-data folder next to Left4Tools can't be written."
+msgid "The addons-data folder next to Left4Tracker can't be written."
 msgstr ""
 
 #: features/addons/main.lua:23

@@ -171,7 +171,7 @@ bool AllowedRedirectUrl(const std::string& url) {
 
 std::string DownloadRelease(const std::string& first, const HttpRequest& request, std::string& body) {
     std::string url = first;
-    if (!AllowedDownloadUrl(url)) return Tr(N_("The download address isn't a release of Left4Tools on GitHub."));
+    if (!AllowedDownloadUrl(url)) return Tr(N_("The download address isn't a release of Left4Tracker on GitHub."));
     for (int hop = 0; hop < 5; ++hop) {
         unsigned long status = 0;
         std::string location;
@@ -424,7 +424,7 @@ std::string PreparePackage(const std::string& featuresDir, const Package& p, con
         bool linked = false;
         bool ok = ListFiles(temp, "", 0, files, linked);
         std::ofstream out(Widen(temp + "\\" + kRecord), std::ios::trunc);
-        out << "; Written by Left4Tools when it installed this package. With it an update can tell\n"
+        out << "; Written by Left4Tracker when it installed this package. With it an update can tell\n"
             << "; whether you changed a file by hand, and then leaves the folder alone.\n"
             << "version = " << p.version << "\n";
         for (const auto& [name, hash] : files) out << "file = " << hash << " " << name << "\n";

@@ -535,10 +535,10 @@ local function draw_detail(l, listed)
     local have = l.addon and have_campaign(l)
     if have then
         ui.text_colored("green", T("You have this campaign."))
-        ui.tooltip(T("Among the addons that were installed when Left4Tools started. Switched off ones count too: turn it on before joining."))
+        ui.tooltip(T("Among the addons that were installed when Left4Tracker started. Switched off ones count too: turn it on before joining."))
     elseif have == false then
         ui.text_colored("red", T("You don't have this campaign."))
-        ui.tooltip(T("None of the addons that were installed when Left4Tools started has it."))
+        ui.tooltip(T("None of the addons that were installed when Left4Tracker started has it."))
     end
     if l.workshop ~= "" and ui.small_button(T("Workshop page")) then
         tracker.open_url("https://steamcommunity.com/sharedfiles/filedetails/?id=" .. l.workshop)
@@ -614,13 +614,13 @@ local function draw_row(l)
         local have = have_campaign(l)
         ui.same_line()
         ui.text_colored(have and "green" or have == false and "red" or "yellow",
-            have and T("addon, you have it") or have == false and T("addon, missing") or T("addon"))
+            have and T("have it") or have == false and T("missing") or T("addon"))   -- short: the column is narrow
         if ui.hovered() and ui.begin_tooltip() then
             ui.text(T("A custom campaign: you need the same addon to join."))
             if have then
-                ui.text(T("It was installed when Left4Tools started. If you switched it off, turn it on before joining."))
+                ui.text(T("It was installed when Left4Tracker started. If you switched it off, turn it on before joining."))
             elseif have == false then
-                ui.text(T("None of the addons that were installed when Left4Tools started has it."))
+                ui.text(T("None of the addons that were installed when Left4Tracker started has it."))
             end
             if l.addon_author ~= "" then ui.text(string.format(T("By %s"), l.addon_author)) end
             if l.workshop ~= "" then ui.text_disabled(T("Click to open its Workshop page.")) end

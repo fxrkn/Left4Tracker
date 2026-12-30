@@ -1,9 +1,9 @@
-# Left4Tools logo: an ammo can and a magnifier with a stencil 4 behind its clear glass.
+# Left4Tracker logo: an ammo can and a magnifier with a stencil 4 behind its clear glass.
 # Inspired by L4D2's ammo packs, but modeled and painted from scratch: no game files are used.
-#   blender -b --factory-startup -P left4tools_logo.py -- <out folder> [size] [samples] [small]
+#   blender -b --factory-startup -P left4tracker_logo.py -- <out folder> [size] [samples] [small]
 # "small": the simpler version for 16 and 24 px (bigger lens, no small parts).
-# Writes left4tools-logo[-small].blend and .png (transparent background).
-# Then: tools\make-icon.ps1 <left4tools-logo.png> <left4tools-logo-small.png> makes assets\icon.ico and assets\logo.png.
+# Writes left4tracker-logo[-small].blend and .png (transparent background).
+# Then: tools\make-icon.ps1 <left4tracker-logo.png> <left4tracker-logo-small.png> makes assets\icon.ico and assets\logo.png.
 import bpy, math, os, sys
 from mathutils import Vector
 
@@ -12,7 +12,7 @@ out = os.path.abspath(args[0])
 size = int(args[1]) if len(args) > 1 else 1024
 samples = int(args[2]) if len(args) > 2 else 96
 tiny = "small" in args
-name_out = "left4tools-logo-small" if tiny else "left4tools-logo"
+name_out = "left4tracker-logo-small" if tiny else "left4tracker-logo"
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene

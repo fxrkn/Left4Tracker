@@ -1,5 +1,5 @@
 #pragma once
-// Left4Tools' version: shown in Settings > About and in the exe's file properties.
+// Left4Tracker' version: shown in Settings > About and in the exe's file properties.
 // tools\make-release.ps1 reads it from here for the zip's name. Change all three numbers together.
 #define TRACKER_VERSION_MAJOR 0
 #define TRACKER_VERSION_MINOR 2
@@ -7,4 +7,4 @@
 #define TRACKER_VERSION "0.2.0"
 
 // The GitHub repository: the links in the app, the package list and the downloads all come from here.
-#define TRACKER_REPO "fxrkn/l4d2-tracker"
+#define TRACKER_REPO "fxrkn/Left4Tracker"

@@ -37,7 +37,7 @@ bool HttpGet(const std::string& url, std::string& body, DWORD& status, bool foll
     if (!WinHttpCrackUrl(wurl.c_str(), 0, 0, &uc)) return false;
     std::wstring fullPath = std::wstring(path, uc.dwUrlPathLength) + std::wstring(extra, uc.dwExtraInfoLength);
 
-    HINTERNET session = WinHttpOpen(L"Left4Tools/" TRACKER_VERSION, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
+    HINTERNET session = WinHttpOpen(L"Left4Tracker/" TRACKER_VERSION, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
                                     WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!session) return false;
     WinHttpSetTimeouts(session, 5000, 5000, 10000, 15000);
@@ -426,6 +426,17 @@ static bool DecodeImage(IWICImagingFactory* wic, const std::string& bytes, std::
     if (frame) frame->Release();
     if (dec) dec->Release();
     if (stream) stream->Release();
+    return ok;
+}
+
+// A picture file's bytes as RGBA, for callers outside this file (the UI thread)
+bool DecodeImageBytes(const std::string& bytes, std::vector<uint8_t>& rgba, int& w, int& h) {
+    const HRESULT com = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+    IWICImagingFactory* wic = nullptr;
+    CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&wic));
+    const bool ok = wic && DecodeImage(wic, bytes, rgba, w, h);
+    if (wic) wic->Release();
+    if (SUCCEEDED(com)) CoUninitialize();
     return ok;
 }
 

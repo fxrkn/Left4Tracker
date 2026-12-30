@@ -214,7 +214,7 @@ bool ReadFeatureInfo(const std::string& dir, FeatureInfo& f) {
         sscanf_s(f.values["min_tracker"].c_str(), "%d.%d.%d", &need[0], &need[1], &need[2]) >= 2) {
         int have[3] = {TRACKER_VERSION_MAJOR, TRACKER_VERSION_MINOR, TRACKER_VERSION_PATCH};
         if (std::lexicographical_compare(have, have + 3, need, need + 3))
-            f.problem = "needs Left4Tools " + f.values["min_tracker"] + " or newer";
+            f.problem = "needs Left4Tracker " + f.values["min_tracker"] + " or newer";
     }
     if (f.problem.empty() && GetFileAttributesW(Widen(f.dir + "\\main.lua").c_str()) == INVALID_FILE_ATTRIBUTES)
         f.problem = "main.lua is missing";

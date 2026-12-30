@@ -1,4 +1,4 @@
-# Crashes feature of Left4Tools: Türkçe translation.
+# Crashes feature of Left4Tracker: Türkçe translation.
 # Made from template.pot (tools\make-pot.ps1 -Feature crashes). Keep %s, %d and \n as they are.
 msgid ""
 msgstr ""

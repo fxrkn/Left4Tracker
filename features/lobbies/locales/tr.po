@@ -1,4 +1,4 @@
-# Lobbies feature of Left4Tools: Türkçe translation.
+# Lobbies feature of Left4Tracker: Türkçe translation.
 # Made from template.pot (tools\make-pot.ps1 -Feature lobbies). Keep %s, %d and \n as they are.
 msgid ""
 msgstr ""
@@ -358,28 +358,28 @@ msgid "You have this campaign."
 msgstr "Bu kampanya sende var."
 
 #: features/lobbies/main.lua:538
-msgid "Among the addons that were installed when Left4Tools started. Switched off ones count too: turn it on before joining."
-msgstr "Left4Tools açılırken kurulu olan eklentiler arasında. Kapalı olanlar da sayılır: katılmadan önce aç."
+msgid "Among the addons that were installed when Left4Tracker started. Switched off ones count too: turn it on before joining."
+msgstr "Left4Tracker açılırken kurulu olan eklentiler arasında. Kapalı olanlar da sayılır: katılmadan önce aç."
 
 #: features/lobbies/main.lua:540
 msgid "You don't have this campaign."
 msgstr "Bu kampanya sende yok."
 
 #: features/lobbies/main.lua:541 features/lobbies/main.lua:622
-msgid "None of the addons that were installed when Left4Tools started has it."
-msgstr "Left4Tools açılırken kurulu olan eklentilerin hiçbirinde yok."
+msgid "None of the addons that were installed when Left4Tracker started has it."
+msgstr "Left4Tracker açılırken kurulu olan eklentilerin hiçbirinde yok."
 
 #: features/lobbies/main.lua:616
-msgid "addon, you have it"
-msgstr "eklenti, sende var"
+msgid "have it"
+msgstr "sende var"
 
 #: features/lobbies/main.lua:616
-msgid "addon, missing"
-msgstr "eklenti, sende yok"
+msgid "missing"
+msgstr "sende yok"
 
 #: features/lobbies/main.lua:620
-msgid "It was installed when Left4Tools started. If you switched it off, turn it on before joining."
-msgstr "Left4Tools açılırken kuruluydu. Kapattıysan katılmadan önce aç."
+msgid "It was installed when Left4Tracker started. If you switched it off, turn it on before joining."
+msgstr "Left4Tracker açılırken kuruluydu. Kapattıysan katılmadan önce aç."
 
 #: features/lobbies/main.lua:730
 msgid "Only what I can play"

@@ -1,7 +1,7 @@
 # Making a feature package
 
-A feature package adds something to Left4Tools, like a mod adds something to a game. It is a folder in
-`features\` next to `left4tools.exe`. Delete the folder and the feature is gone, nothing of it stays in the
+A feature package adds something to Left4Tracker, like a mod adds something to a game. It is a folder in
+`features\` next to `left4tracker.exe`. Delete the folder and the feature is gone, nothing of it stays in the
 tracker. `features\lobbies` is a complete example.
 
 Packages are written in [Lua](https://www.lua.org) 5.4. Scripts run in a sandbox: they can draw their own tab,
@@ -200,7 +200,7 @@ Needs `servers = yes`.
 
 ### discord
 
-Your Discord status ("Playing Left4Tools" and a few lines under it), through the Discord app on the same PC.
+Your Discord status ("Playing Left4Tracker" and a few lines under it), through the Discord app on the same PC.
 Needs `discord = <application id>` in `feature.ini`. The application's name is the "Playing ..." line. Use
 Left 4 Dead 2's own, `356954277803065354` (from Discord's game list), and the status goes under the
 "Playing Left 4 Dead 2" Discord shows anyway; or make an application of your own at
@@ -257,7 +257,7 @@ work. Keep `%s` / `%d` as they are: a translation where they don't match is left
 
 ## Sharing it
 
-Your package can have any license you like, as long as you didn't copy code from Left4Tools (see
+Your package can have any license you like, as long as you didn't copy code from Left4Tracker (see
 [LICENSE-EXCEPTIONS.md](../LICENSE-EXCEPTIONS.md)).
 
 Zip the folder. To install, people put it in `features\` and restart the tracker. Pull requests with

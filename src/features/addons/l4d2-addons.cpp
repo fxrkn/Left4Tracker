@@ -11,7 +11,7 @@
 //     backup-restore <file>
 //
 // It writes left4dead2\addonlist.txt, and its own presets, backups and search state in
-// <Left4Tools folder>\addons-data (two folders above this program). Never while the game runs.
+// <Left4Tracker folder>\addons-data (two folders above this program). Never while the game runs.
 
 #include <windows.h>
 #include <tlhelp32.h>

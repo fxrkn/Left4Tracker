@@ -17,11 +17,11 @@ BEGIN
     BEGIN
         BLOCK "040904B0"
         BEGIN
-            VALUE "FileDescription", "Left4Tools"
-            VALUE "ProductName", "Left4Tools"
+            VALUE "FileDescription", "Left4Tracker"
+            VALUE "ProductName", "Left4Tracker"
             VALUE "FileVersion", TRACKER_VERSION
             VALUE "ProductVersion", TRACKER_VERSION
-            VALUE "OriginalFilename", "left4tools.exe"
+            VALUE "OriginalFilename", "left4tracker.exe"
             VALUE "LegalCopyright", "Copyright (C) 2026 fxrkn. GNU GPL v3"
         END
     END

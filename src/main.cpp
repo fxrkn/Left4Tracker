@@ -1,4 +1,4 @@
-// L4D2 Player Tracker
+// Left4Tracker
 // Logs the players you meet in Left 4 Dead 2: when, how often, for how long, plus their public Steam profile.
 // It reads the game's own `status` command through the netcon port (-netconport); it never touches game memory.
 
@@ -12,11 +12,13 @@
 #include <windows.h>
 #include <commdlg.h>
 #include <windowsx.h>
+#include <tlhelp32.h>
 
 #include <algorithm>
 #include <atomic>
 #include <cstdio>
 #include <ctime>
+#include <fstream>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -785,7 +787,7 @@ static void DrawTitleBar() {
         x = S(10) + size + S(8);
     }
     ImGui::SetCursorPos(ImVec2(x, (h - ImGui::GetTextLineHeight()) * 0.5f));
-    ImGui::TextUnformatted("Left4Tools");
+    ImGui::TextUnformatted("Left4Tracker");
     ImGui::SameLine(0, S(16));
     if (g_app && g_app->cfg.mainHotkey) {
         std::string hint = KeyName(g_app->cfg.mainKey, g_app->cfg.mainKeyMods) + T(": show / hide");
@@ -858,6 +860,114 @@ static void DrawTitleBar() {
 }
 
 // ---------------------------------------------------------------- Panels
+
+// ---------------------------------------------------------------- Start Game (bottom right, while the game is closed)
+
+static const char* kLaunchUrl = "steam://rungameid/550";   // through Steam, so your own launch options apply
+static double g_startingUntil = 0;                         // clicked: wait for the game before offering again
+
+// The game's process, looked for every 2 s: without -netconport there is no connection to tell by
+static bool GameRunning(App& a) {
+    static double next = 0;
+    static bool running = false;
+    if (NowSec() >= next) {
+        next = NowSec() + 2.0;
+        wchar_t name[128] = L"left4dead2.exe";
+#ifdef UI_TEST
+        GetEnvironmentVariableW(L"TRACKER_TEST_GAMEEXE", name, 128);
+#endif
+        running = false;
+        HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        if (snap != INVALID_HANDLE_VALUE) {
+            PROCESSENTRY32W pe{sizeof(pe)};
+            for (BOOL ok = Process32FirstW(snap, &pe); ok && !running; ok = Process32NextW(snap, &pe))
+                running = _wcsicmp(pe.szExeFile, name) == 0;
+            CloseHandle(snap);
+        }
+    }
+    const bool yes = running || a.netcon.Connected();
+    if (yes) g_startingUntil = 0;
+    return yes;
+}
+
+// The game's banner from Steam's own library cache on this PC (no Valve picture ships with the app)
+static ID3D11ShaderResourceView* Banner(int& w, int& h) {
+    static ID3D11ShaderResourceView* banner = nullptr;
+    static int bw = 0, bh = 0;
+    static bool tried = false;
+    if (!tried) {
+        tried = true;
+        wchar_t steam[MAX_PATH] = {};
+        DWORD size = sizeof(steam);
+        RegGetValueW(HKEY_CURRENT_USER, L"Software\\Valve\\Steam", L"SteamPath", RRF_RT_REG_SZ, nullptr, steam, &size);
+#ifdef UI_TEST
+        GetEnvironmentVariableW(L"TRACKER_TEST_STEAM", steam, MAX_PATH);
+#endif
+        const std::wstring cache = std::wstring(steam) + L"\\appcache\\librarycache\\";
+        std::vector<std::wstring> files = {cache + L"550\\header.jpg", cache + L"550_header.jpg"};
+        WIN32_FIND_DATAW fd;   // newer Steam clients keep it one folder further down
+        HANDLE find = FindFirstFileW((cache + L"550\\*").c_str(), &fd);
+        if (find != INVALID_HANDLE_VALUE) {
+            do {
+                if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && fd.cFileName[0] != L'.')
+                    files.push_back(cache + L"550\\" + fd.cFileName + L"\\header.jpg");
+            } while (FindNextFileW(find, &fd));
+            FindClose(find);
+        }
+        for (const std::wstring& file : files) {
+            std::vector<uint8_t> rgba;
+            std::ifstream in(file, std::ios::binary);
+            const std::string bytes = steam[0] && in ? std::string(std::istreambuf_iterator<char>(in), {}) : std::string();
+            if (bytes.empty() || !DecodeImageBytes(bytes, rgba, bw, bh)) continue;
+            banner = CreateTexture(rgba, bw, bh);
+            break;
+        }
+    }
+    w = bw, h = bh;
+    return banner;
+}
+
+static void DrawStartGame(App& a, const ImVec2& pos, const ImVec2& size) {
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const ImVec2 end(pos.x + size.x, pos.y + size.y);
+    dl->AddRectFilled(pos, end, ThemeU32(CurrentTheme().titleBar));
+    dl->AddLine(pos, ImVec2(end.x, pos.y), ThemeU32(CurrentTheme().border));
+
+    int w = 0, h = 0;
+    ID3D11ShaderResourceView* banner = Banner(w, h);
+    const float height = size.y - S(16);
+    const float bannerW = banner && h > 0 ? height * w / h : ImGui::CalcTextSize("Left 4 Dead 2").x + S(24);
+    const ImVec2 b0(end.x - S(10) - bannerW, pos.y + S(8)), b1(end.x - S(10), end.y - S(8));
+    if (banner) {
+        dl->AddImage((ImTextureID)(intptr_t)banner, b0, b1);
+    } else {
+        const ImVec2 ts = ImGui::CalcTextSize("Left 4 Dead 2");
+        dl->AddRect(b0, b1, ThemeU32(CurrentTheme().border));
+        dl->AddText(ImVec2(b0.x + S(12), b0.y + (height - ts.y) * 0.5f), ThemeU32(CurrentTheme().text), "Left 4 Dead 2");
+    }
+
+    const bool starting = NowSec() < g_startingUntil;
+    const char* label = starting ? T("Starting...###startgame") : T("Start Game###startgame");
+    const float width = std::max(S(180), ImGui::CalcTextSize(label, nullptr, true).x + S(48));
+    ImGui::SetCursorScreenPos(ImVec2(b0.x - S(10) - width, b0.y));
+    // Steam's play-button green in every theme: it means "start"
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.24f, 0.54f, 0.13f, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.30f, 0.66f, 0.17f, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.20f, 0.45f, 0.11f, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 1));
+    ImGui::BeginDisabled(starting);
+    if (ImGui::Button(label, ImVec2(width, height))) {
+        g_startingUntil = NowSec() + 90;   // Steam may update or sync first; after that, offer it again
+#ifdef UI_TEST
+        if (const char* log = getenv("TRACKER_TEST_LAUNCHLOG"))   // a test never starts the game
+            std::ofstream(log, std::ios::app) << kLaunchUrl << "\n";
+#else
+        OpenUrl(kLaunchUrl);
+#endif
+    }
+    ImGui::EndDisabled();
+    ImGui::PopStyleColor(4);
+}
 
 static void DrawStatusBar(App& a) {
     bool fresh = a.lobby.updated > 0 && NowUnix() - a.lobby.updated <= a.cfg.pollSeconds * 3 + 5;
@@ -2253,7 +2363,7 @@ static void DrawStore(App& a) {
     ImGui::EndDisabled();
     ImGui::SameLine();
     if (a.store.fetching) ImGui::TextDisabled("%s", T("Reading the package list..."));
-    else ImGui::TextDisabled("%s", T("From the Left4Tools releases on GitHub."));
+    else ImGui::TextDisabled("%s", T("From the Left4Tracker releases on GitHub."));
     ImGui::PushTextWrapPos(0);
     if (!a.store.listProblem.empty()) ImGui::TextColored(kYellow, "%s", a.store.listProblem.c_str());
     else if (a.store.fetched && a.store.list.empty()) ImGui::TextDisabled("%s", T("The list has no packages."));
@@ -2282,7 +2392,7 @@ static void DrawStore(App& a) {
         std::string version = have ? have->values["version"] : "";
         bool offered = !have || Offers(p.id, version, p.version);
         if (offered && !p.minTracker.empty() && CompareVersions(p.minTracker, TRACKER_VERSION) > 0) {
-            ImGui::TextColored(kYellow, T("Needs Left4Tools %s"), p.minTracker.c_str());
+            ImGui::TextColored(kYellow, T("Needs Left4Tracker %s"), p.minTracker.c_str());
         } else if (offered) {
             ImGui::BeginDisabled(a.store.Busy());
             std::string label = have ? Fmt(T("Update to %s"), p.version.c_str()) : std::string(T("Install"));
@@ -2519,7 +2629,7 @@ static void DrawSettingsData(App& a) {
 }
 
 static void DrawSettingsAbout(App&) {
-    PageTitle(T("Left4Tools"));
+    PageTitle(T("Left4Tracker"));
     ImGui::TextDisabled(T("Version %s"), TRACKER_VERSION);
     ImGui::TextUnformatted(T("A player tracker for Left 4 Dead 2, with optional tools."));
     ImGui::TextDisabled(T("Free software under the GNU GPL v3, without any warranty. Not affiliated with or endorsed by Valve."));
@@ -2596,8 +2706,10 @@ static void DrawUi(App& a) {
 
     DrawTitleBar();
 
+    // While the game is closed a strip at the bottom is kept for Start Game, so it covers nothing
+    const float footer = GameRunning(a) ? 0.0f : S(64);
     ImGui::PushStyleColor(ImGuiCol_ChildBg, ImGui::GetStyleColorVec4(ImGuiCol_WindowBg));
-    ImGui::BeginChild("body", ImVec2(0, 0), ImGuiChildFlags_AlwaysUseWindowPadding);
+    ImGui::BeginChild("body", ImVec2(0, -footer), ImGuiChildFlags_AlwaysUseWindowPadding);
     ImGui::PopStyleColor();
 
     DrawStatusBar(a);
@@ -2700,6 +2812,8 @@ static void DrawUi(App& a) {
         }
     }
     ImGui::EndChild();
+    if (footer > 0)
+        DrawStartGame(a, ImVec2(vp->WorkPos.x, vp->WorkPos.y + vp->WorkSize.y - footer), ImVec2(vp->WorkSize.x, footer));
 
     // Thin outline so the borderless window stands out over the game
     ImGui::GetForegroundDrawList()->AddRect(vp->WorkPos, ImVec2(vp->WorkPos.x + vp->WorkSize.x, vp->WorkPos.y + vp->WorkSize.y),
@@ -2707,7 +2821,7 @@ static void DrawUi(App& a) {
 
     if (!a.toast.empty() && NowSec() < a.toastUntil) {
         ImVec2 size = ImGui::CalcTextSize(a.toast.c_str());
-        ImVec2 pos(vp->WorkPos.x + vp->WorkSize.x - size.x - S(30), vp->WorkPos.y + vp->WorkSize.y - size.y - S(30));
+        ImVec2 pos(vp->WorkPos.x + vp->WorkSize.x - size.x - S(30), vp->WorkPos.y + vp->WorkSize.y - footer - size.y - S(30));
         ImDrawList* dl = ImGui::GetForegroundDrawList();
         dl->AddRectFilled(ImVec2(pos.x - S(12), pos.y - S(8)), ImVec2(pos.x + size.x + S(12), pos.y + size.y + S(8)),
                           ThemeU32(CurrentTheme().panel, 0.96f));
@@ -2750,7 +2864,7 @@ static void AddTrayIcon() {
     nid.hIcon = (HICON)LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(1), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON),
                                    GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR);
     if (!nid.hIcon) nid.hIcon = LoadIconW(nullptr, IDI_APPLICATION);   // built without assets\icon.ico
-    wcscpy_s(nid.szTip, L"Left4Tools");
+    wcscpy_s(nid.szTip, L"Left4Tracker");
     Shell_NotifyIconW(NIM_ADD, &nid);
 }
 
@@ -2992,12 +3106,15 @@ int main() {
     if (!a.db.Open(a.dbPath)) {
         LoadLocales(a.dataDir + "\\locales");
         SetLocale(a.cfg.language);
-        MessageBoxW(nullptr, Widen(T("Couldn't open the database (tracker.db).")).c_str(), L"Left4Tools", MB_ICONERROR);
+        MessageBoxW(nullptr, Widen(T("Couldn't open the database (tracker.db).")).c_str(), L"Left4Tracker", MB_ICONERROR);
         return 1;
     }
 
     ImGui_ImplWin32_EnableDpiAwareness();
     g_scale = ImGui_ImplWin32_GetDpiScaleForMonitor(MonitorFromPoint(POINT{0, 0}, MONITOR_DEFAULTTOPRIMARY));
+#ifdef UI_TEST
+    if (const char* s = getenv("TRACKER_TEST_SCALE")) g_scale = (float)atof(s);
+#endif
 
     WNDCLASSEXW wc = {sizeof(wc), CS_CLASSDC, WndProc, 0, 0, GetModuleHandleW(nullptr), nullptr,
                       LoadCursorW(nullptr, IDC_ARROW), nullptr, nullptr, L"L4D2PlayerTracker", nullptr};
@@ -3012,7 +3129,7 @@ int main() {
     int w = (int)S(1180), h = (int)S(720);
     RECT work;
     SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0);
-    g_hwnd = CreateWindowExW(0, wc.lpszClassName, L"Left4Tools", style,
+    g_hwnd = CreateWindowExW(0, wc.lpszClassName, L"Left4Tracker", style,
                              work.left + (work.right - work.left - w) / 2, work.top + (work.bottom - work.top - h) / 2,
                              w, h, nullptr, nullptr, wc.hInstance, nullptr);
     MARGINS shadow = {0, 0, 0, 1};
@@ -3052,7 +3169,7 @@ int main() {
     }
 #endif
     for (FeatureInfo& f : a.features) ActivateFeature(a, f);
-    SetTheme(FindTheme(a.cfg.theme));   // unknown name: the built-in Tracker theme
+    SetTheme(FindTheme(a.cfg.theme));   // unknown name: the default theme
     SetupStyle(g_scale);
     ImGui_ImplWin32_Init(g_hwnd);
     ImGui_ImplDX11_Init(g_device, g_context);

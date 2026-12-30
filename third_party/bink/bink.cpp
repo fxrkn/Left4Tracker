@@ -11,7 +11,7 @@
  * Copyright (c) 2009 Daniel Verkamp (daniel@drv.nu)
  *
  * Taken from FFmpeg (libavcodec/bink.c, libavcodec/binkdsp.c, libavformat/bink.c)
- * and changed for Left4Tools: see README.md.
+ * and changed for Left4Tracker: see README.md.
  *
  * This file is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public

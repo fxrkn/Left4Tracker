@@ -19,6 +19,8 @@ class Db;
 bool HttpGet(const std::string& url, std::string& body, unsigned long& status, bool followRedirects = true,
              size_t maxBytes = 64u << 20, std::string* location = nullptr,
              const std::function<bool(size_t)>& progress = {});
+// A picture file (jpg, png...) as RGBA pixels, up to 1024 x 1024
+bool DecodeImageBytes(const std::string& bytes, std::vector<uint8_t>& rgba, int& w, int& h);
 struct ID3D11Device;
 struct ID3D11ShaderResourceView;
 

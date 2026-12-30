@@ -37,7 +37,8 @@ bool LoadConfig(const std::string& path, Config& cfg) {
             // Older versions saved a number
             if (val == "0" || val == "1") cfg.theme = "Source";
             else if (val == "2") cfg.theme = "GoldSrc";
-            else if (!val.empty()) cfg.theme = val;
+            // "Tracker" was the default's name and got written whether it was chosen or not: it means no choice
+            else if (!val.empty() && val != "Tracker") cfg.theme = val;
         }
         else if (key == "language") cfg.language = val.empty() ? "en" : val;
         else if (key == "background_video") cfg.bgVideo = atoi(val.c_str());
@@ -94,7 +95,7 @@ bool LoadConfig(const std::string& path, Config& cfg) {
 bool SaveConfig(const std::string& path, const Config& cfg) {
     std::ofstream out(Widen(path), std::ios::trunc);
     if (!out) return false;
-    out << "# L4D2 Player Tracker settings\n"
+    out << "# Left4Tracker settings\n"
         << "# Steam Web API key: https://steamcommunity.com/dev/apikey\n"
         << "api_key=" << cfg.apiKey << "\n"
         << "# Launch the game with: -netconport " << cfg.netconPort << "\n"
@@ -109,7 +110,7 @@ bool SaveConfig(const std::string& path, const Config& cfg) {
         << "ban_check_days=" << cfg.banCheckDays << "\n"
         << "# Avatars of players not seen for this many days are removed (0: keep all)\n"
         << "avatar_days=" << cfg.avatarDays << "\n"
-        << "# Theme name: Tracker or Source (built in), or one from the themes folder\n"
+        << "# Theme name: Black, Navy or Source (built in), or one from the themes folder\n"
         << "theme=" << cfg.theme << "\n"
         << "# Language: en (built in) or the name of a file in the locales folder (tr for tr.po)\n"
         << "language=" << cfg.language << "\n"

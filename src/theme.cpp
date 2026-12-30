@@ -36,11 +36,39 @@ static Theme SourceTheme() {
     return t;
 }
 
-// The default theme, after the logo: dark slate-navy panels, white text, the cap's blue for highlights.
-// Kept quiet on purpose: the blue is only in what you act on (selection, tabs, check marks).
-static Theme TrackerTheme() {
+// The default theme: neutral blacks and greys, white text and highlights. Colour is left to what means
+// something (bans, verdicts).
+static Theme BlackTheme() {
     Theme t;
-    t.name = "Tracker";
+    t.name = "Black";
+    t.bg = Rgb(18, 18, 18);
+    t.panel = Rgb(13, 13, 13);
+    t.titleBar = Rgb(8, 8, 8);
+    t.border = Rgb(58, 58, 58);
+    t.frame = Rgb(40, 40, 40);
+    t.frameHover = Rgb(52, 52, 52);
+    t.text = Rgb(236, 236, 236);
+    t.textDim = Rgb(148, 148, 148);
+    t.button = Rgb(48, 48, 48);
+    t.buttonHover = Rgb(70, 70, 70);
+    t.buttonActive = Rgb(92, 92, 92);
+    t.select = Rgb(140, 140, 140, 0.35f);
+    t.selectHover = Rgb(150, 150, 150, 0.45f);
+    t.selectActive = Rgb(160, 160, 160, 0.55f);
+    t.tab = Rgb(30, 30, 30);
+    t.tabHover = Rgb(70, 70, 70);
+    t.tabSelected = Rgb(72, 72, 72);
+    t.tableHeader = Rgb(32, 32, 32);
+    t.accent = Rgb(245, 245, 245);
+    t.hudBg = Rgb(10, 10, 10);
+    t.classic = false;
+    return t;
+}
+
+// The default before it, after the old logo: dark slate-navy panels, blue only in what you act on.
+static Theme NavyTheme() {
+    Theme t;
+    t.name = "Navy";
     t.bg = Rgb(30, 36, 45);
     t.panel = Rgb(25, 31, 39);
     t.titleBar = Rgb(20, 25, 32);
@@ -65,7 +93,7 @@ static Theme TrackerTheme() {
     return t;
 }
 
-static std::vector<Theme> BuiltInThemes() { return {TrackerTheme(), SourceTheme()}; }
+static std::vector<Theme> BuiltInThemes() { return {BlackTheme(), NavyTheme(), SourceTheme()}; }
 
 static std::vector<Theme> g_themes = BuiltInThemes();
 static int g_theme = 0;

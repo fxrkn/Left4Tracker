@@ -1,4 +1,4 @@
-# Translation template for the lobbies feature of Left4Tools.
+# Translation template for the lobbies feature of Left4Tracker.
 #
 # To translate: copy this file to features\lobbies\locales\<code>.po (de.po, es.po, pt-BR.po...), fill in every msgstr,
 # put your language's name in X-Language-Name, then restart the tracker (or Settings > Appearance > Reload languages).
@@ -19,7 +19,7 @@ msgstr ""
 msgid "All modes"
 msgstr ""
 
-#: features/lobbies/main.lua:32 features/lobbies/main.lua:759
+#: features/lobbies/main.lua:32 features/lobbies/main.lua:761
 msgid "Campaign"
 msgstr ""
 
@@ -204,7 +204,7 @@ msgstr ""
 msgid "...and %d more"
 msgstr ""
 
-#: features/lobbies/main.lua:534 features/lobbies/main.lua:624
+#: features/lobbies/main.lua:534 features/lobbies/main.lua:625
 #, c-format
 msgid "By %s"
 msgstr ""
@@ -214,15 +214,15 @@ msgid "You have this campaign."
 msgstr ""
 
 #: features/lobbies/main.lua:538
-msgid "Among the addons that were installed when Left4Tools started. Switched off ones count too: turn it on before joining."
+msgid "Among the addons that were installed when Left4Tracker started. Switched off ones count too: turn it on before joining."
 msgstr ""
 
 #: features/lobbies/main.lua:540
 msgid "You don't have this campaign."
 msgstr ""
 
-#: features/lobbies/main.lua:541 features/lobbies/main.lua:622
-msgid "None of the addons that were installed when Left4Tools started has it."
+#: features/lobbies/main.lua:541 features/lobbies/main.lua:623
+msgid "None of the addons that were installed when Left4Tracker started has it."
 msgstr ""
 
 #: features/lobbies/main.lua:543
@@ -233,163 +233,163 @@ msgstr ""
 msgid "Not in the list any more."
 msgstr ""
 
-#: features/lobbies/main.lua:552 features/lobbies/main.lua:651
+#: features/lobbies/main.lua:552 features/lobbies/main.lua:653
 msgid "Join"
 msgstr ""
 
-#: features/lobbies/main.lua:608
+#: features/lobbies/main.lua:609
 msgid "(not started)"
 msgstr ""
 
-#: features/lobbies/main.lua:610
+#: features/lobbies/main.lua:611
 msgid "finale"
 msgstr ""
 
-#: features/lobbies/main.lua:616
-msgid "addon, you have it"
+#: features/lobbies/main.lua:617
+msgid "have it"
 msgstr ""
 
-#: features/lobbies/main.lua:616
-msgid "addon, missing"
+#: features/lobbies/main.lua:617
+msgid "missing"
 msgstr ""
 
-#: features/lobbies/main.lua:616
+#: features/lobbies/main.lua:617
 msgid "addon"
 msgstr ""
 
-#: features/lobbies/main.lua:618
+#: features/lobbies/main.lua:619
 msgid "A custom campaign: you need the same addon to join."
 msgstr ""
 
-#: features/lobbies/main.lua:620
-msgid "It was installed when Left4Tools started. If you switched it off, turn it on before joining."
+#: features/lobbies/main.lua:621
+msgid "It was installed when Left4Tracker started. If you switched it off, turn it on before joining."
 msgstr ""
 
-#: features/lobbies/main.lua:625
+#: features/lobbies/main.lua:626
 msgid "Click to open its Workshop page."
 msgstr ""
 
-#: features/lobbies/main.lua:639
+#: features/lobbies/main.lua:641
 msgid "Official"
 msgstr ""
 
-#: features/lobbies/main.lua:640
+#: features/lobbies/main.lua:642
 msgid "Community"
 msgstr ""
 
-#: features/lobbies/main.lua:641
+#: features/lobbies/main.lua:643
 msgid "Player's PC"
 msgstr ""
 
-#: features/lobbies/main.lua:645
+#: features/lobbies/main.lua:647
 msgid "REDIRECT"
 msgstr ""
 
-#: features/lobbies/main.lua:646
+#: features/lobbies/main.lua:648
 #, c-format
 msgid "Not a players' lobby: it sends everyone to one community server%s%s."
 msgstr ""
 
-#: features/lobbies/main.lua:658
+#: features/lobbies/main.lua:660
 msgid "Join this lobby?"
 msgstr ""
 
-#: features/lobbies/main.lua:666
+#: features/lobbies/main.lua:668
 #, c-format
 msgid "This lobby sends you to a community server%s%s,\nnot to a Valve server."
 msgstr ""
 
-#: features/lobbies/main.lua:669
+#: features/lobbies/main.lua:671
 msgid "This game runs on a player's own PC, not on a Valve server."
 msgstr ""
 
-#: features/lobbies/main.lua:671
+#: features/lobbies/main.lua:673
 msgid "This game runs on a community server, not on a Valve server.\nIt may have mods or plugins."
 msgstr ""
 
-#: features/lobbies/main.lua:673
+#: features/lobbies/main.lua:675
 msgid "Join anyway"
 msgstr ""
 
-#: features/lobbies/main.lua:679
+#: features/lobbies/main.lua:681
 msgid "Cancel"
 msgstr ""
 
-#: features/lobbies/main.lua:690
+#: features/lobbies/main.lua:692
 msgid "Refresh"
 msgstr ""
 
-#: features/lobbies/main.lua:695
+#: features/lobbies/main.lua:697
 msgid "Nearby"
 msgstr ""
 
-#: features/lobbies/main.lua:695
+#: features/lobbies/main.lua:697
 msgid "Far"
 msgstr ""
 
-#: features/lobbies/main.lua:695
+#: features/lobbies/main.lua:697
 msgid "Worldwide"
 msgstr ""
 
-#: features/lobbies/main.lua:703
+#: features/lobbies/main.lua:705
 msgid "Searching..."
 msgstr ""
 
-#: features/lobbies/main.lua:707
+#: features/lobbies/main.lua:709
 #, c-format
 msgid "%d public lobbies, %d players in them, %s"
 msgstr ""
 
-#: features/lobbies/main.lua:712
+#: features/lobbies/main.lua:714
 #, c-format
 msgid "%s playing L4D2 now"
 msgstr ""
 
-#: features/lobbies/main.lua:716
+#: features/lobbies/main.lua:718
 msgid "Official servers only"
 msgstr ""
 
-#: features/lobbies/main.lua:718
+#: features/lobbies/main.lua:720
 msgid "Valve's own servers. Off: also community (dedicated) servers and games hosted on a player's PC."
 msgstr ""
 
-#: features/lobbies/main.lua:726
+#: features/lobbies/main.lua:728
 msgid "Hide full"
 msgstr ""
 
-#: features/lobbies/main.lua:728
+#: features/lobbies/main.lua:730
 msgid "Hide not started"
 msgstr ""
 
-#: features/lobbies/main.lua:730
+#: features/lobbies/main.lua:732
 msgid "Only what I can play"
 msgstr ""
 
-#: features/lobbies/main.lua:732
+#: features/lobbies/main.lua:734
 msgid "Hides addon campaigns you don't have installed (switched off addons count as installed). Lobbies that can't be told stay."
 msgstr ""
 
-#: features/lobbies/main.lua:735
+#: features/lobbies/main.lua:737
 msgid "campaign..."
 msgstr ""
 
-#: features/lobbies/main.lua:755
+#: features/lobbies/main.lua:757
 msgid "No public lobby matches. Try another range or fewer filters."
 msgstr ""
 
-#: features/lobbies/main.lua:760
+#: features/lobbies/main.lua:762
 msgid "Mode"
 msgstr ""
 
-#: features/lobbies/main.lua:761
+#: features/lobbies/main.lua:763
 msgid "Difficulty"
 msgstr ""
 
-#: features/lobbies/main.lua:762
+#: features/lobbies/main.lua:764
 msgid "Players"
 msgstr ""
 
-#: features/lobbies/main.lua:763
+#: features/lobbies/main.lua:765
 msgid "Server"
 msgstr ""
 

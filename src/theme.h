@@ -3,7 +3,7 @@
 
 #include <string>
 
-// Colours of the UI. "Tracker" (the default) and "Source" are built in; more themes are read from themes\*.ini next to the exe
+// Colours of the UI. "Black" (the default), "Navy" and "Source" are built in; more themes are read from themes\*.ini next to the exe
 // (see themes\_template.ini for the format; files starting with "_" are skipped).
 struct Theme {
     std::string name;

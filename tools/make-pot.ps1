@@ -15,12 +15,12 @@ if ($Feature) {
     if (-not (Test-Path (Join-Path $base 'feature.ini'))) { throw "features\$Feature\feature.ini not found" }
     $files = Get-ChildItem -Path $base -Filter *.lua -Recurse
     $out = Join-Path $base 'locales\template.pot'
-    $title = "the $Feature feature of Left4Tools"
+    $title = "the $Feature feature of Left4Tracker"
     $where = "features\$Feature\locales\<code>.po"
 } else {
     $files = Get-ChildItem -Path (Join-Path $root 'src') -Filter *.cpp -Recurse
     $out = Join-Path $root 'locales\template.pot'
-    $title = 'Left4Tools'
+    $title = 'Left4Tracker'
     $where = 'locales\<code>.po'
 }
 

@@ -33,7 +33,7 @@ static const uint32_t kMaxStreams = 256, kMaxModules = 2000, kMaxThreads = 8192,
 static const size_t kMaxFrames = 16, kMaxStack = 1u << 20, kMaxDumps = 500;
 
 static std::string g_game;   // the "Left 4 Dead 2" folder
-static std::string g_app;    // the Left4Tools folder
+static std::string g_app;    // the Left4Tracker folder
 
 static void Emit(const json& j) {
     std::string s = j.dump(-1, ' ', false, json::error_handler_t::replace) + "\n";
@@ -578,7 +578,7 @@ static std::string PlainKind(const std::string& kind) {
 
 // Short, and safe to paste anywhere: no paths, names of people or addresses, only file names of modules
 static std::string Report(const json& s, const json& note, int same, int total, const json& others) {
-    std::string r = "Left 4 Dead 2 crash (read with Left4Tools)\n";
+    std::string r = "Left 4 Dead 2 crash (read with Left4Tracker)\n";
     r += "Date: " + s.value("date", "") + "\n";
     std::string build = note.value("build", "");
     r += "Game build: " + (build.empty() ? "unknown" : build);
