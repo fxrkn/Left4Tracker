@@ -29,6 +29,9 @@ cl %CFLAGS% /Fo"obj\\" /c ^
    src\*.cpp %IM%\imgui.cpp %IM%\imgui_draw.cpp %IM%\imgui_tables.cpp %IM%\imgui_widgets.cpp ^
    %IM%\backends\imgui_impl_win32.cpp %IM%\backends\imgui_impl_dx11.cpp third_party\bink\bink.cpp || exit /b 1
 
+rem miniz unzips the packages the store downloads: reading only, from memory
+cl /nologo /O2 /MT /W3 /DMINIZ_NO_STDIO /DMINIZ_NO_TIME /DMINIZ_NO_ARCHIVE_WRITING_APIS /Fo"obj\\" /c third_party\miniz\miniz.c || exit /b 1
+
 rem Lua, for feature scripts. Built as C++ (/TP): a script error then unwinds the tracker's code
 rem properly instead of jumping over it. Only the safe libraries are in third_party\lua (no io, os,
 rem package or debug), so a script can't reach them.

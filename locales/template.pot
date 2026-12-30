@@ -163,7 +163,7 @@ msgstr ""
 msgid ": (wrote something the game can't show: letters like ş ğ ı)"
 msgstr ""
 
-#: src/hud.cpp:357 src/main.cpp:2162
+#: src/hud.cpp:357 src/main.cpp:2280
 msgid "Left4Tools"
 msgstr ""
 
@@ -188,11 +188,11 @@ msgstr ""
 msgid "NEW"
 msgstr ""
 
-#: src/luahost.cpp:483 src/main.cpp:2095
+#: src/luahost.cpp:483 src/main.cpp:2213
 msgid "This feature stopped because of an error in its script:"
 msgstr ""
 
-#: src/luahost.cpp:488 src/main.cpp:2099
+#: src/luahost.cpp:488 src/main.cpp:2217
 msgid "Start it again"
 msgstr ""
 
@@ -517,7 +517,7 @@ msgstr ""
 msgid "tags: good medic, rusher, afk..."
 msgstr ""
 
-#: src/main.cpp:927 src/main.cpp:1710 src/main.cpp:1725 src/main.cpp:1739
+#: src/main.cpp:927 src/main.cpp:1743 src/main.cpp:1758 src/main.cpp:1772
 msgid "Save"
 msgstr ""
 
@@ -688,11 +688,11 @@ msgstr ""
 msgid "%d / %d players"
 msgstr ""
 
-#: src/main.cpp:1254 src/main.cpp:2132
+#: src/main.cpp:1254 src/main.cpp:2250
 msgid "Export CSV"
 msgstr ""
 
-#: src/main.cpp:1262 src/main.cpp:1350 src/main.cpp:1494 src/main.cpp:2300
+#: src/main.cpp:1262 src/main.cpp:1350 src/main.cpp:1494 src/main.cpp:2418
 msgid "Games"
 msgstr ""
 
@@ -742,7 +742,7 @@ msgstr ""
 msgid "Length"
 msgstr ""
 
-#: src/main.cpp:1415 src/main.cpp:2300
+#: src/main.cpp:1415 src/main.cpp:2418
 msgid "Players"
 msgstr ""
 
@@ -849,556 +849,756 @@ msgstr ""
 msgid "Add firewall rule"
 msgstr ""
 
-#: src/main.cpp:1657 src/main.cpp:1692
+#: src/main.cpp:1690 src/main.cpp:1725
 msgid "Game & console"
 msgstr ""
 
-#: src/main.cpp:1657 src/main.cpp:1734
+#: src/main.cpp:1690 src/main.cpp:1767
 msgid "Steam"
 msgstr ""
 
-#: src/main.cpp:1657 src/main.cpp:1781
+#: src/main.cpp:1690 src/main.cpp:1814
 msgid "Appearance"
 msgstr ""
 
-#: src/main.cpp:1657 src/main.cpp:1897 src/main.cpp:2436
+#: src/main.cpp:1690 src/main.cpp:1930 src/main.cpp:2523
 msgid "Mini HUD"
 msgstr ""
 
-#: src/main.cpp:1658 src/main.cpp:1919
+#: src/main.cpp:1691 src/main.cpp:1952
 msgid "Hotkeys"
 msgstr ""
 
-#: src/main.cpp:1658 src/main.cpp:1946
+#: src/main.cpp:1691 src/main.cpp:2069
 msgid "Features"
 msgstr ""
 
-#: src/main.cpp:1658 src/main.cpp:2128
+#: src/main.cpp:1691 src/main.cpp:2246
 msgid "Data"
 msgstr ""
 
-#: src/main.cpp:1658
+#: src/main.cpp:1691
 msgid "About"
 msgstr ""
 
-#: src/main.cpp:1673
+#: src/main.cpp:1706
 msgid "Settings saved."
 msgstr ""
 
-#: src/main.cpp:1693
+#: src/main.cpp:1726
 msgid "Launch options"
 msgstr ""
 
-#: src/main.cpp:1698
+#: src/main.cpp:1731
 msgid "Copy"
 msgstr ""
 
-#: src/main.cpp:1700
+#: src/main.cpp:1733
 msgid "Launch option copied."
 msgstr ""
 
-#: src/main.cpp:1703
+#: src/main.cpp:1736
 msgid "Console connection"
 msgstr ""
 
-#: src/main.cpp:1705
+#: src/main.cpp:1738
 msgid "Port"
 msgstr ""
 
-#: src/main.cpp:1707
+#: src/main.cpp:1740
 msgid "Password (optional)"
 msgstr ""
 
-#: src/main.cpp:1709
+#: src/main.cpp:1742
 msgid "Poll interval (s)"
 msgstr ""
 
-#: src/main.cpp:1712
+#: src/main.cpp:1745
 msgid "Game files"
 msgstr ""
 
-#: src/main.cpp:1714
+#: src/main.cpp:1747
 msgid "Reading the game files..."
 msgstr ""
 
-#: src/main.cpp:1716
+#: src/main.cpp:1749
 #, c-format
 msgid "%d campaigns found"
 msgstr ""
 
-#: src/main.cpp:1718
+#: src/main.cpp:1751
 #, c-format
 msgid "in %s"
 msgstr ""
 
-#: src/main.cpp:1720 src/main.cpp:1885
+#: src/main.cpp:1753 src/main.cpp:1918
 msgid "Left 4 Dead 2 not found."
 msgstr ""
 
-#: src/main.cpp:1723
+#: src/main.cpp:1756
 msgid "Game folder"
 msgstr ""
 
-#: src/main.cpp:1723
+#: src/main.cpp:1756
 msgid "empty = find it through Steam"
 msgstr ""
 
-#: src/main.cpp:1728
+#: src/main.cpp:1761
 msgid "Saved. Restart the tracker to read the new folder."
 msgstr ""
 
-#: src/main.cpp:1736
+#: src/main.cpp:1769
 msgid "API key"
 msgstr ""
 
-#: src/main.cpp:1738
+#: src/main.cpp:1771
 msgid "Show"
 msgstr ""
 
-#: src/main.cpp:1741
+#: src/main.cpp:1774
 msgid "Get a key"
 msgstr ""
 
-#: src/main.cpp:1743
+#: src/main.cpp:1776
 msgid "Friends"
 msgstr ""
 
-#: src/main.cpp:1744
+#: src/main.cpp:1777
 msgid "Steam isn't running"
 msgstr ""
 
-#: src/main.cpp:1745 src/main.cpp:1777
+#: src/main.cpp:1778 src/main.cpp:1810
 msgid "Needs the API key"
 msgstr ""
 
-#: src/main.cpp:1746
+#: src/main.cpp:1779
 msgid "Loading..."
 msgstr ""
 
-#: src/main.cpp:1749
+#: src/main.cpp:1782
 msgid "Reload friends"
 msgstr ""
 
-#: src/main.cpp:1751
+#: src/main.cpp:1784
 msgid "Reloading the friends list..."
 msgstr ""
 
-#: src/main.cpp:1754
+#: src/main.cpp:1787
 msgid "Ban check"
 msgstr ""
 
-#: src/main.cpp:1756
+#: src/main.cpp:1789
 msgid "Never"
 msgstr ""
 
-#: src/main.cpp:1756
+#: src/main.cpp:1789
 msgid "Every day"
 msgstr ""
 
-#: src/main.cpp:1756
+#: src/main.cpp:1789
 msgid "Every 3 days"
 msgstr ""
 
-#: src/main.cpp:1756
+#: src/main.cpp:1789
 msgid "Every week"
 msgstr ""
 
-#: src/main.cpp:1756
+#: src/main.cpp:1789
 msgid "Every month"
 msgstr ""
 
-#: src/main.cpp:1768
+#: src/main.cpp:1801
 msgid "Check now"
 msgstr ""
 
-#: src/main.cpp:1770
+#: src/main.cpp:1803
 msgid "Asking Steam about everyone you met..."
 msgstr ""
 
-#: src/main.cpp:1774
+#: src/main.cpp:1807
 msgid "Asks Steam again about the bans of everyone in your history while the tracker is open. Players banned after you met them are listed in History > Banned since."
 msgstr ""
 
-#: src/main.cpp:1782
+#: src/main.cpp:1815
 msgid "Language"
 msgstr ""
 
-#: src/main.cpp:1801
+#: src/main.cpp:1834
 msgid "Reload languages"
 msgstr ""
 
-#: src/main.cpp:1804
+#: src/main.cpp:1837
 #, c-format
 msgid "%d languages loaded."
 msgstr ""
 
-#: src/main.cpp:1807
+#: src/main.cpp:1840
 msgid "Open locales folder"
 msgstr ""
 
-#: src/main.cpp:1813
+#: src/main.cpp:1846
 msgid "Theme"
 msgstr ""
 
-#: src/main.cpp:1854
+#: src/main.cpp:1887
 msgid "Reload themes"
 msgstr ""
 
-#: src/main.cpp:1858
+#: src/main.cpp:1891
 #, c-format
 msgid "%d themes loaded."
 msgstr ""
 
-#: src/main.cpp:1861
+#: src/main.cpp:1894
 msgid "Open themes folder"
 msgstr ""
 
-#: src/main.cpp:1867
+#: src/main.cpp:1900
 msgid "Background video"
 msgstr ""
 
-#: src/main.cpp:1868
+#: src/main.cpp:1901
 msgid "Off"
 msgstr ""
 
-#: src/main.cpp:1868
+#: src/main.cpp:1901
 msgid "Game menu"
 msgstr ""
 
-#: src/main.cpp:1868
+#: src/main.cpp:1901
 msgid "Theme's own"
 msgstr ""
 
-#: src/main.cpp:1878
+#: src/main.cpp:1911
 msgid "Next video"
 msgstr ""
 
-#: src/main.cpp:1882
+#: src/main.cpp:1915
 msgid "Video darkness"
 msgstr ""
 
-#: src/main.cpp:1886
+#: src/main.cpp:1919
 #, c-format
 msgid "Can't play the video: %s"
 msgstr ""
 
-#: src/main.cpp:1889
+#: src/main.cpp:1922
 msgid "Window"
 msgstr ""
 
-#: src/main.cpp:1890
+#: src/main.cpp:1923
 msgid "Always on top"
 msgstr ""
 
-#: src/main.cpp:1899
+#: src/main.cpp:1932
 msgid "Show the mini HUD over the game"
 msgstr ""
 
-#: src/main.cpp:1900
+#: src/main.cpp:1933
 msgid "Always visible"
 msgstr ""
 
-#: src/main.cpp:1900
+#: src/main.cpp:1933
 msgid "Pop up on events"
 msgstr ""
 
-#: src/main.cpp:1902
+#: src/main.cpp:1935
 msgid "Mode"
 msgstr ""
 
-#: src/main.cpp:1903
+#: src/main.cpp:1936
 msgid "Top left"
 msgstr ""
 
-#: src/main.cpp:1903
+#: src/main.cpp:1936
 msgid "Top right"
 msgstr ""
 
-#: src/main.cpp:1903
+#: src/main.cpp:1936
 msgid "Bottom left"
 msgstr ""
 
-#: src/main.cpp:1903
+#: src/main.cpp:1936
 msgid "Bottom right"
 msgstr ""
 
-#: src/main.cpp:1905
+#: src/main.cpp:1938
 msgid "Corner"
 msgstr ""
 
-#: src/main.cpp:1907
+#: src/main.cpp:1940
 msgid "Background opacity"
 msgstr ""
 
-#: src/main.cpp:1909
+#: src/main.cpp:1942
 msgid "Event duration (s)"
 msgstr ""
 
-#: src/main.cpp:1911
+#: src/main.cpp:1944
 msgid "Max events"
 msgstr ""
 
-#: src/main.cpp:1912
+#: src/main.cpp:1945
 msgid "Show the player list"
 msgstr ""
 
-#: src/main.cpp:1914
+#: src/main.cpp:1947
 msgid "Show chat"
 msgstr ""
 
-#: src/main.cpp:1931
+#: src/main.cpp:1964
 msgid "Press a key...  (Esc cancels)"
 msgstr ""
 
-#: src/main.cpp:1937
+#: src/main.cpp:1970
 msgid "taken by another program, pick another key"
 msgstr ""
 
-#: src/main.cpp:1941
+#: src/main.cpp:1974
 msgid "Show / hide this window"
 msgstr ""
 
-#: src/main.cpp:1942
+#: src/main.cpp:1975
 msgid "Show / hide the mini HUD"
 msgstr ""
 
-#: src/main.cpp:1947
-msgid "Open features folder"
-msgstr ""
-
-#: src/main.cpp:1952
-msgid "To add a feature, put its folder in there and restart the tracker."
-msgstr ""
-
-#: src/main.cpp:1967
-msgid "On"
-msgstr ""
-
-#: src/main.cpp:1968
-msgid "Feature"
-msgstr ""
-
-#: src/main.cpp:1969
-msgid "Description"
-msgstr ""
-
-#: src/main.cpp:1980
-msgid "Tracker"
-msgstr ""
-
-#: src/main.cpp:1983
-msgid "Built in: players, history, chat and bans."
-msgstr ""
-
-#: src/main.cpp:2014
-msgid "stopped: an error in its script"
-msgstr ""
-
-#: src/main.cpp:2021
-msgid "No other features installed."
-msgstr ""
-
-#: src/main.cpp:2026 src/main.cpp:2027 src/main.cpp:2054
-msgid "Allow its programs?"
-msgstr ""
-
-#: src/main.cpp:2032
-#, c-format
-msgid "%s runs these programs from its folder:"
-msgstr ""
-
-#: src/main.cpp:2035
-msgid "Scripts can only do what the tracker lets them, programs can do anything a\nprogram on your PC can. Allow them only if you trust whoever made this feature.\nIf a program changes, the tracker asks you again."
-msgstr ""
-
-#: src/main.cpp:2039
-msgid "Allow and turn on"
-msgstr ""
-
-#: src/main.cpp:2047
-msgid "Cancel"
-msgstr ""
-
-#: src/main.cpp:2060
+#: src/main.cpp:1981
 msgid "What it can do:"
 msgstr ""
 
-#: src/main.cpp:2066
+#: src/main.cpp:1986
 #, c-format
 msgid "Connect to %s"
 msgstr ""
 
-#: src/main.cpp:2070
+#: src/main.cpp:1988
 msgid "Ask game servers about themselves and who is on them"
 msgstr ""
 
-#: src/main.cpp:2074
+#: src/main.cpp:1989
 msgid "Show what you're playing on your Discord profile"
 msgstr ""
 
-#: src/main.cpp:2081
+#: src/main.cpp:1994
 #, c-format
 msgid "Run programs: %s"
 msgstr ""
 
-#: src/main.cpp:2082
+#: src/main.cpp:1995
 msgid "Programs aren't limited like scripts. You allow them when you turn the feature on."
 msgstr ""
 
-#: src/main.cpp:2085
+#: src/main.cpp:1997
 msgid "Nothing outside the tracker"
 msgstr ""
 
+#: src/main.cpp:2007
+msgid "Get packages"
+msgstr ""
+
+#: src/main.cpp:2011
+msgid "Check again"
+msgstr ""
+
+#: src/main.cpp:2014
+msgid "Reading the package list..."
+msgstr ""
+
+#: src/main.cpp:2015
+msgid "From the Left4Tools releases on GitHub."
+msgstr ""
+
+#: src/main.cpp:2018
+msgid "The list has no packages."
+msgstr ""
+
+#: src/main.cpp:2043
+#, c-format
+msgid "Needs Left4Tools %s"
+msgstr ""
+
+#: src/main.cpp:2046
+#, c-format
+msgid "Update to %s"
+msgstr ""
+
+#: src/main.cpp:2046
+msgid "Install"
+msgstr ""
+
+#: src/main.cpp:2050
+msgid "Replaces the package; its settings stay. A folder you put there by hand goes to the Recycle Bin."
+msgstr ""
+
+#: src/main.cpp:2052
+msgid "Installed"
+msgstr ""
+
+#: src/main.cpp:2054
+#, c-format
+msgid "Installed (%s)"
+msgstr ""
+
+#: src/main.cpp:2070
+msgid "Open features folder"
+msgstr ""
+
+#: src/main.cpp:2075
+msgid "To add a feature, put its folder in there and restart the tracker."
+msgstr ""
+
 #: src/main.cpp:2090
-msgid "Turn it on to change its settings."
+msgid "On"
 msgstr ""
 
-#: src/main.cpp:2114
+#: src/main.cpp:2091
+msgid "Feature"
+msgstr ""
+
+#: src/main.cpp:2092
+msgid "Description"
+msgstr ""
+
+#: src/main.cpp:2103
+msgid "Tracker"
+msgstr ""
+
+#: src/main.cpp:2106
+msgid "Built in: players, history, chat and bans."
+msgstr ""
+
+#: src/main.cpp:2137
+msgid "stopped: an error in its script"
+msgstr ""
+
+#: src/main.cpp:2144
+msgid "No other features installed."
+msgstr ""
+
+#: src/main.cpp:2151 src/main.cpp:2152 src/main.cpp:2179
+msgid "Allow its programs?"
+msgstr ""
+
+#: src/main.cpp:2157
 #, c-format
-msgid "Script log (%d)"
+msgid "%s runs these programs from its folder:"
 msgstr ""
 
-#: src/main.cpp:2129
-#, c-format
-msgid "Database: %s"
+#: src/main.cpp:2160
+msgid "Scripts can only do what the tracker lets them, programs can do anything a\nprogram on your PC can. Allow them only if you trust whoever made this feature.\nIf a program changes, the tracker asks you again."
 msgstr ""
 
-#: src/main.cpp:2130
-msgid "Open folder"
+#: src/main.cpp:2164
+msgid "Allow and turn on"
 msgstr ""
 
-#: src/main.cpp:2134
-msgid "Back up notes (JSON)"
+#: src/main.cpp:2172 src/main.cpp:2201
+msgid "Cancel"
 msgstr ""
 
-#: src/main.cpp:2136
-msgid "Restore backup..."
+#: src/main.cpp:2185
+msgid "Remove..."
 msgstr ""
 
-#: src/main.cpp:2138
-msgid "Avatars"
+#: src/main.cpp:2185 src/main.cpp:2193
+msgid "Remove this package?"
 msgstr ""
 
-#: src/main.cpp:2146
-#, c-format
-msgid "%d avatars, %.1f MB"
-msgstr ""
-
-#: src/main.cpp:2148
-msgid "30 days"
-msgstr ""
-
-#: src/main.cpp:2148
-msgid "90 days"
-msgstr ""
-
-#: src/main.cpp:2148
-msgid "180 days"
-msgstr ""
-
-#: src/main.cpp:2148
-msgid "1 year"
-msgstr ""
-
-#: src/main.cpp:2148
-msgid "Forever"
-msgstr ""
-
-#: src/main.cpp:2153
-msgid "Keep avatars of players you haven't seen for"
-msgstr ""
-
-#: src/main.cpp:2158
-msgid "Friends and players you marked keep theirs. Removed ones download again when needed."
-msgstr ""
-
-#: src/main.cpp:2163
+#: src/main.cpp:2189 src/main.cpp:2281
 #, c-format
 msgid "Version %s"
 msgstr ""
 
-#: src/main.cpp:2164
+#: src/main.cpp:2194
+#, c-format
+msgid "%s: its folder goes to the Recycle Bin. Its settings stay."
+msgstr ""
+
+#: src/main.cpp:2196
+msgid "Remove"
+msgstr ""
+
+#: src/main.cpp:2208
+msgid "Turn it on to change its settings."
+msgstr ""
+
+#: src/main.cpp:2232
+#, c-format
+msgid "Script log (%d)"
+msgstr ""
+
+#: src/main.cpp:2247
+#, c-format
+msgid "Database: %s"
+msgstr ""
+
+#: src/main.cpp:2248
+msgid "Open folder"
+msgstr ""
+
+#: src/main.cpp:2252
+msgid "Back up notes (JSON)"
+msgstr ""
+
+#: src/main.cpp:2254
+msgid "Restore backup..."
+msgstr ""
+
+#: src/main.cpp:2256
+msgid "Avatars"
+msgstr ""
+
+#: src/main.cpp:2264
+#, c-format
+msgid "%d avatars, %.1f MB"
+msgstr ""
+
+#: src/main.cpp:2266
+msgid "30 days"
+msgstr ""
+
+#: src/main.cpp:2266
+msgid "90 days"
+msgstr ""
+
+#: src/main.cpp:2266
+msgid "180 days"
+msgstr ""
+
+#: src/main.cpp:2266
+msgid "1 year"
+msgstr ""
+
+#: src/main.cpp:2266
+msgid "Forever"
+msgstr ""
+
+#: src/main.cpp:2271
+msgid "Keep avatars of players you haven't seen for"
+msgstr ""
+
+#: src/main.cpp:2276
+msgid "Friends and players you marked keep theirs. Removed ones download again when needed."
+msgstr ""
+
+#: src/main.cpp:2282
 msgid "A player tracker for Left 4 Dead 2, with optional tools."
 msgstr ""
 
-#: src/main.cpp:2165
+#: src/main.cpp:2283
 msgid "Free software under the GNU GPL v3, without any warranty. Not affiliated with or endorsed by Valve."
 msgstr ""
 
-#: src/main.cpp:2247
+#: src/main.cpp:2365
 msgid "<< Player"
 msgstr ""
 
-#: src/main.cpp:2247
+#: src/main.cpp:2365
 msgid ">> Player"
 msgstr ""
 
-#: src/main.cpp:2251
+#: src/main.cpp:2369
 msgid "Show / hide the player panel"
 msgstr ""
 
-#: src/main.cpp:2253
+#: src/main.cpp:2371
 #, c-format
 msgid "Current game (%d)"
 msgstr ""
 
-#: src/main.cpp:2263
+#: src/main.cpp:2381
 msgid "History"
 msgstr ""
 
-#: src/main.cpp:2283
+#: src/main.cpp:2401
 msgid "Settings"
 msgstr ""
 
-#: src/main.cpp:2300
+#: src/main.cpp:2418
 msgid "Chat log"
 msgstr ""
 
-#: src/main.cpp:2300
+#: src/main.cpp:2418
 msgid "Banned since"
 msgstr ""
 
-#: src/main.cpp:2323
+#: src/main.cpp:2441
 msgid "Activity"
 msgstr ""
 
-#: src/main.cpp:2434
+#: src/main.cpp:2521
 msgid "Show window"
 msgstr ""
 
-#: src/main.cpp:2438
+#: src/main.cpp:2525
 msgid "Exit"
 msgstr ""
 
-#: src/main.cpp:2636
+#: src/main.cpp:2723
 msgid "Couldn't open the database (tracker.db)."
 msgstr ""
 
-#: src/steam.cpp:179
+#: src/packages.cpp:98
+msgid "The package list is damaged."
+msgstr ""
+
+#: src/packages.cpp:174
+msgid "The download address isn't a release of Left4Tools on GitHub."
+msgstr ""
+
+#: src/packages.cpp:178
+msgid "The download failed (no connection to GitHub, or too big)."
+msgstr ""
+
+#: src/packages.cpp:181 src/store.cpp:166
+#, c-format
+msgid "GitHub answered %d."
+msgstr ""
+
+#: src/packages.cpp:182 src/packages.cpp:185
+msgid "GitHub sent the download somewhere else: stopped."
+msgstr ""
+
+#: src/packages.cpp:279
+msgid "Its folder is (or has) a link to somewhere else: update it by hand."
+msgstr ""
+
+#: src/packages.cpp:282
+msgid "A folder with its name is already in features and isn't this package."
+msgstr ""
+
+#: src/packages.cpp:284
+msgid "Its files were changed by hand. Move or remove the folder first, so nothing of yours is lost."
+msgstr ""
+
+#: src/packages.cpp:286
+msgid "The installed version is the same or may be newer."
+msgstr ""
+
+#: src/packages.cpp:331
+msgid "Refused: the zip has a file name or entry that isn't safe."
+msgstr ""
+
+#: src/packages.cpp:333
+msgid "Refused: the zip has no files or too many."
+msgstr ""
+
+#: src/packages.cpp:352 src/packages.cpp:379
+msgid "Refused: it unpacks to more than 64 MB."
+msgstr ""
+
+#: src/packages.cpp:364 src/packages.cpp:374 src/packages.cpp:414 src/packages.cpp:432
+msgid "Couldn't write into the features folder."
+msgstr ""
+
+#: src/packages.cpp:378 src/store.cpp:200
+msgid "Cancelled."
+msgstr ""
+
+#: src/packages.cpp:380 src/packages.cpp:416
+msgid "Refused: the zip is damaged."
+msgstr ""
+
+#: src/packages.cpp:388 src/packages.cpp:404
+msgid "Refused: the zip holds a different package."
+msgstr ""
+
+#: src/packages.cpp:396
+msgid "Refused: it wants to do more than the package list says."
+msgstr ""
+
+#: src/packages.cpp:398
+msgid "Refused: its version isn't the one in the package list."
+msgstr ""
+
+#: src/packages.cpp:406
+msgid "The download's size is wrong: not installed."
+msgstr ""
+
+#: src/packages.cpp:407
+msgid "The download's checksum is wrong: not installed."
+msgstr ""
+
+#: src/packages.cpp:451
+msgid "Its folder is in use (a file is open, or a program in it still runs): the old one stays."
+msgstr ""
+
+#: src/packages.cpp:498
+msgid "Its folder is (or has) a link to somewhere else: remove it by hand."
+msgstr ""
+
+#: src/packages.cpp:502
+msgid "Its folder is in use (a file is open, or a program in it still runs): not removed."
+msgstr ""
+
+#: src/packages.cpp:503
+msgid "Couldn't move it to the Recycle Bin. You can delete the folder by hand."
+msgstr ""
+
+#: src/steam.cpp:192
 #, c-format
 msgid "%d friends loaded"
 msgstr ""
 
-#: src/steam.cpp:184
+#: src/steam.cpp:197
 msgid "friends list is private"
 msgstr ""
 
-#: src/steam.cpp:184
+#: src/steam.cpp:197
 msgid "couldn't load the friends list"
 msgstr ""
 
-#: src/steam.cpp:265
+#: src/steam.cpp:278
 msgid "No Steam API key set."
 msgstr ""
 
-#: src/steam.cpp:297
+#: src/steam.cpp:310
 #, c-format
 msgid "Steam API key rejected (HTTP %d)."
 msgstr ""
 
-#: src/steam.cpp:298
+#: src/steam.cpp:311
 #, c-format
 msgid "Steam API unreachable (HTTP %d)."
+msgstr ""
+
+#: src/store.cpp:96
+msgid "Something went wrong (out of memory?)."
+msgstr ""
+
+#: src/store.cpp:164
+msgid "Couldn't reach GitHub. Check your connection and try again."
+msgstr ""
+
+#: src/store.cpp:165
+msgid "The package list isn't published yet. Try again later."
+msgstr ""
+
+#: src/store.cpp:183
+msgid "It is installed in a folder with another name: update it by hand."
+msgstr ""
+
+#: src/store.cpp:229
+#, c-format
+msgid "%s is updated. Its programs changed: turn it on again to allow them."
+msgstr ""
+
+#: src/store.cpp:230
+#, c-format
+msgid "%s is installed. Turn it on in the list."
+msgstr ""
+
+#: src/store.cpp:231
+#, c-format
+msgid "%s is updated."
+msgstr ""
+
+#: src/store.cpp:239
+msgid "The folder you had installed by hand is in the Recycle Bin."
+msgstr ""
+
+#: src/store.cpp:267
+msgid "Removed. Its folder is in the Recycle Bin."
 msgstr ""
 
 #: src/theme.cpp:90

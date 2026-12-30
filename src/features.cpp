@@ -50,6 +50,11 @@ std::string FileSha256(const std::string& path) {
     return Sha256(in);
 }
 
+std::string Sha256Hex(const std::string& data) {
+    std::istringstream in(data);
+    return Sha256(in);
+}
+
 // A big file is hashed once for as long as NTFS says it is the same one. Its change time moves on with
 // every write, and unlike the modification time a copied or unpacked file can't bring an old one along.
 static std::string CachedSha256(const std::string& path) {
@@ -157,6 +162,65 @@ static bool PlainName(const std::string& s, const char* extra) {
     return true;
 }
 
+bool ValidPackageId(const std::string& id) { return PlainName(id, "_-") && ToLowerAscii(id) == id; }
+
+bool ReadFeatureInfo(const std::string& dir, FeatureInfo& f) {
+    f = FeatureInfo();
+    f.dir = dir;
+    std::ifstream in(Widen(dir + "\\feature.ini"));
+    if (!in) return false;   // not a package folder
+    std::string line;
+    bool first = true;
+    while (std::getline(in, line)) {
+        if (first && line.rfind("\xEF\xBB\xBF", 0) == 0) line = line.substr(3);
+        first = false;
+        line = Trim(line);
+        if (line.empty() || line[0] == ';' || line[0] == '#') continue;
+        size_t eq = line.find('=');
+        if (eq == std::string::npos) continue;
+        f.values[ToLowerAscii(Trim(line.substr(0, eq)))] = Trim(line.substr(eq + 1));
+    }
+    if (f.values["version"].empty()) {
+        // Releases from before feature.ini had a version: the store notes which one it unpacked
+        std::ifstream record(Widen(dir + "\\store.ini"));
+        while (std::getline(record, line))
+            if (line.rfind("version = ", 0) == 0) f.values["version"] = Trim(line.substr(10));
+    }
+    std::string id = ToLowerAscii(f.values["id"]);
+    if (!PlainName(id, "_-")) {
+        f.problem = "feature.ini needs an id (letters, digits, _ and -)";
+        return true;
+    }
+    f.id = id;
+    for (const std::string& host : List(f.values["network"])) f.network.push_back(ToLowerAscii(host));
+    std::string servers = ToLowerAscii(f.values["servers"]);
+    f.servers = servers == "yes" || servers == "1" || servers == "true";
+    f.discord = f.values["discord"];   // the application id from discord.com/developers
+    if (!f.discord.empty() &&
+        (f.discord.size() < 15 || f.discord.size() > 25 || f.discord.find_first_not_of("0123456789") != std::string::npos))
+        f.problem = "discord: " + f.discord + " isn't a Discord application id (only digits)";
+    for (const std::string& p : List(f.values["programs"])) {
+        // Only .exe files right in its folder
+        if (!PlainName(p, "_-.") || ToLowerAscii(p).size() < 5 || ToLowerAscii(p).substr(p.size() - 4) != ".exe")
+            f.problem = "programs: " + p + " isn't a program name";
+        else if (GetFileAttributesW(Widen(f.dir + "\\" + p).c_str()) == INVALID_FILE_ATTRIBUTES)
+            f.problem = p + " is missing from its folder";
+        else
+            f.programs.push_back(p);
+    }
+    // min_tracker = 0.2.0: what it uses came in that version
+    int need[3] = {0, 0, 0};
+    if (!f.values["min_tracker"].empty() &&
+        sscanf_s(f.values["min_tracker"].c_str(), "%d.%d.%d", &need[0], &need[1], &need[2]) >= 2) {
+        int have[3] = {TRACKER_VERSION_MAJOR, TRACKER_VERSION_MINOR, TRACKER_VERSION_PATCH};
+        if (std::lexicographical_compare(have, have + 3, need, need + 3))
+            f.problem = "needs Left4Tools " + f.values["min_tracker"] + " or newer";
+    }
+    if (f.problem.empty() && GetFileAttributesW(Widen(f.dir + "\\main.lua").c_str()) == INVALID_FILE_ATTRIBUTES)
+        f.problem = "main.lua is missing";
+    return true;
+}
+
 std::string LoadFeatures(const std::string& dir, std::vector<FeatureInfo>& out) {
     out.clear();
     std::string problems;
@@ -170,23 +234,9 @@ std::string LoadFeatures(const std::string& dir, std::vector<FeatureInfo>& out) 
         if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || fd.cFileName[0] == L'.') continue;
         std::string folder = Narrow(fd.cFileName);
         FeatureInfo f;
-        f.dir = dir + "\\" + folder;
-        std::ifstream in(Widen(f.dir + "\\feature.ini"));
-        if (!in) continue;   // not a package folder
-        std::string line;
-        bool first = true;
-        while (std::getline(in, line)) {
-            if (first && line.rfind("\xEF\xBB\xBF", 0) == 0) line = line.substr(3);
-            first = false;
-            line = Trim(line);
-            if (line.empty() || line[0] == ';' || line[0] == '#') continue;
-            size_t eq = line.find('=');
-            if (eq == std::string::npos) continue;
-            f.values[ToLowerAscii(Trim(line.substr(0, eq)))] = Trim(line.substr(eq + 1));
-        }
-        f.id = ToLowerAscii(f.values["id"]);
-        if (!PlainName(f.id, "_-")) {
-            problem(folder, "feature.ini needs an id (letters, digits, _ and -)");
+        if (!ReadFeatureInfo(dir + "\\" + folder, f)) continue;
+        if (f.id.empty()) {
+            problem(folder, f.problem);
             continue;
         }
         bool duplicate = false;
@@ -195,32 +245,6 @@ std::string LoadFeatures(const std::string& dir, std::vector<FeatureInfo>& out) 
             problem(folder, "another package has the id " + f.id);
             continue;
         }
-        for (const std::string& host : List(f.values["network"])) f.network.push_back(ToLowerAscii(host));
-        std::string servers = ToLowerAscii(f.values["servers"]);
-        f.servers = servers == "yes" || servers == "1" || servers == "true";
-        f.discord = f.values["discord"];   // the application id from discord.com/developers
-        if (!f.discord.empty() &&
-            (f.discord.size() < 15 || f.discord.size() > 25 || f.discord.find_first_not_of("0123456789") != std::string::npos))
-            f.problem = "discord: " + f.discord + " isn't a Discord application id (only digits)";
-        for (const std::string& p : List(f.values["programs"])) {
-            // Only .exe files right in its folder
-            if (!PlainName(p, "_-.") || ToLowerAscii(p).size() < 5 || ToLowerAscii(p).substr(p.size() - 4) != ".exe")
-                f.problem = "programs: " + p + " isn't a program name";
-            else if (GetFileAttributesW(Widen(f.dir + "\\" + p).c_str()) == INVALID_FILE_ATTRIBUTES)
-                f.problem = p + " is missing from its folder";
-            else
-                f.programs.push_back(p);
-        }
-        // min_tracker = 0.2.0: what it uses came in that version
-        int need[3] = {0, 0, 0};
-        if (!f.values["min_tracker"].empty() &&
-            sscanf_s(f.values["min_tracker"].c_str(), "%d.%d.%d", &need[0], &need[1], &need[2]) >= 2) {
-            int have[3] = {TRACKER_VERSION_MAJOR, TRACKER_VERSION_MINOR, TRACKER_VERSION_PATCH};
-            if (std::lexicographical_compare(have, have + 3, need, need + 3))
-                f.problem = "needs Left4Tools " + f.values["min_tracker"] + " or newer";
-        }
-        if (f.problem.empty() && GetFileAttributesW(Widen(f.dir + "\\main.lua").c_str()) == INVALID_FILE_ATTRIBUTES)
-            f.problem = "main.lua is missing";
         if (f.problem.empty()) f.impl = MakeLuaFeature(f);
         out.push_back(std::move(f));
     } while (FindNextFileW(h, &fd));

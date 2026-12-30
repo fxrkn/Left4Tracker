@@ -18,7 +18,8 @@ using json = nlohmann::json;
 
 // ---------------------------------------------------------------- HTTP
 
-bool HttpGet(const std::string& url, std::string& body, DWORD& status, bool followRedirects, size_t maxBytes) {
+bool HttpGet(const std::string& url, std::string& body, DWORD& status, bool followRedirects, size_t maxBytes,
+             std::string* location, const std::function<bool(size_t)>& progress) {
     body.clear();
     status = 0;
     std::wstring wurl = Widen(url);
@@ -59,6 +60,14 @@ bool HttpGet(const std::string& url, std::string& body, DWORD& status, bool foll
         DWORD size = sizeof(status);
         WinHttpQueryHeaders(req, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_HEADER_NAME_BY_INDEX,
                             &status, &size, WINHTTP_NO_HEADER_INDEX);
+        if (location) {
+            wchar_t to[4096];
+            DWORD bytes = sizeof(to);
+            location->clear();
+            if (WinHttpQueryHeaders(req, WINHTTP_QUERY_LOCATION, WINHTTP_HEADER_NAME_BY_INDEX, to, &bytes,
+                                    WINHTTP_NO_HEADER_INDEX))
+                *location = Narrow(to);
+        }
         DWORD avail = 0;
         while (WinHttpQueryDataAvailable(req, &avail) && avail > 0) {
             if (body.size() + avail > maxBytes) {
@@ -70,6 +79,10 @@ bool HttpGet(const std::string& url, std::string& body, DWORD& status, bool foll
             DWORD read = 0;
             if (!WinHttpReadData(req, chunk.data(), avail, &read) || read == 0) break;
             body.append(chunk.data(), read);
+            if (progress && !progress(body.size())) {
+                ok = false;
+                break;
+            }
         }
     }
     if (req) WinHttpCloseHandle(req);

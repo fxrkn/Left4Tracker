@@ -1478,3 +1478,203 @@ msgstr "Video oynatılamıyor: %s"
 #, c-format
 msgid "line %d: video must be the name of a file in the themes folder"
 msgstr "satır %d: video, themes klasöründeki bir dosyanın adı olmalı"
+
+#: src/main.cpp:2007
+msgid "Get packages"
+msgstr "Paket al"
+
+#: src/main.cpp:2011
+msgid "Check again"
+msgstr "Yeniden bak"
+
+#: src/main.cpp:2014
+msgid "Reading the package list..."
+msgstr "Paket listesi okunuyor..."
+
+#: src/main.cpp:2015
+msgid "From the Left4Tools releases on GitHub."
+msgstr "GitHub'daki Left4Tools sürümlerinden."
+
+#: src/main.cpp:2018
+msgid "The list has no packages."
+msgstr "Listede paket yok."
+
+#: src/main.cpp:2043
+#, c-format
+msgid "Needs Left4Tools %s"
+msgstr "Left4Tools %s gerekiyor"
+
+#: src/main.cpp:2046
+#, c-format
+msgid "Update to %s"
+msgstr "%s sürümüne güncelle"
+
+#: src/main.cpp:2046
+msgid "Install"
+msgstr "Kur"
+
+#: src/main.cpp:2050
+msgid "Replaces the package; its settings stay. A folder you put there by hand goes to the Recycle Bin."
+msgstr "Paketi yenisiyle değiştirir; ayarları kalır. Elle koyduğun klasör Geri Dönüşüm Kutusu'na gider."
+
+#: src/main.cpp:2052
+msgid "Installed"
+msgstr "Kurulu"
+
+#: src/main.cpp:2054
+#, c-format
+msgid "Installed (%s)"
+msgstr "Kurulu (%s)"
+
+#: src/main.cpp:2185
+msgid "Remove..."
+msgstr "Kaldır..."
+
+#: src/main.cpp:2185 src/main.cpp:2193
+msgid "Remove this package?"
+msgstr "Bu paket kaldırılsın mı?"
+
+#: src/main.cpp:2194
+#, c-format
+msgid "%s: its folder goes to the Recycle Bin. Its settings stay."
+msgstr "%s: klasörü Geri Dönüşüm Kutusu'na gider. Ayarları kalır."
+
+#: src/main.cpp:2196
+msgid "Remove"
+msgstr "Kaldır"
+
+#: src/packages.cpp:98
+msgid "The package list is damaged."
+msgstr "Paket listesi bozuk."
+
+#: src/packages.cpp:174
+msgid "The download address isn't a release of Left4Tools on GitHub."
+msgstr "İndirme adresi GitHub'daki bir Left4Tools sürümü değil."
+
+#: src/packages.cpp:178
+msgid "The download failed (no connection to GitHub, or too big)."
+msgstr "İndirme başarısız (GitHub'a bağlanılamadı ya da dosya çok büyük)."
+
+#: src/packages.cpp:181 src/store.cpp:166
+#, c-format
+msgid "GitHub answered %d."
+msgstr "GitHub %d yanıtını verdi."
+
+#: src/packages.cpp:182 src/packages.cpp:185
+msgid "GitHub sent the download somewhere else: stopped."
+msgstr "GitHub indirmeyi başka bir yere yönlendirdi: durduruldu."
+
+#: src/packages.cpp:279
+msgid "Its folder is (or has) a link to somewhere else: update it by hand."
+msgstr "Klasörü (ya da içindeki bir şey) başka yere giden bir bağlantı: elle güncelle."
+
+#: src/packages.cpp:282
+msgid "A folder with its name is already in features and isn't this package."
+msgstr "features içinde aynı adda bir klasör var ve bu paket değil."
+
+#: src/packages.cpp:284
+msgid "Its files were changed by hand. Move or remove the folder first, so nothing of yours is lost."
+msgstr "Dosyaları elle değiştirilmiş. Hiçbir şeyin kaybolmaması için önce klasörü taşı ya da kaldır."
+
+#: src/packages.cpp:286
+msgid "The installed version is the same or may be newer."
+msgstr "Kurulu sürüm aynı ya da daha yeni olabilir."
+
+#: src/packages.cpp:331
+msgid "Refused: the zip has a file name or entry that isn't safe."
+msgstr "Reddedildi: zip içinde güvenli olmayan bir dosya adı ya da girdi var."
+
+#: src/packages.cpp:333
+msgid "Refused: the zip has no files or too many."
+msgstr "Reddedildi: zip boş ya da çok fazla dosya içeriyor."
+
+#: src/packages.cpp:352 src/packages.cpp:379
+msgid "Refused: it unpacks to more than 64 MB."
+msgstr "Reddedildi: açılınca 64 MB'tan büyük."
+
+#: src/packages.cpp:364 src/packages.cpp:374 src/packages.cpp:414 src/packages.cpp:432
+msgid "Couldn't write into the features folder."
+msgstr "features klasörüne yazılamadı."
+
+#: src/packages.cpp:378 src/store.cpp:200
+msgid "Cancelled."
+msgstr "İptal edildi."
+
+#: src/packages.cpp:380 src/packages.cpp:416
+msgid "Refused: the zip is damaged."
+msgstr "Reddedildi: zip bozuk."
+
+#: src/packages.cpp:388 src/packages.cpp:404
+msgid "Refused: the zip holds a different package."
+msgstr "Reddedildi: zip içinde başka bir paket var."
+
+#: src/packages.cpp:396
+msgid "Refused: it wants to do more than the package list says."
+msgstr "Reddedildi: paket listesinde yazandan fazlasını yapmak istiyor."
+
+#: src/packages.cpp:398
+msgid "Refused: its version isn't the one in the package list."
+msgstr "Reddedildi: sürümü paket listesindekiyle aynı değil."
+
+#: src/packages.cpp:406
+msgid "The download's size is wrong: not installed."
+msgstr "İndirilen dosyanın boyutu yanlış: kurulmadı."
+
+#: src/packages.cpp:407
+msgid "The download's checksum is wrong: not installed."
+msgstr "İndirilen dosyanın sağlama toplamı yanlış: kurulmadı."
+
+#: src/packages.cpp:451
+msgid "Its folder is in use (a file is open, or a program in it still runs): the old one stays."
+msgstr "Klasörü kullanımda (bir dosya açık ya da içindeki bir program hâlâ çalışıyor): eskisi duruyor."
+
+#: src/packages.cpp:498
+msgid "Its folder is (or has) a link to somewhere else: remove it by hand."
+msgstr "Klasörü (ya da içindeki bir şey) başka yere giden bir bağlantı: elle kaldır."
+
+#: src/packages.cpp:502
+msgid "Its folder is in use (a file is open, or a program in it still runs): not removed."
+msgstr "Klasörü kullanımda (bir dosya açık ya da içindeki bir program hâlâ çalışıyor): kaldırılmadı."
+
+#: src/packages.cpp:503
+msgid "Couldn't move it to the Recycle Bin. You can delete the folder by hand."
+msgstr "Geri Dönüşüm Kutusu'na taşınamadı. Klasörü elle silebilirsin."
+
+#: src/store.cpp:96
+msgid "Something went wrong (out of memory?)."
+msgstr "Bir şeyler ters gitti (bellek mi yetmedi?)."
+
+#: src/store.cpp:164
+msgid "Couldn't reach GitHub. Check your connection and try again."
+msgstr "GitHub'a ulaşılamadı. Bağlantını kontrol edip yeniden dene."
+
+#: src/store.cpp:165
+msgid "The package list isn't published yet. Try again later."
+msgstr "Paket listesi henüz yayımlanmamış. Daha sonra yeniden dene."
+
+#: src/store.cpp:183
+msgid "It is installed in a folder with another name: update it by hand."
+msgstr "Başka adda bir klasöre kurulu: elle güncelle."
+
+#: src/store.cpp:229
+#, c-format
+msgid "%s is updated. Its programs changed: turn it on again to allow them."
+msgstr "%s güncellendi. Programları değişti: izin vermek için yeniden aç."
+
+#: src/store.cpp:230
+#, c-format
+msgid "%s is installed. Turn it on in the list."
+msgstr "%s kuruldu. Listeden açabilirsin."
+
+#: src/store.cpp:231
+#, c-format
+msgid "%s is updated."
+msgstr "%s güncellendi."
+
+#: src/store.cpp:239
+msgid "The folder you had installed by hand is in the Recycle Bin."
+msgstr "Elle kurduğun klasör Geri Dönüşüm Kutusu'nda."
+
+#: src/store.cpp:267
+msgid "Removed. Its folder is in the Recycle Bin."
+msgstr "Kaldırıldı. Klasörü Geri Dönüşüm Kutusu'nda."

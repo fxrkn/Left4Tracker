@@ -597,7 +597,7 @@ static void DrawBadges(const PlayerInfo& p, bool firstTime) {
     if (!any) ImGui::TextDisabled("-");
 }
 
-static const char* kRepoUrl = "https://github.com/fxrkn/l4d2-tracker";
+static const char* kRepoUrl = "https://github.com/" TRACKER_REPO;
 
 // Combo with labels translated when shown.
 bool ComboT(const char* label, int* value, const char* const* items, int count) {
@@ -1975,6 +1975,97 @@ static void DrawSettingsHotkeys(App& a) {
     hotkeyRow(1, T("Show / hide the mini HUD"), a.cfg.hudHotkey, a.cfg.hudKey, a.cfg.hudKeyMods);
 }
 
+// What a package may do, as feature.ini or the package list says it
+static void DrawPermissions(const std::vector<std::string>& network, bool servers, bool discord,
+                            const std::vector<std::string>& programs) {
+    ImGui::TextUnformatted(T("What it can do:"));
+    ImGui::Indent();
+    if (!network.empty()) {
+        std::string hosts;
+        for (const std::string& h : network) hosts += (hosts.empty() ? "" : ", ") + h;
+        ImGui::BulletText(T("Connect to %s"), hosts.c_str());
+    }
+    if (servers) ImGui::BulletText("%s", T("Ask game servers about themselves and who is on them"));
+    if (discord) ImGui::BulletText("%s", T("Show what you're playing on your Discord profile"));
+    if (!programs.empty()) {
+        std::string list;
+        for (const std::string& p : programs) list += (list.empty() ? "" : ", ") + p;
+        ImGui::Bullet();
+        ImGui::TextColored(kYellow, T("Run programs: %s"), list.c_str());
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", T("Programs aren't limited like scripts. You allow them when you turn the feature on."));
+    }
+    if (network.empty() && !servers && !discord && programs.empty()) ImGui::BulletText("%s", T("Nothing outside the tracker"));
+    ImGui::Unindent();
+}
+
+// The package store: what can be installed or updated from the repository's releases
+static void DrawStore(App& a) {
+    ImGuiTreeNodeFlags open = a.features.empty() ? ImGuiTreeNodeFlags_DefaultOpen : 0;
+#ifdef UI_TEST
+    if (GetEnvironmentVariableA("TRACKER_TEST_STORE", nullptr, 0)) open = ImGuiTreeNodeFlags_DefaultOpen;
+#endif
+    if (!ImGui::CollapsingHeader(T("Get packages###store"), open)) return;
+    a.store.Opened(a);
+
+    ImGui::BeginDisabled(a.store.Busy());
+    if (ImGui::Button(T("Check again"))) a.store.Refresh(a);
+    ImGui::EndDisabled();
+    ImGui::SameLine();
+    if (a.store.fetching) ImGui::TextDisabled("%s", T("Reading the package list..."));
+    else ImGui::TextDisabled("%s", T("From the Left4Tools releases on GitHub."));
+    ImGui::PushTextWrapPos(0);
+    if (!a.store.listProblem.empty()) ImGui::TextColored(kYellow, "%s", a.store.listProblem.c_str());
+    else if (a.store.fetched && a.store.list.empty()) ImGui::TextDisabled("%s", T("The list has no packages."));
+
+    for (const Package& p : a.store.list) {
+        // The list's own name and description, in the current language if it has them
+        auto text = [&](const char* key) {
+            auto it = p.values.find(std::string(key) + "." + ToLowerAscii(CurrentLocale()));
+            if (it == p.values.end() || it->second.empty()) it = p.values.find(key);
+            return it == p.values.end() ? std::string() : it->second;
+        };
+        std::string name = text("name");
+        if (name.empty()) name = p.id;
+        ImGui::PushID(p.id.c_str());
+        ImGui::Separator();
+        ImGui::TextUnformatted(name.c_str());
+        ImGui::SameLine();
+        ImGui::TextDisabled("%s", p.version.c_str());
+        std::string about = text("description");
+        if (!about.empty()) ImGui::TextDisabled("%s", about.c_str());
+        DrawPermissions(p.network, p.servers, p.discord, p.programs);
+
+        FeatureInfo* have = nullptr;
+        for (FeatureInfo& f : a.features)
+            if (f.id == p.id) have = &f;
+        std::string version = have ? have->values["version"] : "";
+        bool offered = !have || Offers(p.id, version, p.version);
+        if (offered && !p.minTracker.empty() && CompareVersions(p.minTracker, TRACKER_VERSION) > 0) {
+            ImGui::TextColored(kYellow, T("Needs Left4Tools %s"), p.minTracker.c_str());
+        } else if (offered) {
+            ImGui::BeginDisabled(a.store.Busy());
+            std::string label = have ? Fmt(T("Update to %s"), p.version.c_str()) : std::string(T("Install"));
+            if (ImGui::Button((label + "###get").c_str())) a.store.Install(a, p);
+            ImGui::EndDisabled();
+            if (have && ImGui::IsItemHovered())
+                ImGui::SetTooltip("%s", T("Replaces the package; its settings stay. A folder you put there by hand goes to the Recycle Bin."));
+        } else if (version.empty()) {
+            ImGui::TextColored(kGreen, "%s", T("Installed"));
+        } else {
+            ImGui::TextColored(kGreen, T("Installed (%s)"), version.c_str());
+        }
+        if (a.store.working == p.id) {
+            ImGui::SameLine();
+            ImGui::ProgressBar(a.store.Progress(), ImVec2(S(220), 0));
+        }
+        auto problem = a.store.problems.find(p.id);
+        if (problem != a.store.problems.end()) ImGui::TextColored(kRed, "%s", problem->second.c_str());
+        ImGui::PopID();
+    }
+    ImGui::PopTextWrapPos();
+    ImGui::Spacing();
+}
+
 static void DrawSettingsFeatures(App& a) {
     PageTitle(T("Features"));
     if (ImGui::Button(T("Open features folder"))) {
@@ -2020,7 +2111,7 @@ static void DrawSettingsFeatures(App& a) {
             ImGui::PushID(i);
             ImGui::TableNextRow();
             ImGui::TableNextColumn();
-            ImGui::BeginDisabled(!known);
+            ImGui::BeginDisabled(!known || a.store.working == f.id);
             bool on = f.on;
             if (ImGui::Checkbox("##on", &on)) {
                 a.featureSel = i;
@@ -2052,8 +2143,10 @@ static void DrawSettingsFeatures(App& a) {
     }
     if (a.features.empty()) {
         ImGui::TextDisabled(T("No other features installed."));
+        DrawStore(a);
         return;
     }
+    DrawStore(a);
 
     // Programs run outside the sandbox: say so, and turn the package on only after a yes
     if (a.featureAsk >= 0) ImGui::OpenPopup(T("Allow its programs?"));
@@ -2089,36 +2182,29 @@ static void DrawSettingsFeatures(App& a) {
     // The selected feature: what it may do, its settings, its log
     FeatureInfo& sel = a.features[a.featureSel];
     ImGui::SeparatorText(sel.Name().c_str());
-    if (!sel.impl) return;
-    ImGui::TextUnformatted(T("What it can do:"));
-    ImGui::Indent();
-    bool any = false;
-    if (!sel.network.empty()) {
-        std::string hosts;
-        for (const std::string& h : sel.network) hosts += (hosts.empty() ? "" : ", ") + h;
-        ImGui::BulletText(T("Connect to %s"), hosts.c_str());
-        any = true;
+    ImGui::BeginDisabled(a.store.Busy());
+    if (ImGui::Button(T("Remove..."))) ImGui::OpenPopup(T("Remove this package?"));
+    ImGui::EndDisabled();
+    if (!sel.values["version"].empty()) {
+        ImGui::SameLine();
+        ImGui::TextDisabled(T("Version %s"), sel.values["version"].c_str());
     }
-    if (sel.servers) {
-        ImGui::BulletText("%s", T("Ask game servers about themselves and who is on them"));
-        any = true;
+    auto problem = a.store.problems.find(sel.id);
+    if (problem != a.store.problems.end()) ImGui::TextColored(kRed, "%s", problem->second.c_str());
+    if (ImGui::BeginPopupModal(T("Remove this package?"), nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+        ImGui::Text(T("%s: its folder goes to the Recycle Bin. Its settings stay."), sel.Name().c_str());
+        ImGui::Spacing();
+        if (ImGui::Button(T("Remove"))) {
+            a.store.Remove(a, sel.id);
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::SameLine();
+        if (ImGui::Button(T("Cancel"))) ImGui::CloseCurrentPopup();
+        ImGui::EndPopup();
     }
-    if (!sel.discord.empty()) {
-        ImGui::BulletText("%s", T("Show what you're playing on your Discord profile"));
-        any = true;
-    }
-    if (!sel.programs.empty()) {
-        std::string list;
-        for (const std::string& p : sel.programs) list += (list.empty() ? "" : ", ") + p;
-        ImGui::Bullet();
-        ImGui::TextColored(kYellow, T("Run programs: %s"), list.c_str());
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", T("Programs aren't limited like scripts. You allow them when you turn the feature on."));
-        any = true;
-    }
-    if (!any) ImGui::BulletText("%s", T("Nothing outside the tracker"));
-    ImGui::Unindent();
+    if (!sel.impl || a.store.working == sel.id) return;
+    DrawPermissions(sel.network, sel.servers, !sel.discord.empty(), sel.programs);
     ImGui::Spacing();
-
     if (!sel.on) {
         ImGui::TextDisabled(T("Turn it on to change its settings."));
         return;
@@ -2680,14 +2766,21 @@ int main() {
     a.localeProblems = LoadLocales(a.dataDir + "\\locales");
     SetLocale(a.cfg.language);
     a.themeProblems = LoadThemes(a.dataDir + "\\themes");   // after the language: its problems are translated
+    CleanupPackages(a.dataDir + "\\features");   // what an interrupted install left behind
     a.featureProblems = LoadFeatures(a.dataDir + "\\features", a.features);
-    for (FeatureInfo& f : a.features) {
-        if (!f.impl) continue;
-        // A program that changed since you allowed it keeps the package off until you allow it again
-        f.allowed = f.programs.empty() || a.cfg.Get(f.id + ".allowed") == f.ProgramsHash();
-        f.on = a.cfg.GetBool(f.id + ".enabled", false) && f.allowed;
-        if (f.on) f.impl->Start(a);
+#ifdef UI_TEST
+    // Test builds: answer "allow its programs?" for one package and turn it on
+    {
+        char id[64];
+        if (GetEnvironmentVariableA("TRACKER_TEST_ALLOW", id, sizeof(id)))
+            for (FeatureInfo& f : a.features)
+                if (f.id == id) {
+                    a.cfg.SetStr(f.id + ".allowed", f.ProgramsHash());
+                    a.cfg.SetBool(f.id + ".enabled", true);
+                }
     }
+#endif
+    for (FeatureInfo& f : a.features) ActivateFeature(a, f);
     SetTheme(FindTheme(a.cfg.theme));   // unknown name: the built-in Tracker theme
     SetupStyle(g_scale);
     ImGui_ImplWin32_Init(g_hwnd);
@@ -2744,6 +2837,7 @@ int main() {
         if (!a.netconStarted && a.gameDataReady) StartNetcon(a);
         RefreshData(a);
         PollKeyCapture(a);
+        a.store.Poll(a);
         if (a.saveConfigAt > 0 && NowSec() >= a.saveConfigAt) {
             SaveConfig(a.cfgPath, a.cfg);
             a.saveConfigAt = 0;
@@ -2814,9 +2908,12 @@ int main() {
             if (f.impl)
                 for (const std::string& line : f.impl->Log()) fprintf(out, "  %s\n", line.c_str());
         }
+        for (const auto& [id, why] : a.store.problems) fprintf(out, "[store] %s: %s\n", id.c_str(), why.c_str());
+        fprintf(out, "[store] list=%d %s\n", (int)a.store.list.size(), a.store.listProblem.c_str());
         fclose(out);
     }
 #endif
+    a.store.Stop();   // a download is cancelled; a half-made folder is cleared at the next start
     for (FeatureInfo& f : a.features)
         if (f.impl) f.impl->Stop(a);
     a.features.clear();   // closes the scripts while the window and ImGui are still there

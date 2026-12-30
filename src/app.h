@@ -23,6 +23,7 @@
 #include "hud.h"
 #include "netcon.h"
 #include "steam.h"
+#include "store.h"
 #include "tracker.h"
 
 struct LobbyRow {
@@ -139,6 +140,7 @@ struct App {
     std::string localeProblems;  // language files that couldn't be read
     std::vector<FeatureInfo> features;   // installed features (the features folder, read at startup)
     std::string featureProblems;
+    PackageStore store;   // gets and updates packages
     int settingsPage = 0;
     int historyPage = 0;   // 0 games, 1 players, 2 chat log, 3 banned since
     int testHistory = -1;  // test builds: the History page to stay on

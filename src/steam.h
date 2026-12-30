@@ -3,6 +3,7 @@
 #include <condition_variable>
 #include <cstdint>
 #include <deque>
+#include <functional>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -13,9 +14,11 @@
 class Db;
 
 // HTTPS GET with WinHTTP; status is the HTTP status code.
-// followRedirects false: a 3xx comes back as its status. A body over maxBytes fails.
+// followRedirects false: a 3xx comes back as its status (and its address in location). A body over maxBytes
+// fails. progress is told how much has come; returning false stops the download.
 bool HttpGet(const std::string& url, std::string& body, unsigned long& status, bool followRedirects = true,
-             size_t maxBytes = 64u << 20);
+             size_t maxBytes = 64u << 20, std::string* location = nullptr,
+             const std::function<bool(size_t)>& progress = {});
 struct ID3D11Device;
 struct ID3D11ShaderResourceView;
 

@@ -82,7 +82,10 @@ void ChildProcess::Kill() {
     killed_ = true;
     {
         std::lock_guard<std::mutex> lk(mu_);
-        if (process_) TerminateProcess((HANDLE)process_, 1);   // its pipe closes, so the reader ends
+        if (process_) {
+            TerminateProcess((HANDLE)process_, 1);   // its pipe closes, so the reader ends
+            WaitForSingleObject((HANDLE)process_, 3000);   // until it's gone its folder can't be renamed
+        }
     }
     if (reader_.joinable()) reader_.join();
     std::lock_guard<std::mutex> lk(mu_);

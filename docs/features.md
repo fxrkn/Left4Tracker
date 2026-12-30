@@ -49,6 +49,7 @@ Restart the tracker, turn it on in Settings > Features, and the Hello tab is the
 | Key | |
 |---|---|
 | `id` | Its name in config.ini and in the code: letters, digits, `_` and `-`. |
+| `version` | Its version, e.g. `version = 1.2.0`. Raise it with every release: the store offers an update only for a higher one. |
 | `name`, `description` | Shown in Settings > Features. `name.tr = ...`, `description.tr = ...` for other languages. |
 | `network` | Sites it may connect to (https only), e.g. `network = api.steampowered.com, example.com` |
 | `servers` | `servers = yes`: may ask game servers about themselves (A2S over UDP). |
@@ -260,3 +261,19 @@ Your package can have any license you like, as long as you didn't copy code from
 
 Zip the folder. To install, people put it in `features\` and restart the tracker. Pull requests with
 packages are welcome too.
+
+### The store
+
+Settings > Features > *Get packages* installs and updates the packages listed in `catalog.json` in the
+repository, from this repository's GitHub releases. `tools\make-release.ps1` writes the entries for the zips
+it packs to `release\catalog-entries.json`; copy the ones you release into `catalog.json`. A release gets the
+tag `<id>-v<version>` and the file `<id>-<version>.zip`.
+
+For an entry the store checks the size and SHA-256 of the download, and refuses a zip with anything outside
+its `<id>\` folder, names Windows treats specially, links, encrypted files, non-ASCII file names, a
+`store.ini`, more than 500 entries or 64 MB, or a `feature.ini` that wants more than the entry lists
+(`network`, `servers`, `discord`, `programs`).
+
+The store writes `store.ini` into a folder it installs, with a hash of every file. If you change, add or
+remove a file there, it leaves the folder alone and says so. A folder you put there by hand is never deleted:
+an update moves it to the Recycle Bin.

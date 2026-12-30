@@ -52,11 +52,19 @@ struct FeatureInfo {
     std::string ProgramsHash() const;
 };
 
+// Letters, digits, _ and -.
+bool ValidPackageId(const std::string& id);
+
+// Reads dir\feature.ini, without the script. False if there is none; what is wrong with it goes into
+// f.problem, and f.id stays empty when it has no usable id.
+bool ReadFeatureInfo(const std::string& dir, FeatureInfo& f);
+
 // Reads features\*\feature.ini. Returns problems (empty if none).
 std::string LoadFeatures(const std::string& dir, std::vector<FeatureInfo>& out);
 
 // SHA-256 of a file in hex, "" if it can't be read.
 std::string FileSha256(const std::string& path);
+std::string Sha256Hex(const std::string& data);
 
 // The package runtime (luahost.cpp).
 std::shared_ptr<Feature> MakeLuaFeature(const FeatureInfo& info);

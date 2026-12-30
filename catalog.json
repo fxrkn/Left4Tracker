@@ -1,0 +1,35 @@
+{
+  "packages": [
+    {
+      "id": "lobbies",
+      "name": "Lobbies",
+      "name.tr": "Lobiler",
+      "description": "Public lobby browser, and who's playing in a lobby.",
+      "description.tr": "Açık lobi tarayıcısı ve bir lobide kimlerin oynadığı.",
+      "version": "0.1.0",
+      "url": "https://github.com/fxrkn/l4d2-tracker/releases/download/lobbies-v0.1.0/lobbies-0.1.0.zip",
+      "size": 92238,
+      "sha256": "018f6e085cbc66aa184375b7766a3144b896a110d1bacfc3debe126bec53c957",
+      "network": ["api.steampowered.com"],
+      "servers": true,
+      "discord": false,
+      "programs": ["l4d2-lobbies.exe"]
+    },
+    {
+      "id": "discord",
+      "name": "Discord",
+      "name.tr": "Discord",
+      "description": "Shows what you're playing on your Discord profile.",
+      "description.tr": "Discord profilinde ne oynadığını gösterir.",
+      "version": "0.2.0",
+      "min_tracker": "0.2.0",
+      "url": "https://github.com/fxrkn/l4d2-tracker/releases/download/discord-v0.2.0/discord-0.2.0.zip",
+      "size": 3299,
+      "sha256": "6eaf062ed6449e389b221399fdfdbfd4ef77a5c046301431b01db55992fad8f8",
+      "network": [],
+      "servers": false,
+      "discord": true,
+      "programs": []
+    }
+  ]
+}
