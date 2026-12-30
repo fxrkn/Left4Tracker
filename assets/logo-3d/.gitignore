@@ -1,0 +1,4 @@
+# Earlier tries, and Blender files (they hold local folder names; the script makes them again)
+arsiv/
+*.blend
+*.blend1

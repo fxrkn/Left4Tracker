@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/logo.png" width="200" alt="Left4Tools logo: a white toolbox on a red splash"></p>
+<p align="center"><img src="assets/logo.png" width="200" alt="Left4Tools logo: an orange ammo can with a magnifier over a stencil 4"></p>
 <h1 align="center">Left4Tools</h1>
 
 **Left4Tools**: a player tracker for Left 4 Dead 2, with optional tools for lobbies, Discord and more.
