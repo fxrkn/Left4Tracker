@@ -11,7 +11,7 @@
 --      moves on. One left, twice in a row: found.
 -- It is a guess, and the panel says so; joining the lobby later checks it against the console.
 --
--- Settings in config.ini: lobbies.distance, official_only, finder, finder_checks, finder_hits.
+-- Settings in config.ini: lobbies.distance, official_only, playable_only, finder, finder_checks, finder_hits.
 -- docs\features.md explains the tracker, ui, http, servers, program and json functions used here.
 
 local T = tracker.T
@@ -20,7 +20,7 @@ local feature = { tab = N_("Lobbies") }
 
 -- ------------------------------------------------------------------ settings
 
-local settings = { distance = 1, official_only = true, finder = false, finder_checks = 0, finder_hits = 0 }
+local settings = { distance = 1, official_only = true, playable_only = false, finder = false, finder_checks = 0, finder_hits = 0 }
 for name, default in pairs(settings) do settings[name] = tracker.get(name, default) end
 settings.distance = math.min(math.max(math.tointeger(settings.distance) or 1, 1), 3)
 
@@ -59,17 +59,29 @@ end
 
 -- ------------------------------------------------------------------ campaigns (from the game files)
 
-local campaigns = {}          -- key -> {key, title, chapters = {{map, name}, ...}}
+-- Lobby "Game:campaign" is the mission file's Name, which is the key here; capitals can differ
+local campaigns = {}          -- lower-case key -> {key, title, chapters = {{map, name}, ...}}
 local campaigns_loaded = false
 
 local function load_campaigns()
     if campaigns_loaded or not tracker.game_data_ready() then return end
-    for _, c in ipairs(tracker.campaigns()) do campaigns[c.key] = c end
+    for _, c in ipairs(tracker.campaigns()) do campaigns[c.key:lower()] = c end
     campaigns_loaded = true
 end
 
+-- Whether the lobby's campaign is in your game: nil if that can't be told (nothing is hidden or claimed then).
+-- The game files include addons that are switched off.
+local function have_campaign(l)
+    local name = l.campaign:lower()
+    if not campaigns_loaded or name == "" then return nil end
+    if campaigns[name] or name:match("^l4d2c%d+$") then return true end
+    if l.addon then return false end
+    return nil
+end
+
 local function campaign_text(l)
-    local c = campaigns[l.campaign]
+    local c = campaigns[l.campaign:lower()]
+    if c then l.campaign = c.key end   -- the app's own functions want the key as the game files write it
     local title
     if l.campaign:sub(1, 5) == "L4D2C" or c then
         title = tracker.campaign_title(l.campaign)
@@ -89,7 +101,7 @@ end
 
 -- The map of the lobby's chapter, nil if the campaign isn't in the game files
 local function chapter_map(l)
-    local c = campaigns[l.campaign]
+    local c = campaigns[l.campaign:lower()]
     local ch = c and c.chapters[l.chapter]
     return ch and ch.map
 end
@@ -508,7 +520,7 @@ local function draw_detail(l, listed)
     -- Picture of the chapter (official campaigns; addons have none in the game files)
     local w = ui.width()
     local x, y = ui.screen_cursor()
-    if campaigns[l.campaign] then ui.map_picture(l.campaign, map or "", w, w / 2) end
+    if campaigns[l.campaign:lower()] then ui.map_picture(l.campaign, map or "", w, w / 2) end
     local cx, cy = ui.cursor()
     ui.set_screen_cursor(x + w - 22, y + 2)
     if ui.small_button("x") then
@@ -518,8 +530,16 @@ local function draw_detail(l, listed)
     ui.set_cursor(cx, cy)
 
     ui.text(l.text)
-    if campaigns[l.campaign] then ui.chapter_boxes(l.campaign, map or "", 10) end
+    if campaigns[l.campaign:lower()] then ui.chapter_boxes(l.campaign, map or "", 10) end
     if l.addon_author ~= "" then ui.text_disabled(string.format(T("By %s"), l.addon_author)) end
+    local have = l.addon and have_campaign(l)
+    if have then
+        ui.text_colored("green", T("You have this campaign."))
+        ui.tooltip(T("Among the addons that were installed when Left4Tools started. Switched off ones count too: turn it on before joining."))
+    elseif have == false then
+        ui.text_colored("red", T("You don't have this campaign."))
+        ui.tooltip(T("None of the addons that were installed when Left4Tools started has it."))
+    end
     if l.workshop ~= "" and ui.small_button(T("Workshop page")) then
         tracker.open_url("https://steamcommunity.com/sharedfiles/filedetails/?id=" .. l.workshop)
     end
@@ -555,6 +575,7 @@ local function visible_lobbies()
         ok = ok and (difficulty == "" or l.difficulty == difficulty)
         ok = ok and not (filter.hide_full and is_full(l))
         ok = ok and not (filter.hide_menu and l.state == "lobby")
+        ok = ok and not (settings.playable_only and have_campaign(l) == false)
         ok = ok and (search == "" or l.text:lower():find(search, 1, true) ~= nil)
         if ok then
             l.order = i
@@ -576,8 +597,9 @@ local function draw_row(l)
     ui.next_column()
     local full = is_full(l)
     -- The whole row: a click marks it (so it can be found again after a refresh), a double click joins
-    if ui.selectable("##row", selected ~= nil and selected.id == l.id,
-            { span_all = true, allow_overlap = true, double_click = true }) then
+    local pressed = ui.selectable("##row", selected ~= nil and selected.id == l.id,
+        { span_all = true, allow_overlap = true, double_click = true })
+    if pressed then
         selected = l
         if ui.double_clicked() and not full then join_or_confirm(l) end
     end
@@ -589,15 +611,23 @@ local function draw_row(l)
         ui.same_line(); ui.text_colored("yellow", T("finale"))
     end
     if l.addon then
+        local have = have_campaign(l)
         ui.same_line()
-        ui.text_colored("yellow", T("addon"))
+        ui.text_colored(have and "green" or have == false and "red" or "yellow",
+            have and T("addon, you have it") or have == false and T("addon, missing") or T("addon"))
         if ui.hovered() and ui.begin_tooltip() then
             ui.text(T("A custom campaign: you need the same addon to join."))
+            if have then
+                ui.text(T("It was installed when Left4Tools started. If you switched it off, turn it on before joining."))
+            elseif have == false then
+                ui.text(T("None of the addons that were installed when Left4Tools started has it."))
+            end
             if l.addon_author ~= "" then ui.text(string.format(T("By %s"), l.addon_author)) end
             if l.workshop ~= "" then ui.text_disabled(T("Click to open its Workshop page.")) end
             ui.end_tooltip()
         end
-        if l.workshop ~= "" and ui.clicked() then
+        -- The row takes the click (the text never sees one): it was for this tag if the mouse is on it
+        if pressed and l.workshop ~= "" and ui.hovered() then
             tracker.open_url("https://steamcommunity.com/sharedfiles/filedetails/?id=" .. l.workshop)
         end
     end
@@ -698,6 +728,10 @@ function feature.draw()
     filter.hide_full = ui.checkbox(T("Hide full"), filter.hide_full)
     ui.same_line()
     filter.hide_menu = ui.checkbox(T("Hide not started"), filter.hide_menu)
+    ui.same_line()
+    settings.playable_only, changed = ui.checkbox(T("Only what I can play"), settings.playable_only)
+    if changed then save("playable_only") end
+    ui.tooltip(T("Hides addon campaigns you don't have installed (switched off addons count as installed). Lobbies that can't be told stay."))
     ui.same_line()
     ui.next_width(180)
     filter.search = ui.input_text("##lobbysearch", filter.search, T("campaign..."), 63)

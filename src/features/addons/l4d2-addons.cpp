@@ -594,6 +594,14 @@ static const char* Kind(const std::string& p) {
     return "other";
 }
 
+// The game runs these from every addon that has one (server.dll: "Loading addon script"), and leaves them
+// out of its own "File %s collides in VPKs" warning (gameui.dll)
+static bool AddonScript(const std::string& p) {
+    for (const char* name : {"mapspawn", "scriptedmode", "director_base", "response_testbed"})
+        if (p == "scripts/vscripts/" + std::string(name) + "_addon.nut") return true;
+    return false;
+}
+
 static void Conflicts() {
     std::vector<Addon> addons = FindAddons();
     AddonList list = LoadList();
@@ -620,10 +628,10 @@ static void Conflicts() {
         Emit({{"t", "read"}});
     }
     struct Group {
-        std::vector<std::pair<std::string, bool>> files;   // path, the copies differ
+        std::vector<std::pair<std::string, int>> files;    // path, 0 identical / 1 the copies differ / 2 addon script
         std::map<std::string, int> kinds;                  // of the differing ones (of all, if none differ)
         std::map<std::string, int> allKinds;
-        int differ = 0;
+        int differ = 0, harmless = 0;                      // harmless: addon scripts that differ
     };
     std::map<std::vector<int>, Group> groups;
     for (const auto& [path, copies] : files) {
@@ -636,9 +644,11 @@ static void Conflicts() {
         }
         if (who.size() < 2) continue;
         Group& g = groups[who];
-        g.files.push_back({AnyToUtf8(path), differ});
+        int how = !differ ? 0 : AddonScript(path) ? 2 : 1;
+        g.files.push_back({AnyToUtf8(path), how});
         ++g.allKinds[Kind(path)];
-        if (differ) ++g.differ, ++g.kinds[Kind(path)];
+        if (how == 1) ++g.differ, ++g.kinds[Kind(path)];
+        if (how == 2) ++g.harmless;
     }
     std::vector<std::pair<std::vector<int>, const Group*>> order;
     for (const auto& [who, g] : groups) order.push_back({who, &g});
@@ -648,10 +658,11 @@ static void Conflicts() {
         if (++sent > 500) break;
         json names = json::array(), list = json::array();
         for (int i : who) names.push_back(on[i].name);
-        for (bool differ : {true, false})
-            for (const auto& [path, d] : g->files)
-                if (d == differ && list.size() < 200) list.push_back({path, d});
-        Emit({{"t", "group"}, {"addons", names}, {"differ", g->differ}, {"same", (int)g->files.size() - g->differ},
+        for (int how : {1, 2, 0})
+            for (const auto& [path, h] : g->files)
+                if (h == how && list.size() < 200) list.push_back({path, h == 1, h == 2});
+        Emit({{"t", "group"}, {"addons", names}, {"differ", g->differ}, {"harmless", g->harmless},
+              {"same", (int)g->files.size() - g->differ - g->harmless},
               {"kinds", g->differ ? g->kinds : g->allKinds}, {"files", list}});
     }
     Emit({{"t", "conflicts"}, {"groups", order.size()}, {"unreadable", unreadable}});

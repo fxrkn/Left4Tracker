@@ -467,3 +467,21 @@ msgstr "Eklenti programı hata verdi."
 #, c-format
 msgid "Reading addons... %d / %d"
 msgstr "Eklentiler okunuyor... %d / %d"
+
+#: features/addons/main.lua:293
+msgid "Probably harmless"
+msgstr "Muhtemelen zararsız"
+
+#: features/addons/main.lua:295
+msgid "The game runs these scripts from every addon that has one, so one doesn't replace the other. Two addons can still get in each other's way."
+msgstr "Oyun bu scriptleri onu içeren her addon'dan çalıştırır, yani biri diğerinin yerini almaz. Yine de iki addon birbirine karışabilir."
+
+#: features/addons/main.lua:313
+#, c-format
+msgid "and addon scripts that each run: %d (probably harmless)"
+msgstr "ayrıca her biri çalışan %d addon scripti (muhtemelen zararsız)"
+
+#: features/addons/main.lua:317
+#, c-format
+msgid "Addon scripts that each run: %d"
+msgstr "Her biri çalışan addon scriptleri: %d"

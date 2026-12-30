@@ -19,7 +19,7 @@ msgstr ""
 msgid "All modes"
 msgstr ""
 
-#: features/lobbies/main.lua:32 features/lobbies/main.lua:727
+#: features/lobbies/main.lua:32 features/lobbies/main.lua:759
 msgid "Campaign"
 msgstr ""
 
@@ -67,293 +67,329 @@ msgstr ""
 msgid "Mutation"
 msgstr ""
 
-#: features/lobbies/main.lua:79
+#: features/lobbies/main.lua:91
 msgid "Unknown campaign"
 msgstr ""
 
-#: features/lobbies/main.lua:84
+#: features/lobbies/main.lua:96
 #, c-format
 msgid "chapter %d"
 msgstr ""
 
-#: features/lobbies/main.lua:179
+#: features/lobbies/main.lua:191
 msgid "The lobby search failed."
 msgstr ""
 
-#: features/lobbies/main.lua:345
+#: features/lobbies/main.lua:357
 msgid "Joining the lobby through Steam..."
 msgstr ""
 
-#: features/lobbies/main.lua:380
+#: features/lobbies/main.lua:392
 msgid "The probable server was right."
 msgstr ""
 
-#: features/lobbies/main.lua:380
+#: features/lobbies/main.lua:392
 msgid "The probable server was wrong."
 msgstr ""
 
-#: features/lobbies/main.lua:388
+#: features/lobbies/main.lua:400
 msgid "Who's playing in a lobby"
 msgstr ""
 
-#: features/lobbies/main.lua:391 features/lobbies/main.lua:441
+#: features/lobbies/main.lua:403 features/lobbies/main.lua:453
 msgid "EXPERIMENTAL"
 msgstr ""
 
-#: features/lobbies/main.lua:392
+#: features/lobbies/main.lua:404
 msgid "Lobbies: a lobby's probable server and who is on it. It is a guess and can be wrong."
 msgstr ""
 
-#: features/lobbies/main.lua:401
+#: features/lobbies/main.lua:413
 msgid "The server didn't list its players."
 msgstr ""
 
-#: features/lobbies/main.lua:402
+#: features/lobbies/main.lua:414
 msgid "Nobody listed yet (still connecting)."
 msgstr ""
 
-#: features/lobbies/main.lua:405
+#: features/lobbies/main.lua:417
 msgid "Name"
 msgstr ""
 
-#: features/lobbies/main.lua:406
+#: features/lobbies/main.lua:418
 msgid "Score"
 msgstr ""
 
-#: features/lobbies/main.lua:407
+#: features/lobbies/main.lua:419
 msgid "On the server"
 msgstr ""
 
-#: features/lobbies/main.lua:428 features/lobbies/main.lua:457
+#: features/lobbies/main.lua:440 features/lobbies/main.lua:469
 msgid "Needs the Steam API key (Settings > Steam)."
 msgstr ""
 
-#: features/lobbies/main.lua:429
+#: features/lobbies/main.lua:441
 msgid "Unknown map (a custom campaign?)."
 msgstr ""
 
-#: features/lobbies/main.lua:430
+#: features/lobbies/main.lua:442
 msgid "The lobby is gone."
 msgstr ""
 
-#: features/lobbies/main.lua:431
+#: features/lobbies/main.lua:443
 msgid "Gave up after 15 minutes."
 msgstr ""
 
-#: features/lobbies/main.lua:439
+#: features/lobbies/main.lua:451
 msgid "Who's playing"
 msgstr ""
 
-#: features/lobbies/main.lua:442
+#: features/lobbies/main.lua:454
 msgid "Works out the lobby's server and asks it who is on it. It is a guess and can be wrong."
 msgstr ""
 
-#: features/lobbies/main.lua:445
+#: features/lobbies/main.lua:457
 #, c-format
 msgid "| right %d of %d times"
 msgstr ""
 
-#: features/lobbies/main.lua:452
+#: features/lobbies/main.lua:464
 msgid "Find who's playing"
 msgstr ""
 
-#: features/lobbies/main.lua:454
+#: features/lobbies/main.lua:466
 msgid "Steam shows you in Left 4 Dead 2 while it runs."
 msgstr ""
 
-#: features/lobbies/main.lua:461
+#: features/lobbies/main.lua:473
 #, c-format
 msgid "(still looking into %s)"
 msgstr ""
 
-#: features/lobbies/main.lua:468
+#: features/lobbies/main.lua:480
 msgid "Stop"
 msgstr ""
 
-#: features/lobbies/main.lua:474
+#: features/lobbies/main.lua:486
 msgid "Reading the lobby..."
 msgstr ""
 
-#: features/lobbies/main.lua:476
+#: features/lobbies/main.lua:488
 msgid "The lobby hasn't started a game yet."
 msgstr ""
 
-#: features/lobbies/main.lua:477
+#: features/lobbies/main.lua:489
 msgid "No matching server yet, trying again..."
 msgstr ""
 
-#: features/lobbies/main.lua:480
+#: features/lobbies/main.lua:492
 #, c-format
 msgid "Guess: %d possible servers, narrowing down as the lobby changes..."
 msgstr ""
 
-#: features/lobbies/main.lua:482
+#: features/lobbies/main.lua:494
 msgid "Guess: probably this server"
 msgstr ""
 
-#: features/lobbies/main.lua:484
+#: features/lobbies/main.lua:496
 msgid "Couldn't read the lobby."
 msgstr ""
 
-#: features/lobbies/main.lua:486
+#: features/lobbies/main.lua:498
 msgid "Try again"
 msgstr ""
 
-#: features/lobbies/main.lua:500
+#: features/lobbies/main.lua:512
 #, c-format
 msgid "...and %d more"
 msgstr ""
 
-#: features/lobbies/main.lua:522 features/lobbies/main.lua:596
+#: features/lobbies/main.lua:534 features/lobbies/main.lua:624
 #, c-format
 msgid "By %s"
 msgstr ""
 
-#: features/lobbies/main.lua:523
+#: features/lobbies/main.lua:537
+msgid "You have this campaign."
+msgstr ""
+
+#: features/lobbies/main.lua:538
+msgid "Among the addons that were installed when Left4Tools started. Switched off ones count too: turn it on before joining."
+msgstr ""
+
+#: features/lobbies/main.lua:540
+msgid "You don't have this campaign."
+msgstr ""
+
+#: features/lobbies/main.lua:541 features/lobbies/main.lua:622
+msgid "None of the addons that were installed when Left4Tools started has it."
+msgstr ""
+
+#: features/lobbies/main.lua:543
 msgid "Workshop page"
 msgstr ""
 
-#: features/lobbies/main.lua:529
+#: features/lobbies/main.lua:549
 msgid "Not in the list any more."
 msgstr ""
 
-#: features/lobbies/main.lua:532 features/lobbies/main.lua:623
+#: features/lobbies/main.lua:552 features/lobbies/main.lua:651
 msgid "Join"
 msgstr ""
 
-#: features/lobbies/main.lua:587
+#: features/lobbies/main.lua:608
 msgid "(not started)"
 msgstr ""
 
-#: features/lobbies/main.lua:589
+#: features/lobbies/main.lua:610
 msgid "finale"
 msgstr ""
 
-#: features/lobbies/main.lua:593
+#: features/lobbies/main.lua:616
+msgid "addon, you have it"
+msgstr ""
+
+#: features/lobbies/main.lua:616
+msgid "addon, missing"
+msgstr ""
+
+#: features/lobbies/main.lua:616
 msgid "addon"
 msgstr ""
 
-#: features/lobbies/main.lua:595
+#: features/lobbies/main.lua:618
 msgid "A custom campaign: you need the same addon to join."
 msgstr ""
 
-#: features/lobbies/main.lua:597
+#: features/lobbies/main.lua:620
+msgid "It was installed when Left4Tools started. If you switched it off, turn it on before joining."
+msgstr ""
+
+#: features/lobbies/main.lua:625
 msgid "Click to open its Workshop page."
 msgstr ""
 
-#: features/lobbies/main.lua:611
+#: features/lobbies/main.lua:639
 msgid "Official"
 msgstr ""
 
-#: features/lobbies/main.lua:612
+#: features/lobbies/main.lua:640
 msgid "Community"
 msgstr ""
 
-#: features/lobbies/main.lua:613
+#: features/lobbies/main.lua:641
 msgid "Player's PC"
 msgstr ""
 
-#: features/lobbies/main.lua:617
+#: features/lobbies/main.lua:645
 msgid "REDIRECT"
 msgstr ""
 
-#: features/lobbies/main.lua:618
+#: features/lobbies/main.lua:646
 #, c-format
 msgid "Not a players' lobby: it sends everyone to one community server%s%s."
 msgstr ""
 
-#: features/lobbies/main.lua:630
+#: features/lobbies/main.lua:658
 msgid "Join this lobby?"
 msgstr ""
 
-#: features/lobbies/main.lua:638
+#: features/lobbies/main.lua:666
 #, c-format
 msgid "This lobby sends you to a community server%s%s,\nnot to a Valve server."
 msgstr ""
 
-#: features/lobbies/main.lua:641
+#: features/lobbies/main.lua:669
 msgid "This game runs on a player's own PC, not on a Valve server."
 msgstr ""
 
-#: features/lobbies/main.lua:643
+#: features/lobbies/main.lua:671
 msgid "This game runs on a community server, not on a Valve server.\nIt may have mods or plugins."
 msgstr ""
 
-#: features/lobbies/main.lua:645
+#: features/lobbies/main.lua:673
 msgid "Join anyway"
 msgstr ""
 
-#: features/lobbies/main.lua:651
+#: features/lobbies/main.lua:679
 msgid "Cancel"
 msgstr ""
 
-#: features/lobbies/main.lua:662
+#: features/lobbies/main.lua:690
 msgid "Refresh"
 msgstr ""
 
-#: features/lobbies/main.lua:667
+#: features/lobbies/main.lua:695
 msgid "Nearby"
 msgstr ""
 
-#: features/lobbies/main.lua:667
+#: features/lobbies/main.lua:695
 msgid "Far"
 msgstr ""
 
-#: features/lobbies/main.lua:667
+#: features/lobbies/main.lua:695
 msgid "Worldwide"
 msgstr ""
 
-#: features/lobbies/main.lua:675
+#: features/lobbies/main.lua:703
 msgid "Searching..."
 msgstr ""
 
-#: features/lobbies/main.lua:679
+#: features/lobbies/main.lua:707
 #, c-format
 msgid "%d public lobbies, %d players in them, %s"
 msgstr ""
 
-#: features/lobbies/main.lua:684
+#: features/lobbies/main.lua:712
 #, c-format
 msgid "%s playing L4D2 now"
 msgstr ""
 
-#: features/lobbies/main.lua:688
+#: features/lobbies/main.lua:716
 msgid "Official servers only"
 msgstr ""
 
-#: features/lobbies/main.lua:690
+#: features/lobbies/main.lua:718
 msgid "Valve's own servers. Off: also community (dedicated) servers and games hosted on a player's PC."
 msgstr ""
 
-#: features/lobbies/main.lua:698
+#: features/lobbies/main.lua:726
 msgid "Hide full"
 msgstr ""
 
-#: features/lobbies/main.lua:700
+#: features/lobbies/main.lua:728
 msgid "Hide not started"
 msgstr ""
 
-#: features/lobbies/main.lua:703
+#: features/lobbies/main.lua:730
+msgid "Only what I can play"
+msgstr ""
+
+#: features/lobbies/main.lua:732
+msgid "Hides addon campaigns you don't have installed (switched off addons count as installed). Lobbies that can't be told stay."
+msgstr ""
+
+#: features/lobbies/main.lua:735
 msgid "campaign..."
 msgstr ""
 
-#: features/lobbies/main.lua:723
+#: features/lobbies/main.lua:755
 msgid "No public lobby matches. Try another range or fewer filters."
 msgstr ""
 
-#: features/lobbies/main.lua:728
+#: features/lobbies/main.lua:760
 msgid "Mode"
 msgstr ""
 
-#: features/lobbies/main.lua:729
+#: features/lobbies/main.lua:761
 msgid "Difficulty"
 msgstr ""
 
-#: features/lobbies/main.lua:730
+#: features/lobbies/main.lua:762
 msgid "Players"
 msgstr ""
 
-#: features/lobbies/main.lua:731
+#: features/lobbies/main.lua:763
 msgid "Server"
 msgstr ""
 

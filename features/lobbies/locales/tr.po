@@ -352,3 +352,39 @@ msgstr "Oyuncular"
 #: features/lobbies/main.lua:731
 msgid "Server"
 msgstr "Sunucu"
+
+#: features/lobbies/main.lua:537
+msgid "You have this campaign."
+msgstr "Bu kampanya sende var."
+
+#: features/lobbies/main.lua:538
+msgid "Among the addons that were installed when Left4Tools started. Switched off ones count too: turn it on before joining."
+msgstr "Left4Tools açılırken kurulu olan eklentiler arasında. Kapalı olanlar da sayılır: katılmadan önce aç."
+
+#: features/lobbies/main.lua:540
+msgid "You don't have this campaign."
+msgstr "Bu kampanya sende yok."
+
+#: features/lobbies/main.lua:541 features/lobbies/main.lua:622
+msgid "None of the addons that were installed when Left4Tools started has it."
+msgstr "Left4Tools açılırken kurulu olan eklentilerin hiçbirinde yok."
+
+#: features/lobbies/main.lua:616
+msgid "addon, you have it"
+msgstr "eklenti, sende var"
+
+#: features/lobbies/main.lua:616
+msgid "addon, missing"
+msgstr "eklenti, sende yok"
+
+#: features/lobbies/main.lua:620
+msgid "It was installed when Left4Tools started. If you switched it off, turn it on before joining."
+msgstr "Left4Tools açılırken kuruluydu. Kapattıysan katılmadan önce aç."
+
+#: features/lobbies/main.lua:730
+msgid "Only what I can play"
+msgstr "Sadece oynayabileceklerim"
+
+#: features/lobbies/main.lua:732
+msgid "Hides addon campaigns you don't have installed (switched off addons count as installed). Lobbies that can't be told stay."
+msgstr "Sende kurulu olmayan eklenti kampanyalarını gizler (kapalı eklentiler da kurulu sayılır). Anlaşılamayan lobiler gizlenmez."

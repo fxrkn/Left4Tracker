@@ -273,50 +273,72 @@ local function draw_conflicts()
         ui.text_colored("yellow", string.format(T("%d addons can't be read and were left out."), conflicts.unreadable))
     end
     ui.begin_child("groups", 0, 0)
-    local shown = 0
-    for _, g in ipairs(conflicts.groups) do
-        if g.differ > 0 or same then
-            shown = shown + 1
-            local key = table.concat(g.addons, "|")
-            ui.push_id(key)
-            ui.separator()
-            ui.push_wrap()
-            local titles = {}
-            for i, name in ipairs(g.addons) do titles[i] = title_of(name) end
-            ui.text(table.concat(titles, "  +  "))
-            local kinds = {}
-            for kind, count in pairs(g.kinds) do kinds[#kinds + 1] = { kind = kind, count = count } end
-            table.sort(kinds, function(a, b) return a.count > b.count or a.count == b.count and a.kind < b.kind end)
-            for i, k in ipairs(kinds) do kinds[i] = T(KINDS[k.kind] or KINDS.other) .. " (" .. k.count .. ")" end
-            local what = table.concat(kinds, ", ")
-            if g.differ > 0 then
-                ui.text_colored("yellow", string.format(T("Different files: %s"), what))
-                if g.same > 0 then ui.text_disabled(string.format(T("and %d identical ones"), g.same)) end
-            else
-                ui.text_disabled(string.format(T("Identical copies, harmless: %s"), what))
-            end
-            ui.pop_wrap()
-            if ui.small_button((open_groups[key] and T("Hide") or T("Details")) .. "##d") then
-                open_groups[key] = not open_groups[key]
-            end
-            if open_groups[key] then
-                ui.indent()
-                for _, name in ipairs(g.addons) do ui.text_disabled(name) end
-                local listed = 0
-                for _, f in ipairs(g.files) do
-                    if f[2] or same then
-                        listed = listed + 1
-                        if f[2] then ui.text(f[1]) else ui.text_disabled(f[1]) end
-                    end
-                end
-                local all = g.differ + (same and g.same or 0)
-                if all > listed then ui.text_disabled(string.format(T("... and %d more"), all - listed)) end
-                ui.unindent()
-            end
-            ui.pop_id()
+    -- Real conflicts first, then the ones that only share addon scripts, then identical copies
+    local rows, clashes = {}, 0
+    for pass = 1, 3 do
+        for _, g in ipairs(conflicts.groups) do
+            local is = g.differ > 0 and 1 or g.harmless > 0 and 2 or 3
+            if is == pass and (pass < 3 or same) then rows[#rows + 1] = g end
+        end
+        if pass == 1 then
+            clashes = #rows
+            if clashes == 0 and not busy then ui.text_colored("green", T("No conflicts between the addons that are on.")) end
         end
     end
-    if shown == 0 and not busy then ui.text_colored("green", T("No conflicts between the addons that are on.")) end
+    local heading = false
+    for _, g in ipairs(rows) do
+        if g.differ == 0 and g.harmless > 0 and not heading then
+            heading = true
+            ui.spacing()
+            ui.separator_text(T("Probably harmless"))
+            ui.push_wrap()
+            ui.text_disabled(T("The game runs these scripts from every addon that has one, so one doesn't replace the other. Two addons can still get in each other's way."))
+            ui.pop_wrap()
+        end
+        local key = table.concat(g.addons, "|")
+        ui.push_id(key)
+        ui.separator()
+        ui.push_wrap()
+        local titles = {}
+        for i, name in ipairs(g.addons) do titles[i] = title_of(name) end
+        ui.text(table.concat(titles, "  +  "))
+        local kinds = {}
+        for kind, count in pairs(g.kinds) do kinds[#kinds + 1] = { kind = kind, count = count } end
+        table.sort(kinds, function(a, b) return a.count > b.count or a.count == b.count and a.kind < b.kind end)
+        for i, k in ipairs(kinds) do kinds[i] = T(KINDS[k.kind] or KINDS.other) .. " (" .. k.count .. ")" end
+        local what = table.concat(kinds, ", ")
+        if g.differ > 0 then
+            ui.text_colored("yellow", string.format(T("Different files: %s"), what))
+            if g.harmless > 0 then
+                ui.text_disabled(string.format(T("and addon scripts that each run: %d (probably harmless)"), g.harmless))
+            end
+            if g.same > 0 then ui.text_disabled(string.format(T("and %d identical ones"), g.same)) end
+        elseif g.harmless > 0 then
+            ui.text_disabled(string.format(T("Addon scripts that each run: %d"), g.harmless))
+            if g.same > 0 then ui.text_disabled(string.format(T("and %d identical ones"), g.same)) end
+        else
+            ui.text_disabled(string.format(T("Identical copies, harmless: %s"), what))
+        end
+        ui.pop_wrap()
+        if ui.small_button((open_groups[key] and T("Hide") or T("Details")) .. "##d") then
+            open_groups[key] = not open_groups[key]
+        end
+        if open_groups[key] then
+            ui.indent()
+            for _, name in ipairs(g.addons) do ui.text_disabled(name) end
+            local listed = 0
+            for _, f in ipairs(g.files) do
+                if f[2] or f[3] or same then
+                    listed = listed + 1
+                    if f[2] then ui.text(f[1]) else ui.text_disabled(f[1]) end
+                end
+            end
+            local all = g.differ + g.harmless + (same and g.same or 0)
+            if all > listed then ui.text_disabled(string.format(T("... and %d more"), all - listed)) end
+            ui.unindent()
+        end
+        ui.pop_id()
+    end
     ui.end_child()
 end
 
