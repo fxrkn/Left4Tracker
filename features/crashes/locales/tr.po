@@ -1,0 +1,341 @@
+# Crashes feature of Left4Tools: Türkçe translation.
+# Made from template.pot (tools\make-pot.ps1 -Feature crashes). Keep %s, %d and \n as they are.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: tr\n"
+"X-Language-Name: Türkçe\n"
+"Last-Translator: \n"
+
+#: features/crashes/main.lua:9
+msgid "Crashes"
+msgstr "Çökmeler"
+
+#: features/crashes/main.lua:12
+msgid "read from an address that isn't there"
+msgstr "olmayan bir adresten okudu"
+
+#: features/crashes/main.lua:12
+msgid "wrote to an address that isn't there"
+msgstr "olmayan bir adrese yazdı"
+
+#: features/crashes/main.lua:13
+msgid "ran into an address that isn't code"
+msgstr "kod olmayan bir adrese atladı"
+
+#: features/crashes/main.lua:13
+msgid "read through an empty pointer"
+msgstr "boş bir işaretçiden okudu"
+
+#: features/crashes/main.lua:14
+msgid "wrote through an empty pointer"
+msgstr "boş bir işaretçiye yazdı"
+
+#: features/crashes/main.lua:14
+msgid "called through an empty pointer"
+msgstr "boş bir işaretçiyi çağırdı"
+
+#: features/crashes/main.lua:15
+msgid "access violation"
+msgstr "erişim ihlali"
+
+#: features/crashes/main.lua:15
+msgid "stack overflow"
+msgstr "yığın taşması"
+
+#: features/crashes/main.lua:15
+msgid "illegal instruction"
+msgstr "geçersiz komut"
+
+#: features/crashes/main.lua:16
+msgid "privileged instruction"
+msgstr "ayrıcalıklı komut"
+
+#: features/crashes/main.lua:16
+msgid "division error"
+msgstr "bölme hatası"
+
+#: features/crashes/main.lua:16
+msgid "the game stopped itself"
+msgstr "oyun kendini durdurdu"
+
+#: features/crashes/main.lua:17
+msgid "unhandled C++ exception"
+msgstr "yakalanmayan C++ hatası"
+
+#: features/crashes/main.lua:17
+msgid "damaged memory (heap)"
+msgstr "bozulmuş bellek (heap)"
+
+#: features/crashes/main.lua:17
+msgid "failed a security check"
+msgstr "güvenlik denetimine takıldı"
+
+#: features/crashes/main.lua:18
+msgid "out of memory"
+msgstr "bellek yetmedi"
+
+#: features/crashes/main.lua:18
+msgid "a file or the page file couldn't be read"
+msgstr "bir dosya ya da sayfa dosyası okunamadı"
+
+#: features/crashes/main.lua:19
+msgid "no error recorded"
+msgstr "kayıtlı hata yok"
+
+#: features/crashes/main.lua:19
+msgid "another error"
+msgstr "başka bir hata"
+
+#: features/crashes/main.lua:23
+msgid "The game folder wasn't found (Settings > Game files)."
+msgstr "Oyun klasörü bulunamadı (Ayarlar > Oyun dosyaları)."
+
+#: features/crashes/main.lua:24
+msgid "The file can't be read (still being written?)."
+msgstr "Dosya okunamıyor (hâlâ yazılıyor olabilir mi?)."
+
+#: features/crashes/main.lua:25
+msgid "Not a crash dump, or an empty one."
+msgstr "Çökme dökümü değil ya da boş."
+
+#: features/crashes/main.lua:26
+msgid "The dump is damaged or cut short."
+msgstr "Döküm bozuk ya da yarım kalmış."
+
+#: features/crashes/main.lua:27
+msgid "A 64-bit dump: the game is a 32-bit program, so this isn't one of its crashes."
+msgstr "64 bitlik bir döküm: oyun 32 bit, yani bu onun çökmesi değil."
+
+#: features/crashes/main.lua:28
+msgid "That dump isn't there any more."
+msgstr "O döküm artık yok."
+
+#: features/crashes/main.lua:29
+msgid "It couldn't be moved to the Recycle Bin, so it was left where it is."
+msgstr "Geri Dönüşüm Kutusu'na taşınamadı, bu yüzden yerinde bırakıldı."
+
+#: features/crashes/main.lua:30
+msgid "The crashes program failed."
+msgstr "Çökme programı hata verdi."
+
+#: features/crashes/main.lua:75
+msgid "The game left a new crash dump. See the Crashes tab."
+msgstr "Oyun yeni bir çökme dökümü bıraktı. Çökmeler sekmesine bak."
+
+#: features/crashes/main.lua:126
+#, c-format
+msgid "address %s, in no module"
+msgstr "%s adresi, hiçbir modülde değil"
+
+#: features/crashes/main.lua:131
+msgid "memory nearly full"
+msgstr "bellek dolmak üzere"
+
+#: features/crashes/main.lua:147
+#, c-format
+msgid "The game had used %.1f of the %.0f GB it can address (it is a 32-bit program), so running out of memory may be the cause. Fewer or smaller addons (skins, sounds, maps) may help."
+msgstr "Oyun adresleyebildiği belleğin %.1f GB'ını kullanmıştı (sınır %.0f GB, çünkü 32 bit), yani sebep bellek yetmemesi olabilir. Daha az ya da daha küçük eklenti (kaplama, ses, harita) işe yarayabilir."
+
+#: features/crashes/main.lua:151
+#, c-format
+msgid "The crash happened inside the graphics driver (%s). Updating or reinstalling the driver may help."
+msgstr "Çökme ekran kartı sürücüsünün içinde oldu (%s). Sürücüyü güncellemek ya da yeniden kurmak işe yarayabilir."
+
+#: features/crashes/main.lua:153
+#, c-format
+msgid "The crash happened inside %s, which isn't part of the game or Windows. If it belongs to an overlay or tool you can turn off, try without it."
+msgstr "Çökme %s içinde oldu; bu oyunun ya da Windows'un parçası değil. Kapatabildiğin bir katman ya da araca aitse onsuz dene."
+
+#: features/crashes/main.lua:156
+msgid "Windows couldn't read part of a file. A disk problem or damaged game files are possible: let Steam verify the game files."
+msgstr "Windows bir dosyanın bir kısmını okuyamadı. Disk sorunu ya da bozuk oyun dosyası olabilir: Steam'den oyun dosyalarını doğrulat."
+
+#: features/crashes/main.lua:158
+msgid "Something called itself without end. A script from an addon or a server plugin can do that."
+msgstr "Bir şey durmadan kendini çağırmış. Bir eklentinin ya da sunucu eklentisinin scripti bunu yapabilir."
+
+#: features/crashes/main.lua:161
+#, c-format
+msgid "The game has crashed at this same place %d times. If you use addons, one of them may be behind it."
+msgstr "Oyun tam bu yerde %d kez çökmüş. Eklenti kullanıyorsan sebep onlardan biri olabilir."
+
+#: features/crashes/main.lua:163
+msgid "The Addons package can search for it: turn it on in Settings > Features, then Addons > Find the culprit."
+msgstr "Eklentiler paketi onu arayabilir: Ayarlar > Özellikler'den aç, sonra Eklentiler > Bozanı bul."
+
+#: features/crashes/main.lua:165
+msgid "The Addons package can search for it (it isn't installed: see Settings > Features > Get packages)."
+msgstr "Eklentiler paketi onu arayabilir (kurulu değil: Ayarlar > Özellikler > Paket al)."
+
+#: features/crashes/main.lua:169
+msgid "The game has been updated since this crash, so it may not happen any more."
+msgstr "Oyun bu çökmeden sonra güncellenmiş, artık olmayabilir."
+
+#: features/crashes/main.lua:179
+msgid "Reading the dump..."
+msgstr "Döküm okunuyor..."
+
+#: features/crashes/main.lua:184
+#, c-format
+msgid "%s: %s"
+msgstr ""
+
+#: features/crashes/main.lua:186
+#, c-format
+msgid "error code %s"
+msgstr "hata kodu %s"
+
+#: features/crashes/main.lua:187
+#, c-format
+msgid "module version %s"
+msgstr "modül sürümü %s"
+
+#: features/crashes/main.lua:188
+#, c-format
+msgid "module built %s"
+msgstr "modül tarihi %s"
+
+#: features/crashes/main.lua:189
+msgid "the module had already been unloaded"
+msgstr "modül çoktan bellekten atılmıştı"
+
+#: features/crashes/main.lua:193
+#, c-format
+msgid "game build %s"
+msgstr "oyun sürümü %s"
+
+#: features/crashes/main.lua:194
+#, c-format
+msgid "engine.dll of %s"
+msgstr "engine.dll tarihi %s"
+
+#: features/crashes/main.lua:195
+#, c-format
+msgid "map %s"
+msgstr "harita %s"
+
+#: features/crashes/main.lua:196
+#, c-format
+msgid "after %s"
+msgstr "%s sonra"
+
+#: features/crashes/main.lua:197
+msgid "on a server"
+msgstr "bir sunucudayken"
+
+#: features/crashes/main.lua:197
+msgid "not on a server"
+msgstr "sunucuda değilken"
+
+#: features/crashes/main.lua:200
+#, c-format
+msgid "Memory addresses in use: %d of %d MB"
+msgstr "Kullanılan bellek adresi: %d / %d MB"
+
+#: features/crashes/main.lua:204
+#, c-format
+msgid "%d more dump(s) crashed at the same offset in another version of that module."
+msgstr "%d döküm daha aynı noktada, ama o modülün başka bir sürümünde çökmüş."
+
+#: features/crashes/main.lua:208
+msgid "What you can try"
+msgstr "Neler deneyebilirsin"
+
+#: features/crashes/main.lua:211
+msgid "Nothing in this dump points to a particular cause."
+msgstr "Bu dökümde belirli bir sebebi gösteren bir şey yok."
+
+#: features/crashes/main.lua:215
+msgid "Copy report"
+msgstr "Raporu kopyala"
+
+#: features/crashes/main.lua:215
+msgid "Report copied."
+msgstr "Rapor kopyalandı."
+
+#: features/crashes/main.lua:218
+msgid "Hide report"
+msgstr "Raporu gizle"
+
+#: features/crashes/main.lua:218
+msgid "Show report"
+msgstr "Raporu göster"
+
+#: features/crashes/main.lua:226
+msgid "Seen on the stack"
+msgstr "Yığında görülenler"
+
+#: features/crashes/main.lua:227
+msgid "Without the game's symbols this is a guess: places the crashed thread may have come through, among old leftovers."
+msgstr "Oyunun sembolleri olmadan bu bir tahmin: çöken iş parçacığının geçmiş olabileceği yerler, aralarında eski kalıntılar da var."
+
+#: features/crashes/main.lua:228
+msgid "Nothing usable."
+msgstr "İşe yarar bir şey yok."
+
+#: features/crashes/main.lua:232
+msgid "(not checked: the game file has changed since)"
+msgstr "(denetlenemedi: oyun dosyası sonradan değişmiş)"
+
+#: features/crashes/main.lua:236
+msgid "Loaded into the game from elsewhere"
+msgstr "Oyuna dışarıdan yüklenenler"
+
+#: features/crashes/main.lua:237
+msgid "Overlays and other tools. Being here doesn't mean they had anything to do with the crash."
+msgstr "Katmanlar ve diğer araçlar. Burada olmaları çökmeyle ilgileri olduğu anlamına gelmez."
+
+#: features/crashes/main.lua:249 features/crashes/main.lua:251
+msgid "Delete this dump?"
+msgstr "Bu döküm silinsin mi?"
+
+#: features/crashes/main.lua:252
+#, c-format
+msgid "%s (%.0f MB) goes to the Recycle Bin."
+msgstr "%s (%.0f MB) Geri Dönüşüm Kutusu'na gider."
+
+#: features/crashes/main.lua:254 features/crashes/main.lua:330
+msgid "Delete"
+msgstr "Sil"
+
+#: features/crashes/main.lua:262
+msgid "Cancel"
+msgstr "Vazgeç"
+
+#: features/crashes/main.lua:284
+#, c-format
+msgid "%d crash dumps, %.0f MB"
+msgstr "%d çökme dökümü, %.0f MB"
+
+#: features/crashes/main.lua:287
+msgid "Refresh"
+msgstr "Yenile"
+
+#: features/crashes/main.lua:289
+msgid "Open the folder"
+msgstr "Klasörü aç"
+
+#: features/crashes/main.lua:294
+msgid "No crash dumps in the game folder."
+msgstr "Oyun klasöründe çökme dökümü yok."
+
+#: features/crashes/main.lua:299
+msgid "When"
+msgstr "Ne zaman"
+
+#: features/crashes/main.lua:300
+msgid "Crashed at"
+msgstr "Nerede"
+
+#: features/crashes/main.lua:301
+msgid "What happened"
+msgstr "Ne oldu"
+
+#: features/crashes/main.lua:324
+#, c-format
+msgid "same crash, %d times"
+msgstr "aynı çökme, %d kez"
+
+msgid "Another version of the game crashed at the same offset, so it may be the same problem. If you use addons, one of them may be behind it."
+msgstr "Oyunun başka bir sürümü de aynı noktada çökmüş, yani aynı sorun olabilir. Eklenti kullanıyorsan sebep onlardan biri olabilir."

@@ -105,6 +105,7 @@ package's own folder; `print`. Not there: `io`, the rest of `os`, `package`, `de
 | `tracker.clock()` | Seconds, for measuring time (doesn't jump with the clock). |
 | `tracker.toast(text)` | A short message in the corner. |
 | `tracker.open_url(url)` | Opens an `https://` page, or a `steam://joinlobby/` / `steam://connect/` link, right after a click (see below). `true` if it did. |
+| `tracker.copy_text(text)` | Puts `text` on the clipboard (at most 16 KB), right after a click like `open_url`. `true` if it did. New after 0.2.0: check `if tracker.copy_text then` if your package also runs on older ones. |
 | `tracker.has_steam_key()` | Whether the user set a Steam API key (the key itself stays hidden). |
 | `tracker.game()` | The game you're in, from the console: `{console, in_game, server_name, address, connect_address, map, players, bots, started, updated}`. `console`: the tracker is talking to the game. `players`: the others, without you. `started`: when this game began (unix time). |
 | `tracker.game_data_ready()` | Whether campaigns have been read from the game files (a few seconds after start). |
@@ -115,7 +116,7 @@ package's own folder; `print`. Not there: `io`, the rest of `os`, `package`, `de
 | `tracker.format_duration(seconds)` | `"2 h 15 min"` |
 | `tracker.thousands(n)` | `"12,345"` |
 
-`tracker.open_url` works only inside `draw()` / `settings()`, in a frame where one of your widgets was clicked:
+`tracker.open_url` (and `tracker.copy_text`) work only inside `draw()` / `settings()`, in a frame where one of your widgets was clicked:
 `ui.button`, `ui.small_button`, `ui.selectable`, `ui.clicked()` or `ui.double_clicked()` returned true, or
 `ui.checkbox` / `ui.combo` changed. One click opens one link. Otherwise it does nothing, writes a line to the
 script log and returns `false`. This stops a script opening pages by itself; it can't tell what the user meant

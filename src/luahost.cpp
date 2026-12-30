@@ -548,7 +548,7 @@ private:
             {"get", Get}, {"set", Set}, {"has_steam_key", HasSteamKey}, {"game", Game},
             {"game_data_ready", GameReady}, {"campaigns", Campaigns}, {"campaign", CampaignOf},
             {"campaign_title", CampaignTitle_}, {"format_ago", FormatAgo_}, {"format_duration", FormatDuration_},
-            {"thousands", Thousands}, {nullptr, nullptr}};
+            {"thousands", Thousands}, {"copy_text", CopyText}, {nullptr, nullptr}};
         luaL_newlib(L, tracker);
         lua_setglobal(L, "tracker");
 
@@ -653,6 +653,18 @@ private:
     }
 
     static int Toast_(lua_State* L) { Toast(TheApp(L), luaL_checkstring(L, 1)); return 0; }
+
+    // Onto the clipboard: like open_url, only for something the user just clicked
+    static int CopyText(lua_State* L) {
+        size_t n = 0;
+        const char* text = luaL_checklstring(L, 1, &n);
+        if (n > 16 * 1024 || strlen(text) != n) luaL_argerror(L, 1, "at most 16 KB of text");
+        bool clicked = LuaUiTakeClick();
+        if (clicked) ImGui::SetClipboardText(text);
+        else Self(L)->AddLog("tracker.copy_text: not copied, it works only right after a click");
+        lua_pushboolean(L, clicked);
+        return 1;
+    }
 
     // https:// pages, and Steam's own joinlobby / connect links
     static int OpenUrl_(lua_State* L) {

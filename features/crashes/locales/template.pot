@@ -1,0 +1,347 @@
+# Translation template for the crashes feature of Left4Tools.
+#
+# To translate: copy this file to features\crashes\locales\<code>.po (de.po, es.po, pt-BR.po...), fill in every msgstr,
+# put your language's name in X-Language-Name, then restart the tracker (or Settings > Appearance > Reload languages).
+# Keep %s, %d, %lld and \n exactly as they are, in the same order. An empty msgstr shows the English text.
+# Poedit (poedit.net) or any text editor that saves UTF-8 works.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: \n"
+"X-Language-Name: \n"
+"Last-Translator: \n"
+
+#: features/crashes/main.lua:9
+msgid "Crashes"
+msgstr ""
+
+#: features/crashes/main.lua:12
+msgid "read from an address that isn't there"
+msgstr ""
+
+#: features/crashes/main.lua:12
+msgid "wrote to an address that isn't there"
+msgstr ""
+
+#: features/crashes/main.lua:13
+msgid "ran into an address that isn't code"
+msgstr ""
+
+#: features/crashes/main.lua:13
+msgid "read through an empty pointer"
+msgstr ""
+
+#: features/crashes/main.lua:14
+msgid "wrote through an empty pointer"
+msgstr ""
+
+#: features/crashes/main.lua:14
+msgid "called through an empty pointer"
+msgstr ""
+
+#: features/crashes/main.lua:15
+msgid "access violation"
+msgstr ""
+
+#: features/crashes/main.lua:15
+msgid "stack overflow"
+msgstr ""
+
+#: features/crashes/main.lua:15
+msgid "illegal instruction"
+msgstr ""
+
+#: features/crashes/main.lua:16
+msgid "privileged instruction"
+msgstr ""
+
+#: features/crashes/main.lua:16
+msgid "division error"
+msgstr ""
+
+#: features/crashes/main.lua:16
+msgid "the game stopped itself"
+msgstr ""
+
+#: features/crashes/main.lua:17
+msgid "unhandled C++ exception"
+msgstr ""
+
+#: features/crashes/main.lua:17
+msgid "damaged memory (heap)"
+msgstr ""
+
+#: features/crashes/main.lua:17
+msgid "failed a security check"
+msgstr ""
+
+#: features/crashes/main.lua:18
+msgid "out of memory"
+msgstr ""
+
+#: features/crashes/main.lua:18
+msgid "a file or the page file couldn't be read"
+msgstr ""
+
+#: features/crashes/main.lua:19
+msgid "no error recorded"
+msgstr ""
+
+#: features/crashes/main.lua:19
+msgid "another error"
+msgstr ""
+
+#: features/crashes/main.lua:23
+msgid "The game folder wasn't found (Settings > Game files)."
+msgstr ""
+
+#: features/crashes/main.lua:24
+msgid "The file can't be read (still being written?)."
+msgstr ""
+
+#: features/crashes/main.lua:25
+msgid "Not a crash dump, or an empty one."
+msgstr ""
+
+#: features/crashes/main.lua:26
+msgid "The dump is damaged or cut short."
+msgstr ""
+
+#: features/crashes/main.lua:27
+msgid "A 64-bit dump: the game is a 32-bit program, so this isn't one of its crashes."
+msgstr ""
+
+#: features/crashes/main.lua:28
+msgid "That dump isn't there any more."
+msgstr ""
+
+#: features/crashes/main.lua:29
+msgid "It couldn't be moved to the Recycle Bin, so it was left where it is."
+msgstr ""
+
+#: features/crashes/main.lua:30
+msgid "The crashes program failed."
+msgstr ""
+
+#: features/crashes/main.lua:75
+msgid "The game left a new crash dump. See the Crashes tab."
+msgstr ""
+
+#: features/crashes/main.lua:126
+#, c-format
+msgid "address %s, in no module"
+msgstr ""
+
+#: features/crashes/main.lua:131
+msgid "memory nearly full"
+msgstr ""
+
+#: features/crashes/main.lua:147
+#, c-format
+msgid "The game had used %.1f of the %.0f GB it can address (it is a 32-bit program), so running out of memory may be the cause. Fewer or smaller addons (skins, sounds, maps) may help."
+msgstr ""
+
+#: features/crashes/main.lua:151
+#, c-format
+msgid "The crash happened inside the graphics driver (%s). Updating or reinstalling the driver may help."
+msgstr ""
+
+#: features/crashes/main.lua:153
+#, c-format
+msgid "The crash happened inside %s, which isn't part of the game or Windows. If it belongs to an overlay or tool you can turn off, try without it."
+msgstr ""
+
+#: features/crashes/main.lua:156
+msgid "Windows couldn't read part of a file. A disk problem or damaged game files are possible: let Steam verify the game files."
+msgstr ""
+
+#: features/crashes/main.lua:158
+msgid "Something called itself without end. A script from an addon or a server plugin can do that."
+msgstr ""
+
+#: features/crashes/main.lua:162
+#, c-format
+msgid "The game has crashed at this same place %d times. If you use addons, one of them may be behind it."
+msgstr ""
+
+#: features/crashes/main.lua:164
+msgid "Another version of the game crashed at the same offset, so it may be the same problem. If you use addons, one of them may be behind it."
+msgstr ""
+
+#: features/crashes/main.lua:167
+msgid "The Addons package can search for it: turn it on in Settings > Features, then Addons > Find the culprit."
+msgstr ""
+
+#: features/crashes/main.lua:169
+msgid "The Addons package can search for it (it isn't installed: see Settings > Features > Get packages)."
+msgstr ""
+
+#: features/crashes/main.lua:173
+msgid "The game has been updated since this crash, so it may not happen any more."
+msgstr ""
+
+#: features/crashes/main.lua:183
+msgid "Reading the dump..."
+msgstr ""
+
+#: features/crashes/main.lua:188
+#, c-format
+msgid "%s: %s"
+msgstr ""
+
+#: features/crashes/main.lua:190
+#, c-format
+msgid "error code %s"
+msgstr ""
+
+#: features/crashes/main.lua:191
+#, c-format
+msgid "module version %s"
+msgstr ""
+
+#: features/crashes/main.lua:192
+#, c-format
+msgid "module built %s"
+msgstr ""
+
+#: features/crashes/main.lua:193
+msgid "the module had already been unloaded"
+msgstr ""
+
+#: features/crashes/main.lua:197
+#, c-format
+msgid "game build %s"
+msgstr ""
+
+#: features/crashes/main.lua:198
+#, c-format
+msgid "engine.dll of %s"
+msgstr ""
+
+#: features/crashes/main.lua:199
+#, c-format
+msgid "map %s"
+msgstr ""
+
+#: features/crashes/main.lua:200
+#, c-format
+msgid "after %s"
+msgstr ""
+
+#: features/crashes/main.lua:201
+msgid "on a server"
+msgstr ""
+
+#: features/crashes/main.lua:201
+msgid "not on a server"
+msgstr ""
+
+#: features/crashes/main.lua:204
+#, c-format
+msgid "Memory addresses in use: %d of %d MB"
+msgstr ""
+
+#: features/crashes/main.lua:208
+#, c-format
+msgid "%d more dump(s) crashed at the same offset in another version of that module."
+msgstr ""
+
+#: features/crashes/main.lua:212
+msgid "What you can try"
+msgstr ""
+
+#: features/crashes/main.lua:215
+msgid "Nothing in this dump points to a particular cause."
+msgstr ""
+
+#: features/crashes/main.lua:219
+msgid "Copy report"
+msgstr ""
+
+#: features/crashes/main.lua:219
+msgid "Report copied."
+msgstr ""
+
+#: features/crashes/main.lua:222
+msgid "Hide report"
+msgstr ""
+
+#: features/crashes/main.lua:222
+msgid "Show report"
+msgstr ""
+
+#: features/crashes/main.lua:230
+msgid "Seen on the stack"
+msgstr ""
+
+#: features/crashes/main.lua:231
+msgid "Without the game's symbols this is a guess: places the crashed thread may have come through, among old leftovers."
+msgstr ""
+
+#: features/crashes/main.lua:232
+msgid "Nothing usable."
+msgstr ""
+
+#: features/crashes/main.lua:236
+msgid "(not checked: the game file has changed since)"
+msgstr ""
+
+#: features/crashes/main.lua:240
+msgid "Loaded into the game from elsewhere"
+msgstr ""
+
+#: features/crashes/main.lua:241
+msgid "Overlays and other tools. Being here doesn't mean they had anything to do with the crash."
+msgstr ""
+
+#: features/crashes/main.lua:253 features/crashes/main.lua:255
+msgid "Delete this dump?"
+msgstr ""
+
+#: features/crashes/main.lua:256
+#, c-format
+msgid "%s (%.0f MB) goes to the Recycle Bin."
+msgstr ""
+
+#: features/crashes/main.lua:259 features/crashes/main.lua:336
+msgid "Delete"
+msgstr ""
+
+#: features/crashes/main.lua:266
+msgid "Cancel"
+msgstr ""
+
+#: features/crashes/main.lua:290
+#, c-format
+msgid "%d crash dumps, %.0f MB"
+msgstr ""
+
+#: features/crashes/main.lua:293
+msgid "Refresh"
+msgstr ""
+
+#: features/crashes/main.lua:295
+msgid "Open the folder"
+msgstr ""
+
+#: features/crashes/main.lua:300
+msgid "No crash dumps in the game folder."
+msgstr ""
+
+#: features/crashes/main.lua:305
+msgid "When"
+msgstr ""
+
+#: features/crashes/main.lua:306
+msgid "Crashed at"
+msgstr ""
+
+#: features/crashes/main.lua:307
+msgid "What happened"
+msgstr ""
+
+#: features/crashes/main.lua:330
+#, c-format
+msgid "same crash, %d times"
+msgstr ""
+
