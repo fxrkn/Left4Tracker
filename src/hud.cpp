@@ -114,6 +114,16 @@ void DrawEventLine(const TrackerEvent& e, bool withTime) {
             if (e.hasNote) Part(kBlue, std::string("  ") + T("note"));
             break;
         }
+        case EventType::Warning: {
+            std::string why = e.trust == 3 ? T("on your Avoid list") : "";
+            if (e.banned) why += (why.empty() ? "" : ", ") + std::string(T("has a ban on record"));
+            Part(kRed, "! ", first);
+            ImGui::SameLine(0, 0);
+            ImGui::PushTextWrapPos(0.0f);
+            ImGui::TextColored(kRed, "%s: %s", e.name.c_str(), why.c_str());
+            ImGui::PopTextWrapPos();
+            break;
+        }
         case EventType::Rename:
             Part(kYellow, "~ " + e.previousName, first);
             Part(Grey(), T(" is now "));
@@ -326,6 +336,15 @@ bool Hud::Update(const Config& cfg, const HudFrame& frame, HWND mainWindow, bool
         s.Colors[ImGuiCol_Separator] = ImVec4(1, 1, 1, 0.12f);
         UseThemeFont(fonts_);
     }
+    Render(cfg, frame);
+    ImGui::SetCurrentContext(prev);
+
+    swapChain_->Present(vsync ? 1 : 0, 0);
+    return true;
+}
+
+// One frame into the back buffer; the HUD's context is the current one.
+void Hud::Render(const Config& cfg, const HudFrame& frame) {
     ImGui_ImplDX11_NewFrame();
     ImGui::NewFrame();
     Draw(cfg, frame);
@@ -334,11 +353,25 @@ bool Hud::Update(const Config& cfg, const HudFrame& frame, HWND mainWindow, bool
     context_->OMSetRenderTargets(1, &rtv_, nullptr);
     context_->ClearRenderTargetView(rtv_, clear);
     ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
-    ImGui::SetCurrentContext(prev);
-
-    swapChain_->Present(vsync ? 1 : 0, 0);
-    return true;
 }
+
+#ifdef UI_TEST
+// Test builds: draws the HUD without showing its window, for a screenshot of the back buffer.
+IDXGISwapChain* Hud::TestRender(const Config& cfg, const HudFrame& frame) {
+    if (!hwnd_ || !swapChain_) return nullptr;
+    ImGuiContext* prev = ImGui::GetCurrentContext();
+    ImGui::SetCurrentContext(imgui_);
+    ImGui::GetIO().DisplaySize = ImVec2((float)w_, (float)h_);
+    ImGui::GetIO().DeltaTime = 1.0f / 60.0f;
+    ImGuiStyle& s = ImGui::GetStyle();
+    ApplyThemeColors(s);
+    s.Colors[ImGuiCol_WindowBg] = CurrentTheme().hudBg;
+    UseThemeFont(fonts_);
+    for (int i = 0; i < 3; ++i) Render(cfg, frame);   // auto-sized windows settle after a frame or two
+    ImGui::SetCurrentContext(prev);
+    return swapChain_;
+}
+#endif
 
 void Hud::Draw(const Config& cfg, const HudFrame& f) {
     ImGuiIO& io = ImGui::GetIO();

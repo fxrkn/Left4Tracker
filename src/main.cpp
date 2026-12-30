@@ -27,6 +27,7 @@
 #include "app.h"
 #include "firewall.h"
 #include "i18n.h"
+#include "sound.h"
 #include "theme.h"
 #include "util.h"
 #include "version.h"
@@ -452,6 +453,128 @@ static std::string ServerName(const GameRow& g) {
     return s.empty() ? std::string(T("Unknown server")) : s;
 }
 
+static bool IsBanned(const PlayerInfo& p) { return p.vacBans > 0 || p.gameBans > 0 || p.communityBanned; }
+
+// ---------------------------------------------------------------- the last game's players
+
+// Players there for less than this aren't asked about: they only passed through
+static const int64_t kReviewMinSeconds = 120;
+
+static std::string JoinIds(const std::vector<int64_t>& ids) {
+    std::string s;
+    for (int64_t id : ids) s += (s.empty() ? "" : ",") + std::to_string(id);
+    return s;
+}
+
+static std::vector<int64_t> SplitIds(const std::string& s) {
+    std::vector<int64_t> out;
+    for (size_t i = 0; i < s.size();) {
+        size_t end = std::min(s.find(',', i), s.size());
+        if (int64_t id = _strtoi64(s.substr(i, end - i).c_str(), nullptr, 10)) out.push_back(id);
+        i = end + 1;
+    }
+    return out;
+}
+
+// The people of a finished game worth asking about, longest together first
+static std::vector<ReviewRow> ReviewRows(App& a, const std::vector<int64_t>& games) {
+    int64_t atLeast = kReviewMinSeconds;
+#ifdef UI_TEST
+    if (const char* s = getenv("TRACKER_TEST_MINTIME")) atLeast = atoi(s);
+#endif
+    std::vector<ReviewRow> rows;
+    for (int64_t game : games)
+        for (const GamePlayer& gp : a.db.GetGamePlayers(game)) {
+            if (gp.steamId == a.selfId) continue;
+            auto it = std::find_if(rows.begin(), rows.end(), [&](const ReviewRow& r) { return r.steamId == gp.steamId; });
+            if (it == rows.end()) it = rows.insert(rows.end(), ReviewRow{gp.steamId});
+            it->name = gp.name;
+            it->seconds += gp.last - gp.first;
+        }
+    rows.erase(std::remove_if(rows.begin(), rows.end(), [&](const ReviewRow& r) { return r.seconds < atLeast; }), rows.end());
+    for (ReviewRow& r : rows) {
+        a.db.GetPlayer(r.steamId, r.info);
+        r.hadVerdict = r.info.trust != TrustNone;
+    }
+    std::stable_sort(rows.begin(), rows.end(), [](const ReviewRow& x, const ReviewRow& y) {
+        return x.hadVerdict != y.hadVerdict ? y.hadVerdict : x.seconds > y.seconds;
+    });
+    return rows;
+}
+
+static bool Skipped(const App& a, uint64_t sid) {
+    return ("," + a.cfg.reviewSkip + ",").find("," + std::to_string(sid) + ",") != std::string::npos;
+}
+
+// Players shown who still have no verdict
+static int ToRate(const App& a) {
+    int n = 0;
+    for (const ReviewRow& r : a.review) n += !r.info.trust && !Skipped(a, r.steamId);
+    return n;
+}
+
+static void DismissReview(App& a) {
+    a.cfg.reviewGames.clear();
+    a.cfg.reviewSkip.clear();
+    a.reviewLoaded.clear();
+    a.review.clear();
+    SaveConfigSoon(a);
+}
+
+// Picks up games that ended, and keeps the rows of the one asked about up to date
+static void UpdateReview(App& a) {
+    for (const std::vector<int64_t>& ended : a.tracker->TakeEndedGames()) {
+        if (!a.cfg.reviewPlayers) continue;
+        // A game with nobody to ask about leaves the one before it
+        if (ReviewRows(a, ended).empty()) continue;
+        a.cfg.reviewGames = JoinIds(ended);
+        a.cfg.reviewSkip.clear();
+        a.reviewLoaded.clear();
+        SaveConfigSoon(a);
+        Toast(a, T("Game over: you can rate the players you met (Current game tab)."));
+    }
+    std::string open = a.cfg.reviewPlayers ? JoinIds(a.tracker->OpenGame()) : "";
+    if (open != a.cfg.reviewOpen) {
+        a.cfg.reviewOpen = open;
+        SaveConfigSoon(a);
+    }
+    if (!a.cfg.reviewPlayers && !a.cfg.reviewGames.empty()) DismissReview(a);
+    if (a.cfg.reviewGames != a.reviewLoaded) {
+        std::vector<int64_t> ids = SplitIds(a.cfg.reviewGames);
+        a.review = ReviewRows(a, ids);
+        if (a.review.empty() || !a.db.GetGame(ids.back(), a.reviewGame)) DismissReview(a);
+        a.reviewLoaded = a.cfg.reviewGames;
+        a.reviewArrived = true;
+    }
+    for (ReviewRow& r : a.review) a.db.GetPlayer(r.steamId, r.info);
+}
+
+// ---------------------------------------------------------------- warnings
+
+// Someone in the game who is on your Avoid list or has a ban on record: once per player and game.
+// Looked at every second, so a ban Steam tells about later still warns, when it is known.
+static void CheckWarnings(App& a) {
+    bool fresh = a.lobby.updated > 0 && NowUnix() - a.lobby.updated <= a.cfg.pollSeconds * 3 + 5;
+    if (!fresh || !a.lobby.inGame) return;
+    if (a.lobby.gameId != a.warnedGame) {
+        a.warnedGame = a.lobby.gameId;
+        a.warned.clear();
+    }
+    bool any = false;
+    for (const LobbyRow& r : a.lobbyRows) {
+        bool avoid = a.cfg.warnAvoid && r.info.trust == TrustAvoid;
+        bool banned = a.cfg.warnBanned && (r.info.vacBans > 0 || r.info.gameBans > 0);
+        if ((!avoid && !banned) || !a.warned.insert(r.lobby.steamId).second) continue;
+        a.tracker->Warn(r.lobby.steamId, r.lobby.name, avoid, banned);
+        any = true;
+    }
+    // One sound for all of them, also when their bans come in one after another
+    if (any && a.cfg.warnSound && NowSec() - a.lastSound > 10) {
+        a.lastSound = NowSec();
+        PlayWarningSound(a.cfg.warnVolume);
+    }
+}
+
 static void RefreshData(App& a, bool force = false) {
     double t = NowSec();
     if (!force && t < a.nextRefresh) return;
@@ -484,6 +607,8 @@ static void RefreshData(App& a, bool force = false) {
     if (laterNew > a.laterBansNew) Toast(a, Fmt(T("%d player(s) banned since you met them: see History."), laterNew));
     a.laterBansNew = laterNew;
     a.games = a.db.ListGames(1000);
+    CheckWarnings(a);
+    UpdateReview(a);
     a.events = a.tracker->Events();
     a.chat = a.db.GetChat(0, Trim(a.chatSearchBuf), a.chatLimit);
     if (a.selected) LoadDetail(a, false);
@@ -557,8 +682,6 @@ static void CenterTextInRow(float rowH) {
     float pad = (rowH - ImGui::GetTextLineHeight()) * 0.5f;
     if (pad > 0) ImGui::SetCursorPosY(ImGui::GetCursorPosY() + pad);
 }
-
-static bool IsBanned(const PlayerInfo& p) { return p.vacBans > 0 || p.gameBans > 0 || p.communityBanned; }
 
 static std::string HoursText(const PlayerInfo& p) {
     if (p.l4d2Minutes >= 0) {
@@ -793,6 +916,33 @@ static void OpenGame(App& a, int64_t id) {
     a.switchTab = 1;
 }
 
+static const char* kTrustNames[] = {N_("No verdict"), N_("Trusted"), N_("Sus"), N_("Avoid")};
+
+// Your verdict on a player, from their page or from the panel after a game
+static void SetVerdict(App& a, uint64_t sid, int trust) {
+    // You needn't be warned about someone you have just put on the list
+    for (const LobbyRow& r : a.lobbyRows)
+        if (r.lobby.steamId == sid && trust == TrustAvoid) a.warned.insert(sid);
+    if (a.db.SaveTrust(sid, trust)) {
+        RefreshData(a, true);
+        Toast(a, trust ? Fmt(T("Marked as %s."), T(kTrustNames[trust])) : std::string(T("Verdict cleared.")));
+    } else {
+        Toast(a, T("Couldn't save the verdict."));
+    }
+}
+
+// A button in the trust level's colour, filled when it is the current one
+static bool VerdictButton(int trust, const char* label, bool on, bool compact) {
+    ImVec4 col = trust ? TrustColor(trust) : ImVec4(0.45f, 0.47f, 0.50f, 1.0f);
+    ImGui::PushStyleColor(ImGuiCol_Button, on ? ImVec4(col.x * 0.55f, col.y * 0.55f, col.z * 0.55f, 1.0f)
+                                              : ImGui::GetStyleColorVec4(ImGuiCol_FrameBg));
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(col.x * 0.45f, col.y * 0.45f, col.z * 0.45f, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_Text, on ? ImVec4(1, 1, 1, 1) : col);
+    bool clicked = compact ? ImGui::SmallButton(label) : ImGui::Button(label);
+    ImGui::PopStyleColor(3);
+    return clicked;
+}
+
 static void DrawDetail(App& a) {
     float closeW = ImGui::CalcTextSize(T("Close")).x + ImGui::GetStyle().FramePadding.x * 2;
     float right = ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x;
@@ -853,26 +1003,11 @@ static void DrawDetail(App& a) {
 
     // Your verdict, one click
     ImGui::Spacing();
-    static const char* trustNames[] = {N_("No verdict"), N_("Trusted"), N_("Sus"), N_("Avoid")};
     for (int i = 0; i < 4; ++i) {
         if (i) ImGui::SameLine(0, S(2));
-        bool on = p.trust == i;
-        ImVec4 col = i ? TrustColor(i) : ImVec4(0.45f, 0.47f, 0.50f, 1.0f);
-        ImGui::PushStyleColor(ImGuiCol_Button, on ? ImVec4(col.x * 0.55f, col.y * 0.55f, col.z * 0.55f, 1.0f)
-                                                  : ImGui::GetStyleColorVec4(ImGuiCol_FrameBg));
-        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(col.x * 0.45f, col.y * 0.45f, col.z * 0.45f, 1.0f));
-        ImGui::PushStyleColor(ImGuiCol_Text, on ? ImVec4(1, 1, 1, 1) : col);
         ImGui::PushID(i);
-        if (ImGui::Button(T(trustNames[i])) && !on) {
-            if (a.db.SaveTrust(p.steamId, i)) {
-                RefreshData(a, true);
-                Toast(a, i ? Fmt(T("Marked as %s."), T(trustNames[i])) : std::string(T("Verdict cleared.")));
-            } else {
-                Toast(a, T("Couldn't save the verdict."));
-            }
-        }
+        if (VerdictButton(i, T(kTrustNames[i]), p.trust == i, false) && p.trust != i) SetVerdict(a, p.steamId, i);
         ImGui::PopID();
-        ImGui::PopStyleColor(3);
     }
 
     ImGui::Spacing();
@@ -1117,6 +1252,94 @@ static void DrawCurrentGameHeader(App& a) {
     std::string since = a.lobby.gameStart ? "  |  " + Fmt(T("playing for %s"), FormatDuration(NowUnix() - a.lobby.gameStart).c_str()) : "";
     ImGui::TextDisabled("%s%s", a.lobby.hostname.c_str(), since.c_str());
     ImGui::EndGroup();
+    ImGui::Spacing();
+}
+
+// The players of the game that just ended, for a quick verdict. Part of the tab: nothing pops up.
+static void DrawReview(App& a) {
+    if (a.review.empty()) return;
+    int shown = 0;
+    for (const ReviewRow& r : a.review) shown += !Skipped(a, r.steamId);
+    // Folded while you're busy playing the next one, open when you aren't; in between it stays as you leave it
+    bool playing = a.lobby.inGame && NowUnix() - a.lobby.updated <= a.cfg.pollSeconds * 3 + 5;
+    if (a.reviewArrived || playing != a.reviewPlaying) {
+        a.reviewArrived = false;
+        a.reviewPlaying = playing;
+        ImGui::SetNextItemOpen(!playing);
+    }
+    std::string title = Fmt(T("Last game: %s, %s (%d players)"), CampaignTitle(a, a.reviewGame.campaign).c_str(),
+                            FormatAgo(a.reviewGame.end).c_str(), shown) + "###review";
+    bool keep = true;
+    bool open = ImGui::CollapsingHeader(title.c_str(), &keep);   // the x dismisses it
+    if (!keep || !shown) {
+        DismissReview(a);
+        return;
+    }
+    if (!open) return;
+
+    float most = ImGui::GetContentRegionAvail().y * (playing ? 0.40f : 0.62f);
+    ImGui::SetNextWindowSizeConstraints(ImVec2(0, 0), ImVec2(FLT_MAX, most));
+    ImGui::BeginChild("reviewlist", ImVec2(0, 0), ImGuiChildFlags_AutoResizeY);
+    const float rowH = S(30);
+    ImGui::TextDisabled("%s", ServerName(a.reviewGame).c_str());
+    if (ImGui::BeginTable("reviewrows", 5, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH)) {
+        ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, rowH);
+        ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch);
+        ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
+        ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
+        ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed);
+        for (size_t row = 0; row < a.review.size(); ++row) {
+            const ReviewRow r = a.review[row];   // a copy: a click refreshes, which can replace the list
+            if (Skipped(a, r.steamId)) continue;
+            const PlayerInfo& p = r.info;
+            const uint64_t sid = r.steamId;
+            const float h = r.hadVerdict ? ImGui::GetTextLineHeight() : rowH;   // already rated: a small row
+            ImGui::PushID((void*)(intptr_t)sid);
+            ImGui::TableNextRow(0, h);
+            ImGui::TableNextColumn();
+            if (!r.hadVerdict) DrawAvatar(a, sid, p.avatarUrl, rowH);
+            ImGui::TableNextColumn();
+            CenterTextInRow(h);
+            if (IsBanned(p) || p.trust == TrustAvoid) ImGui::PushStyleColor(ImGuiCol_Text, kRed);
+            bool clicked = ImGui::Selectable(r.name.c_str(), a.selected == sid, 0,
+                                             ImVec2(ImGui::CalcTextSize(r.name.c_str(), nullptr, true).x, 0));
+            if (IsBanned(p) || p.trust == TrustAvoid) ImGui::PopStyleColor();
+            if (clicked) Select(a, sid);
+            if (p.vacBans > 0 || p.gameBans > 0) {
+                ImGui::SameLine();
+                ImGui::TextColored(kRed, "%s", p.vacBans > 0 ? T("VAC BAN") : T("BAN"));
+                if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", T("Has a ban on record; it may be from another game."));
+            }
+            ImGui::TableNextColumn();
+            CenterTextInRow(h);
+            if (p.sessions <= 1) ImGui::TextColored(kGreen, "%s", T("first time"));
+            else ImGui::TextDisabled(T("met %dx"), p.sessions);
+            ImGui::TableNextColumn();
+            CenterTextInRow(h);
+            ImGui::TextDisabled("%s", FormatDuration(r.seconds).c_str());
+            ImGui::TableNextColumn();
+            if (!r.hadVerdict) ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (rowH - ImGui::GetFrameHeight()) * 0.5f);
+            for (int i = 1; i < 4; ++i) {
+                if (i > 1) ImGui::SameLine(0, S(2));
+                ImGui::PushID(i);
+                if (VerdictButton(i, T(kTrustNames[i]), p.trust == i, r.hadVerdict) && p.trust != i) SetVerdict(a, sid, i);
+                ImGui::PopID();
+            }
+            ImGui::SameLine(0, S(8));
+            const char* last = p.trust ? T("Clear###last") : T("Skip###last");
+            if (r.hadVerdict ? ImGui::SmallButton(last) : ImGui::Button(last)) {
+                if (p.trust) {
+                    SetVerdict(a, sid, TrustNone);
+                } else {
+                    a.cfg.reviewSkip += (a.cfg.reviewSkip.empty() ? "" : ",") + std::to_string(sid);
+                    SaveConfigSoon(a);
+                }
+            }
+            ImGui::PopID();
+        }
+        ImGui::EndTable();
+    }
+    ImGui::EndChild();
     ImGui::Spacing();
 }
 
@@ -1686,9 +1909,9 @@ static bool DrawVideo(App& a, const ImGuiViewport* vp) {
 
 // ---------------------------------------------------------------- Settings
 
-enum SettingsPage { PageGame, PageSteam, PageAppearance, PageHud, PageHotkeys, PageFeatures, PageData, PageAbout, PageCount };
+enum SettingsPage { PageGame, PageSteam, PageAppearance, PageHud, PageHotkeys, PageFeatures, PagePlayers, PageData, PageAbout, PageCount };
 static const char* kSettingsPages[PageCount] = {N_("Game & console"), N_("Steam"), N_("Appearance"), N_("Mini HUD"),
-                                                N_("Hotkeys"), N_("Features"), N_("Data"), N_("About")};
+                                                N_("Hotkeys"), N_("Features"), N_("Players"), N_("Data"), N_("About")};
 
 // Applies the fields edited in text boxes (API key, console connection).
 static void SaveAndApply(App& a) {
@@ -1946,6 +2169,24 @@ static void DrawSettingsHud(App& a) {
     ImGui::SameLine();
     hudChanged |= ImGui::Checkbox(T("Show chat"), &a.cfg.hudShowChat);
     if (hudChanged) SaveConfigSoon(a);
+}
+
+static void DrawSettingsPlayers(App& a) {
+    PageTitle(T("Players"));
+    bool changed = ImGui::Checkbox(T("After a game, offer a quick verdict on the players in it"), &a.cfg.reviewPlayers);
+    ImGui::TextDisabled("%s", T("Shown in the Current game tab. Nothing pops up over the game."));
+    ImGui::Spacing();
+    ImGui::SeparatorText(T("Warn me when someone in my game"));
+    changed |= ImGui::Checkbox(T("is on my Avoid list"), &a.cfg.warnAvoid);
+    changed |= ImGui::Checkbox(T("has a VAC or game ban on record"), &a.cfg.warnBanned);
+    ImGui::TextDisabled("%s", T("A line in Activity and on the mini HUD, once per player and game. A ban may be from another game."));
+    ImGui::Spacing();
+    changed |= ImGui::Checkbox(T("Play a short sound too"), &a.cfg.warnSound);
+    ImGui::SetNextItemWidth(S(200));
+    changed |= ImGui::SliderInt(T("Volume"), &a.cfg.warnVolume, 0, 100, "%d%%", ImGuiSliderFlags_AlwaysClamp);
+    ImGui::SameLine();
+    if (ImGui::Button(T("Test"))) PlayWarningSound(a.cfg.warnVolume);
+    if (changed) SaveConfigSoon(a);
 }
 
 static void DrawSettingsHotkeys(App& a) {
@@ -2304,6 +2545,7 @@ static void DrawSettings(App& a) {
         case PageHud: DrawSettingsHud(a); break;
         case PageHotkeys: DrawSettingsHotkeys(a); break;
         case PageFeatures: DrawSettingsFeatures(a); break;
+        case PagePlayers: DrawSettingsPlayers(a); break;
         case PageData: DrawSettingsData(a); break;
         default: DrawSettingsAbout(a); break;
     }
@@ -2368,9 +2610,10 @@ static void DrawUi(App& a) {
             SaveConfigSoon(a);
         }
         if (ImGui::IsItemHovered()) ImGui::SetTooltip(T("Show / hide the player panel"));
-        char lobbyLabel[64];
-        snprintf(lobbyLabel, sizeof(lobbyLabel), "%s###lobby", Fmt(T("Current game (%d)"), (int)a.lobbyRows.size()).c_str());
-        bool lobbyTab = ImGui::BeginTabItem(lobbyLabel);
+        std::string lobbyLabel = Fmt(T("Current game (%d)"), (int)a.lobbyRows.size());
+        if (int n = ToRate(a)) lobbyLabel += " - " + Fmt(T("%d to rate"), n);
+        lobbyLabel += "###lobby";
+        bool lobbyTab = ImGui::BeginTabItem(lobbyLabel.c_str());
         if (lobbyTab) ImGui::EndTabItem();
         auto tabFlags = [&](int tab) { return a.switchTab == tab ? ImGuiTabItemFlags_SetSelected : 0; };
         // Games, players and the chat log are pages of History
@@ -2435,6 +2678,7 @@ static void DrawUi(App& a) {
             ImGui::BeginChild("list", ImVec2(0, 0));
             if (lobbyTab) {
                 DrawCurrentGameHeader(a);
+                DrawReview(a);
                 float activityH = ImGui::GetContentRegionAvail().y * 0.38f;
                 ImGui::BeginChild("lobbytable", ImVec2(0, -activityH));
                 DrawLobby(a);
@@ -2623,9 +2867,9 @@ static LRESULT WINAPI WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 #ifdef UI_TEST
 #include <wincodec.h>
 // Test builds only: writes the current back buffer to a PNG.
-static void SaveBackBuffer(const char* path) {
+static void SaveBackBuffer(const char* path, IDXGISwapChain* chain) {
     ID3D11Texture2D* back = nullptr;
-    g_swapChain->GetBuffer(0, IID_PPV_ARGS(&back));
+    chain->GetBuffer(0, IID_PPV_ARGS(&back));
     D3D11_TEXTURE2D_DESC d;
     back->GetDesc(&d);
     d.Usage = D3D11_USAGE_STAGING;
@@ -2672,6 +2916,33 @@ static void SaveBackBuffer(const char* path) {
     }
     staging->Release();
     back->Release();
+}
+#endif
+
+#ifdef UI_TEST
+// Test builds: TRACKER_TEST_BANS="steamid@seconds,..." saves a VAC ban for them that long after the start,
+// as if Steam had just answered.
+static void TestLateBans(App& a) {
+    static const double start = NowSec();
+    static std::string done = ",";
+    const char* list = getenv("TRACKER_TEST_BANS");
+    for (const char* p = list; p && *p;) {
+        char* end = nullptr;
+        uint64_t sid = strtoull(p, &end, 10);
+        if (!end || *end != '@') break;
+        double after = strtod(end + 1, &end);
+        std::string key = std::to_string(sid) + ",";
+        if (NowSec() - start >= after && done.find("," + key) == std::string::npos) {
+            ProfileData d;
+            d.hasBans = true;
+            d.vacBans = 1;
+            d.daysSinceBan = 400;
+            a.db.SaveProfile(sid, d, NowUnix());
+            PlayerInfo check;
+            if (a.db.GetPlayer(sid, check)) done += key;   // (not met yet: try again)
+        }
+        p = *end == ',' ? end + 1 : end;
+    }
 }
 #endif
 
@@ -2792,6 +3063,10 @@ int main() {
     ImGuiContext* mainContext = ImGui::GetCurrentContext();
 
     a.selfId = GetSelfSteamId();
+#ifdef UI_TEST
+    // Test builds: never the SteamID of whoever runs them
+    if (const char* s = getenv("TRACKER_TEST_SELF")) a.selfId = _strtoui64(s, nullptr, 10);
+#endif
     a.db.SetSelf(a.selfId);
     a.fetcher.SetBanCheckDays(a.cfg.banCheckDays);
     a.fetcher.Start(&a.db, a.cfg.apiKey, a.selfId);
@@ -2809,6 +3084,10 @@ int main() {
     }
     a.avatars.Start(&a.db);
     a.tracker = std::make_unique<Tracker>(a.db, a.fetcher, &a.gameData, a.selfId);
+    if (std::vector<int64_t> open = SplitIds(a.cfg.reviewOpen); !open.empty()) {
+        GameRow g;
+        if (a.db.GetGame(open.back(), g)) a.tracker->ResumeGame(open, g.server, g.campaign, g.end);
+    }
     a.hud.Create(g_device, g_context, g_scale);
     // Campaign names come from the game files; the console connection starts once they are read
     // (well under a second), so the first game is already grouped by campaign.
@@ -2833,6 +3112,9 @@ int main() {
             if (msg.message == WM_QUIT) done = true;
         }
         if (done) break;
+#ifdef UI_TEST
+        TestLateBans(a);
+#endif
 
         if (!a.netconStarted && a.gameDataReady) StartNetcon(a);
         RefreshData(a);
@@ -2883,7 +3165,9 @@ int main() {
             ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 #ifdef UI_TEST
             if (shotMode && NowSec() >= shotAt) {   // hidden window: save the back buffer and quit
-                SaveBackBuffer(shotPath);
+                SaveBackBuffer(shotPath, g_swapChain);
+                if (const char* path = getenv("TRACKER_TEST_HUDSHOT"))
+                    if (IDXGISwapChain* hud = a.hud.TestRender(a.cfg, a.hudFrame)) SaveBackBuffer(path, hud);
                 PostQuitMessage(0);
             }
             if (shotMode) { g_swapChain->Present(0, 0); Sleep(15); } else

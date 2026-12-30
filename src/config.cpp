@@ -45,6 +45,14 @@ bool LoadConfig(const std::string& path, Config& cfg) {
         else if (key == "auto_leave_blocked") cfg.autoLeaveBlocked = val == "1";
         else if (key == "ban_check_days") cfg.banCheckDays = atoi(val.c_str());
         else if (key == "avatar_days") cfg.avatarDays = atoi(val.c_str());
+        else if (key == "review_players") cfg.reviewPlayers = val == "1";
+        else if (key == "review_open") cfg.reviewOpen = val;
+        else if (key == "review_games") cfg.reviewGames = val;
+        else if (key == "review_skip") cfg.reviewSkip = val;
+        else if (key == "warn_avoid") cfg.warnAvoid = val == "1";
+        else if (key == "warn_banned") cfg.warnBanned = val == "1";
+        else if (key == "warn_sound") cfg.warnSound = val == "1";
+        else if (key == "warn_volume") cfg.warnVolume = atoi(val.c_str());
         else if (key.find('.') != std::string::npos) cfg.features[key] = val;   // a feature's setting
         else if (const char* renamed = OldFeatureKey(key)) {
             if (!cfg.features.count(renamed)) cfg.features[renamed] = val;
@@ -77,6 +85,7 @@ bool LoadConfig(const std::string& path, Config& cfg) {
     if (cfg.pollSeconds < 2) cfg.pollSeconds = 2;
     if (cfg.avatarDays < 0) cfg.avatarDays = 0;
     cfg.banCheckDays = std::clamp(cfg.banCheckDays, 0, 365);
+    cfg.warnVolume = std::clamp(cfg.warnVolume, 0, 100);
     cfg.bgVideo = std::clamp(cfg.bgVideo, 0, 2);
     cfg.videoDarkness = std::clamp(cfg.videoDarkness, 40, 95);
     return true;
@@ -125,7 +134,17 @@ bool SaveConfig(const std::string& path, const Config& cfg) {
         << "hud_show_players=" << (cfg.hudShowPlayers ? 1 : 0) << "\n"
         << "hud_show_chat=" << (cfg.hudShowChat ? 1 : 0) << "\n"
         << "hud_event_seconds=" << cfg.hudEventSeconds << "\n"
-        << "hud_max_events=" << cfg.hudMaxEvents << "\n";
+        << "hud_max_events=" << cfg.hudMaxEvents << "\n"
+        << "# After a game, offer a quick verdict on the players in it\n"
+        << "review_players=" << (cfg.reviewPlayers ? 1 : 0) << "\n"
+        << "review_open=" << cfg.reviewOpen << "\n"
+        << "review_games=" << cfg.reviewGames << "\n"
+        << "review_skip=" << cfg.reviewSkip << "\n"
+        << "# Warn when someone on your Avoid list, or with a ban on record, is in your game. Volume: 0 to 100\n"
+        << "warn_avoid=" << (cfg.warnAvoid ? 1 : 0) << "\n"
+        << "warn_banned=" << (cfg.warnBanned ? 1 : 0) << "\n"
+        << "warn_sound=" << (cfg.warnSound ? 1 : 0) << "\n"
+        << "warn_volume=" << cfg.warnVolume << "\n";
     if (!cfg.features.empty()) {
         out << "# Optional features (the features folder): <feature>.enabled turns one on, the rest are its settings\n";
         for (const auto& [key, val] : cfg.features) out << key << "=" << val << "\n";

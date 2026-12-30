@@ -15,7 +15,12 @@ static const int64_t kLeaveAfter = 12;
 static const int64_t kLeaveAfterMapChange = 90;
 static const int64_t kMapChangeWindow = 120;
 // Back on the same server within this time = map change, not a new game.
+#ifdef UI_TEST
+// Test builds can shorten it, so that "you left" doesn't take two minutes
+static const int64_t kReconnectGrace = getenv("TRACKER_TEST_GRACE") ? atoi(getenv("TRACKER_TEST_GRACE")) : 120;
+#else
 static const int64_t kReconnectGrace = 120;
+#endif
 // Gaps longer than this (player away) don't count as time together.
 static const int64_t kSessionGap = 300;
 static const size_t kMaxEvents = 300;
@@ -50,6 +55,44 @@ std::vector<TrackerEvent> Tracker::Events() {
 std::string Tracker::SelfName() {
     std::lock_guard<std::mutex> lk(mu_);
     return selfName_;
+}
+
+void Tracker::Warn(uint64_t steamId, const std::string& name, bool avoid, bool banned) {
+    std::lock_guard<std::mutex> lk(mu_);
+    TrackerEvent e;
+    e.type = EventType::Warning;
+    e.steamId = steamId;
+    e.name = name;
+    e.trust = avoid ? 3 : 0;
+    e.banned = banned;
+    Push(e);
+}
+
+std::vector<int64_t> Tracker::OpenGame() {
+    std::lock_guard<std::mutex> lk(mu_);
+    return openGame_.empty() ? resume_.ids : openGame_;
+}
+
+std::vector<std::vector<int64_t>> Tracker::TakeEndedGames() {
+    std::lock_guard<std::mutex> lk(mu_);
+    // Away for longer than a map change or a reconnect takes: the game is over (also when it was closed,
+    // which sends no status at all)
+    int64_t now = NowUnix();
+    if (!openGame_.empty() && now - gameLastSeen_ > kReconnectGrace) {
+        endedGames_.push_back(std::move(openGame_));
+        openGame_.clear();
+    }
+    if (!resume_.ids.empty() && now - resume_.lastSeen > kReconnectGrace) {
+        endedGames_.push_back(std::move(resume_.ids));
+        resume_.ids.clear();
+    }
+    return std::move(endedGames_);
+}
+
+void Tracker::ResumeGame(std::vector<int64_t> ids, const std::string& server, const std::string& campaign,
+                         int64_t lastSeen) {
+    std::lock_guard<std::mutex> lk(mu_);
+    resume_ = {std::move(ids), server, campaign, lastSeen};
 }
 
 std::string Tracker::CampaignKey(const GameData* gd, const std::string& map, int* chapter) {
@@ -128,7 +171,17 @@ void Tracker::OnSnapshot(const StatusSnapshot& s) {
         newGame = gameId_ == 0 || server != gameServer_ || now - gameLastSeen_ > kReconnectGrace ||
                   campaign != gameCampaign_ || restarted;
         if (newGame) {
+            if (!openGame_.empty()) endedGames_.push_back(std::move(openGame_));
+            openGame_.clear();
+            if (!resume_.ids.empty()) {   // open when the tracker was closed: still the same game?
+                if (server == resume_.server && campaign == resume_.campaign && now - resume_.lastSeen <= kReconnectGrace)
+                    openGame_ = std::move(resume_.ids);
+                else
+                    endedGames_.push_back(std::move(resume_.ids));
+                resume_.ids.clear();
+            }
             gameId_ = db_.StartGame(server, s.hostname, campaign, s.map, now);
+            openGame_.push_back(gameId_);
             gameStart_ = now;
             gameServer_ = server;
             gameCampaign_ = campaign;

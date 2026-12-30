@@ -36,6 +36,18 @@ struct Config {
     int hudEventSeconds = 20;     // how long an event stays on the HUD
     int hudMaxEvents = 8;
 
+    // After a game, ask for a verdict on the players. The ids are of games (database rows)
+    bool reviewPlayers = true;
+    std::string reviewOpen;       // the game you're in, in case the tracker is closed before it ends
+    std::string reviewGames;      // the finished one still to be asked about
+    std::string reviewSkip;       // SteamIDs of it you skipped
+
+    // Warnings when someone joins your game
+    bool warnAvoid = true;        // on your Avoid list
+    bool warnBanned = true;       // a VAC or game ban on record
+    bool warnSound = false;
+    int warnVolume = 50;          // percent
+
     // Settings of optional features, "<feature id>.<name>" -> value ("lobbies.enabled" = 1).
     // Kept as they are, also for features that aren't installed right now.
     std::map<std::string, std::string> features;

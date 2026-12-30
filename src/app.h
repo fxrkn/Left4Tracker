@@ -38,6 +38,15 @@ struct GameMember {
     PlayerInfo info;
 };
 
+// A player of the finished game you're asked about.
+struct ReviewRow {
+    uint64_t steamId = 0;
+    std::string name;
+    int64_t seconds = 0;       // together, in that game
+    bool hadVerdict = false;   // had one already: shown small
+    PlayerInfo info;
+};
+
 // Map / campaign pictures decoded from the game's own VTF files.
 struct Picture {
     ID3D11ShaderResourceView* srv = nullptr;
@@ -94,6 +103,18 @@ struct App {
     std::vector<ChatEntry> chat;
     char chatSearchBuf[128] = {};
     uint64_t selfId = 0;
+
+    // The last game, while there are players of it to ask about (cfg.reviewGames)
+    std::vector<ReviewRow> review;
+    GameRow reviewGame;
+    std::string reviewLoaded;    // the cfg.reviewGames they were read for
+    bool reviewArrived = false;  // open or fold the panel on its next frame
+    bool reviewPlaying = false;  // whether you were in a game when it was last drawn
+
+    // Who was already warned about in this game, and when the last sound was
+    std::unordered_set<uint64_t> warned;
+    int64_t warnedGame = 0;
+    double lastSound = 0;
 
     // Mini HUD
     Hud hud;

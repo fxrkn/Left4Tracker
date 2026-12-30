@@ -40,7 +40,8 @@ struct LobbyState {
 };
 
 // Server: joining (connecting = true, before the map loads) or joined a server.
-enum class EventType { Info, Join, Present, Leave, Map, Chat, Rename, Game, Server };
+// Warning: someone here is on your Avoid list (trust) or has a ban on record (banned).
+enum class EventType { Info, Join, Present, Leave, Map, Chat, Rename, Game, Server, Warning };
 
 struct TrackerEvent {
     int64_t id = 0;
@@ -84,6 +85,14 @@ public:
     void Notice(const std::string& text);          // an Info event
     std::vector<TrackerEvent> Events();            // oldest first
     std::string SelfName();
+    void Warn(uint64_t steamId, const std::string& name, bool avoid, bool banned);   // a Warning event
+
+    // A game as far as asking about its players goes: its rows in the database, more than one when
+    // the tracker was restarted in the middle of it.
+    std::vector<int64_t> OpenGame();                        // the one not over yet (empty: none)
+    std::vector<std::vector<int64_t>> TakeEndedGames();     // over since the last call, oldest first
+    // The game that was open when the tracker closed: it goes on if you're still in it, else it's over.
+    void ResumeGame(std::vector<int64_t> ids, const std::string& server, const std::string& campaign, int64_t lastSeen);
 
     // "L4D2C2" for c2m3_coaster, also without game files; "map:<name>" for unknown maps.
     static std::string CampaignKey(const GameData* gd, const std::string& map, int* chapter);
@@ -133,6 +142,13 @@ private:
     std::string gameCampaign_;
     int gameChapter_ = 0;
     int64_t gameLastSeen_ = 0;
+    std::vector<int64_t> openGame_;                  // empty once the game has been reported as over
+    std::vector<std::vector<int64_t>> endedGames_;
+    struct {
+        std::vector<int64_t> ids;
+        std::string server, campaign;
+        int64_t lastSeen = 0;
+    } resume_;
 
     // Join / leave detection
     std::unordered_map<uint64_t, Present> present_;

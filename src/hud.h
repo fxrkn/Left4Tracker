@@ -70,7 +70,12 @@ public:
     // Returns true if it presented a frame.
     bool Update(const Config& cfg, const HudFrame& frame, HWND mainWindow, bool preview, bool vsync);
 
+#ifdef UI_TEST
+    IDXGISwapChain* TestRender(const Config& cfg, const HudFrame& frame);
+#endif
+
 private:
+    void Render(const Config& cfg, const HudFrame& frame);
     void Draw(const Config& cfg, const HudFrame& f);
     void CreateTarget();
 

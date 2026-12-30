@@ -46,7 +46,7 @@ set RES=obj\app.res
 
 link /nologo /OUT:bin\left4tools.exe /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup obj\*.obj obj\lua\*.obj %RES% ^
    d3d11.lib dxgi.lib d3dcompiler.lib ws2_32.lib winhttp.lib winsqlite3.lib windowscodecs.lib bcrypt.lib ^
-   ole32.lib shell32.lib user32.lib gdi32.lib advapi32.lib dwmapi.lib comdlg32.lib || exit /b 1
+   ole32.lib shell32.lib user32.lib gdi32.lib advapi32.lib dwmapi.lib comdlg32.lib winmm.lib || exit /b 1
 
 rem Themes, languages and feature packages are read from folders next to the exe
 xcopy /y /q /i themes bin\themes >nul || exit /b 1

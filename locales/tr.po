@@ -1678,3 +1678,54 @@ msgstr "Elle kurduğun klasör Geri Dönüşüm Kutusu'nda."
 #: src/store.cpp:267
 msgid "Removed. Its folder is in the Recycle Bin."
 msgstr "Kaldırıldı. Klasörü Geri Dönüşüm Kutusu'nda."
+
+msgid "on your Avoid list"
+msgstr "Uzak dur listende"
+
+msgid "has a ban on record"
+msgstr "kaydında ban var"
+
+msgid "Game over: you can rate the players you met (Current game tab)."
+msgstr "Oyun bitti: karşılaştığın oyunculara not verebilirsin (Şu anki oyun sekmesi)."
+
+msgid "Last game: %s, %s (%d players)"
+msgstr "Son oyun: %s, %s (%d oyuncu)"
+
+msgid "Has a ban on record; it may be from another game."
+msgstr "Kaydında ban var; başka bir oyundan da olabilir."
+
+msgid "Clear"
+msgstr "Temizle"
+
+msgid "Skip"
+msgstr "Geç"
+
+msgid "After a game, offer a quick verdict on the players in it"
+msgstr "Oyun bitince oyuncular için hızlıca karar sor"
+
+msgid "Shown in the Current game tab. Nothing pops up over the game."
+msgstr "Şu anki oyun sekmesinde görünür. Oyunun üstüne hiçbir şey açılmaz."
+
+msgid "Warn me when someone in my game"
+msgstr "Oyunumdaki biri için uyar:"
+
+msgid "is on my Avoid list"
+msgstr "Uzak dur listemdeyse"
+
+msgid "has a VAC or game ban on record"
+msgstr "kaydında VAC ya da oyun banı varsa"
+
+msgid "A line in Activity and on the mini HUD, once per player and game. A ban may be from another game."
+msgstr "Etkinlik ve mini HUD'da bir satır; her oyuncu için oyun başına bir kez. Ban başka bir oyundan olabilir."
+
+msgid "Play a short sound too"
+msgstr "Kısa bir ses de çal"
+
+msgid "Volume"
+msgstr "Ses düzeyi"
+
+msgid "Test"
+msgstr "Dene"
+
+msgid "%d to rate"
+msgstr "%d karar bekliyor"
