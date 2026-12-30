@@ -1,0 +1,474 @@
+# Translation template for the addons feature of Left4Tools.
+#
+# To translate: copy this file to features\addons\locales\<code>.po (de.po, es.po, pt-BR.po...), fill in every msgstr,
+# put your language's name in X-Language-Name, then restart the tracker (or Settings > Appearance > Reload languages).
+# Keep %s, %d, %lld and \n exactly as they are, in the same order. An empty msgstr shows the English text.
+# Poedit (poedit.net) or any text editor that saves UTF-8 works.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: \n"
+"X-Language-Name: \n"
+"Last-Translator: \n"
+
+#: features/addons/main.lua:10 features/addons/main.lua:12
+msgid "Addons"
+msgstr ""
+
+#: features/addons/main.lua:12
+msgid "Conflicts"
+msgstr ""
+
+#: features/addons/main.lua:12
+msgid "Presets"
+msgstr ""
+
+#: features/addons/main.lua:12
+msgid "Find the culprit"
+msgstr ""
+
+#: features/addons/main.lua:13 features/addons/main.lua:338 features/addons/main.lua:474
+msgid "Name"
+msgstr ""
+
+#: features/addons/main.lua:13
+msgid "Size, biggest first"
+msgstr ""
+
+#: features/addons/main.lua:13 features/addons/main.lua:217
+msgid "Author"
+msgstr ""
+
+#: features/addons/main.lua:13
+msgid "On first"
+msgstr ""
+
+#: features/addons/main.lua:16
+msgid "The game is running. Close it first: it rewrites addonlist.txt itself."
+msgstr ""
+
+#: features/addons/main.lua:17
+msgid "The game folder wasn't found (Settings > Game files)."
+msgstr ""
+
+#: features/addons/main.lua:18
+msgid "addonlist.txt isn't in a form this understands, so it was left alone."
+msgstr ""
+
+#: features/addons/main.lua:19
+msgid "addonlist.txt can't be read."
+msgstr ""
+
+#: features/addons/main.lua:20
+msgid "addonlist.txt couldn't be written (is it read-only?)."
+msgstr ""
+
+#: features/addons/main.lua:21
+msgid "addonlist.txt changed meanwhile. Look again and repeat."
+msgstr ""
+
+#: features/addons/main.lua:22
+msgid "The addons-data folder next to Left4Tools can't be written."
+msgstr ""
+
+#: features/addons/main.lua:23
+msgid "An addon's name can't be written into addonlist.txt."
+msgstr ""
+
+#: features/addons/main.lua:24
+msgid "The presets file (addons-data\\presets.json) is damaged."
+msgstr ""
+
+#: features/addons/main.lua:25
+msgid "The saved search is damaged. Restore a backup under Presets."
+msgstr ""
+
+#: features/addons/main.lua:26
+msgid "A search for a broken addon is under way. Finish or stop it first."
+msgstr ""
+
+#: features/addons/main.lua:27
+msgid "No addon is on, so there is nothing to search."
+msgstr ""
+
+#: features/addons/main.lua:28
+msgid "That backup is damaged."
+msgstr ""
+
+#: features/addons/main.lua:29
+msgid "Another change is still being made."
+msgstr ""
+
+#: features/addons/main.lua:33
+msgid "weapon model or texture"
+msgstr ""
+
+#: features/addons/main.lua:33
+msgid "weapon sound"
+msgstr ""
+
+#: features/addons/main.lua:34
+msgid "survivor"
+msgstr ""
+
+#: features/addons/main.lua:34
+msgid "survivor voice or sound"
+msgstr ""
+
+#: features/addons/main.lua:35
+msgid "infected"
+msgstr ""
+
+#: features/addons/main.lua:35
+msgid "infected sound"
+msgstr ""
+
+#: features/addons/main.lua:36
+msgid "music"
+msgstr ""
+
+#: features/addons/main.lua:36
+msgid "sound"
+msgstr ""
+
+#: features/addons/main.lua:36
+msgid "script"
+msgstr ""
+
+#: features/addons/main.lua:36
+msgid "menus and HUD"
+msgstr ""
+
+#: features/addons/main.lua:36
+msgid "map"
+msgstr ""
+
+#: features/addons/main.lua:37
+msgid "effects"
+msgstr ""
+
+#: features/addons/main.lua:37
+msgid "objects"
+msgstr ""
+
+#: features/addons/main.lua:37
+msgid "textures"
+msgstr ""
+
+#: features/addons/main.lua:37
+msgid "game settings"
+msgstr ""
+
+#: features/addons/main.lua:38
+msgid "other files"
+msgstr ""
+
+#: features/addons/main.lua:189
+#, c-format
+msgid "%d addons, %d on"
+msgstr ""
+
+#: features/addons/main.lua:192
+msgid "Search"
+msgstr ""
+
+#: features/addons/main.lua:202
+msgid "Refresh"
+msgstr ""
+
+#: features/addons/main.lua:206 features/addons/main.lua:452
+msgid "Turn all off"
+msgstr ""
+
+#: features/addons/main.lua:210
+msgid "There are no addons in the game's addons folder."
+msgstr ""
+
+#: features/addons/main.lua:215
+msgid "On"
+msgstr ""
+
+#: features/addons/main.lua:216
+msgid "Title"
+msgstr ""
+
+#: features/addons/main.lua:218
+msgid "Version"
+msgstr ""
+
+#: features/addons/main.lua:219
+msgid "Size"
+msgstr ""
+
+#: features/addons/main.lua:237
+#, c-format
+msgid "%s (can't be read)"
+msgstr ""
+
+#: features/addons/main.lua:248
+msgid "Open"
+msgstr ""
+
+#: features/addons/main.lua:262
+msgid "Files that more than one addon that is on has. Which addon the game takes them from isn't known here: if something looks or sounds wrong, turn one of them off."
+msgstr ""
+
+#: features/addons/main.lua:265
+msgid "Check again"
+msgstr ""
+
+#: features/addons/main.lua:269
+msgid "Also show identical copies (harmless)"
+msgstr ""
+
+#: features/addons/main.lua:273
+#, c-format
+msgid "%d addons can't be read and were left out."
+msgstr ""
+
+#: features/addons/main.lua:293
+#, c-format
+msgid "Different files: %s"
+msgstr ""
+
+#: features/addons/main.lua:294
+#, c-format
+msgid "and %d identical ones"
+msgstr ""
+
+#: features/addons/main.lua:296
+#, c-format
+msgid "Identical copies, harmless: %s"
+msgstr ""
+
+#: features/addons/main.lua:299
+msgid "Hide"
+msgstr ""
+
+#: features/addons/main.lua:299
+msgid "Details"
+msgstr ""
+
+#: features/addons/main.lua:313 features/addons/main.lua:446
+#, c-format
+msgid "... and %d more"
+msgstr ""
+
+#: features/addons/main.lua:319
+msgid "No conflicts between the addons that are on."
+msgstr ""
+
+#: features/addons/main.lua:328
+msgid "before a search"
+msgstr ""
+
+#: features/addons/main.lua:328
+msgid "before a restore"
+msgstr ""
+
+#: features/addons/main.lua:328
+msgid "first change of the day"
+msgstr ""
+
+#: features/addons/main.lua:335
+msgid "A preset remembers which addons are on and off. Addons you get after saving one are left as they are."
+msgstr ""
+
+#: features/addons/main.lua:341
+msgid "Save the current set"
+msgstr ""
+
+#: features/addons/main.lua:347
+msgid "Preset"
+msgstr ""
+
+#: features/addons/main.lua:348
+msgid "Addons on"
+msgstr ""
+
+#: features/addons/main.lua:361
+msgid "Apply..."
+msgstr ""
+
+#: features/addons/main.lua:365
+msgid "Rename..."
+msgstr ""
+
+#: features/addons/main.lua:367 features/addons/main.lua:482
+msgid "Delete"
+msgstr ""
+
+#: features/addons/main.lua:374
+msgid "Backups of addonlist.txt"
+msgstr ""
+
+#: features/addons/main.lua:376
+msgid "None yet: one is made before the first change of a day."
+msgstr ""
+
+#: features/addons/main.lua:381
+msgid "Restore..."
+msgstr ""
+
+#: features/addons/main.lua:394
+#, c-format
+msgid "Found it: %s"
+msgstr ""
+
+#: features/addons/main.lua:396
+msgid "Your addons are as before. Turn this one off in the list, or replace it."
+msgstr ""
+
+#: features/addons/main.lua:398
+#, c-format
+msgid "%s is part of it, but doesn't break the game by itself."
+msgstr ""
+
+#: features/addons/main.lua:399
+msgid "It takes two or more addons together, and this search can't pin down the others. Turning that one off should stop the problem. Your addons are as before."
+msgstr ""
+
+#: features/addons/main.lua:401
+msgid "It isn't one of your addons: the problem stayed with all of them off."
+msgstr ""
+
+#: features/addons/main.lua:402
+msgid "Your addons are as before. Look elsewhere: the game files (Steam can verify them), the server, or your settings."
+msgstr ""
+
+#: features/addons/main.lua:404
+msgid "OK"
+msgstr ""
+
+#: features/addons/main.lua:410
+msgid "Something breaks or crashes your game and you don't know which addon? This turns some of them off, you try the game, and answer whether it is still broken. Your set is put back at the end, or when you stop."
+msgstr ""
+
+#: features/addons/main.lua:411
+msgid "Each round: close the game before you answer, then start it and try again."
+msgstr ""
+
+#: features/addons/main.lua:413
+#, c-format
+msgid "Start with the %d addons that are on"
+msgstr ""
+
+#: features/addons/main.lua:420
+msgid "First check: all your addons are now off."
+msgstr ""
+
+#: features/addons/main.lua:422
+#, c-format
+msgid "Last check: only %s is on now."
+msgstr ""
+
+#: features/addons/main.lua:424
+#, c-format
+msgid "%d suspects left. %d of your %d addons are off for this round."
+msgstr ""
+
+#: features/addons/main.lua:426
+msgid "Start the game and try what was broken. Then close the game and answer."
+msgstr ""
+
+#: features/addons/main.lua:428
+msgid "Is it still broken?"
+msgstr ""
+
+#: features/addons/main.lua:430
+msgid "Yes"
+msgstr ""
+
+#: features/addons/main.lua:432
+msgid "No"
+msgstr ""
+
+#: features/addons/main.lua:434
+msgid "Stop and put my addons back"
+msgstr ""
+
+#: features/addons/main.lua:450
+msgid "Turn all addons off?"
+msgstr ""
+
+#: features/addons/main.lua:451
+msgid "Every addon will be off. A preset or a backup brings them back."
+msgstr ""
+
+#: features/addons/main.lua:454
+msgid "Apply this preset?"
+msgstr ""
+
+#: features/addons/main.lua:456
+#, c-format
+msgid "Turned on: %d"
+msgstr ""
+
+#: features/addons/main.lua:458
+#, c-format
+msgid "Turned off: %d"
+msgstr ""
+
+#: features/addons/main.lua:461
+#, c-format
+msgid "In the preset but not installed: %d"
+msgstr ""
+
+#: features/addons/main.lua:465
+#, c-format
+msgid "Newer than the preset, left as they are: %d"
+msgstr ""
+
+#: features/addons/main.lua:469
+msgid "Apply"
+msgstr ""
+
+#: features/addons/main.lua:473
+msgid "Rename preset"
+msgstr ""
+
+#: features/addons/main.lua:476
+msgid "Rename"
+msgstr ""
+
+#: features/addons/main.lua:480
+msgid "Delete preset?"
+msgstr ""
+
+#: features/addons/main.lua:484
+msgid "Restore this backup?"
+msgstr ""
+
+#: features/addons/main.lua:486
+msgid "addonlist.txt becomes what it was then. What it is now is backed up first."
+msgstr ""
+
+#: features/addons/main.lua:487
+msgid "Restore"
+msgstr ""
+
+#: features/addons/main.lua:502
+msgid "Cancel"
+msgstr ""
+
+#: features/addons/main.lua:533
+msgid "A search for a broken addon is under way: your addons are not as you set them."
+msgstr ""
+
+#: features/addons/main.lua:535
+msgid "Put my addons back"
+msgstr ""
+
+#: features/addons/main.lua:539
+msgid "The game is running: close it to change which addons are on."
+msgstr ""
+
+#: features/addons/main.lua:542
+msgid "The addons program failed."
+msgstr ""
+
+#: features/addons/main.lua:548
+#, c-format
+msgid "Reading addons... %d / %d"
+msgstr ""
+

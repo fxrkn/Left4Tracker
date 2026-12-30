@@ -1,0 +1,469 @@
+# Addons feature of Left4Tools: Türkçe translation.
+# Made from template.pot (tools\make-pot.ps1 -Feature addons). Keep %s, %d and \n as they are.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: tr\n"
+"X-Language-Name: Türkçe\n"
+"Last-Translator: \n"
+
+#: features/addons/main.lua:10 features/addons/main.lua:12
+msgid "Addons"
+msgstr "Eklentiler"
+
+#: features/addons/main.lua:12
+msgid "Conflicts"
+msgstr "Çakışmalar"
+
+#: features/addons/main.lua:12
+msgid "Presets"
+msgstr "Hazır setler"
+
+#: features/addons/main.lua:12
+msgid "Find the culprit"
+msgstr "Bozanı bul"
+
+#: features/addons/main.lua:13 features/addons/main.lua:338 features/addons/main.lua:474
+msgid "Name"
+msgstr "Ad"
+
+#: features/addons/main.lua:13
+msgid "Size, biggest first"
+msgstr "Boyut, büyükten küçüğe"
+
+#: features/addons/main.lua:13 features/addons/main.lua:217
+msgid "Author"
+msgstr "Yapan"
+
+#: features/addons/main.lua:13
+msgid "On first"
+msgstr "Açıklar önce"
+
+#: features/addons/main.lua:16
+msgid "The game is running. Close it first: it rewrites addonlist.txt itself."
+msgstr "Oyun çalışıyor. Önce kapat: addonlist.txt dosyasını kendisi yeniden yazıyor."
+
+#: features/addons/main.lua:17
+msgid "The game folder wasn't found (Settings > Game files)."
+msgstr "Oyun klasörü bulunamadı (Ayarlar > Oyun dosyaları)."
+
+#: features/addons/main.lua:18
+msgid "addonlist.txt isn't in a form this understands, so it was left alone."
+msgstr "addonlist.txt tanınan biçimde değil, bu yüzden dokunulmadı."
+
+#: features/addons/main.lua:19
+msgid "addonlist.txt can't be read."
+msgstr "addonlist.txt okunamıyor."
+
+#: features/addons/main.lua:20
+msgid "addonlist.txt couldn't be written (is it read-only?)."
+msgstr "addonlist.txt yazılamadı (salt okunur olabilir mi?)."
+
+#: features/addons/main.lua:21
+msgid "addonlist.txt changed meanwhile. Look again and repeat."
+msgstr "addonlist.txt bu arada değişti. Bir daha bakıp tekrarla."
+
+#: features/addons/main.lua:22
+msgid "The addons-data folder next to Left4Tools can't be written."
+msgstr "Left4Tools'un yanındaki addons-data klasörüne yazılamıyor."
+
+#: features/addons/main.lua:23
+msgid "An addon's name can't be written into addonlist.txt."
+msgstr "Bir eklentinin adı addonlist.txt dosyasına yazılamıyor."
+
+#: features/addons/main.lua:24
+msgid "The presets file (addons-data\\presets.json) is damaged."
+msgstr "Hazır set dosyası (addons-data\\presets.json) bozuk."
+
+#: features/addons/main.lua:25
+msgid "The saved search is damaged. Restore a backup under Presets."
+msgstr "Kayıtlı arama bozuk. Hazır setler'in altından bir yedeği geri yükle."
+
+#: features/addons/main.lua:26
+msgid "A search for a broken addon is under way. Finish or stop it first."
+msgstr "Bozan eklentiyi arama sürüyor. Önce bitir ya da durdur."
+
+#: features/addons/main.lua:27
+msgid "No addon is on, so there is nothing to search."
+msgstr "Açık eklenti yok, aranacak bir şey de yok."
+
+#: features/addons/main.lua:28
+msgid "That backup is damaged."
+msgstr "Bu yedek bozuk."
+
+#: features/addons/main.lua:29
+msgid "Another change is still being made."
+msgstr "Başka bir değişiklik hâlâ yapılıyor."
+
+#: features/addons/main.lua:33
+msgid "weapon model or texture"
+msgstr "silah modeli ya da kaplaması"
+
+#: features/addons/main.lua:33
+msgid "weapon sound"
+msgstr "silah sesi"
+
+#: features/addons/main.lua:34
+msgid "survivor"
+msgstr "hayatta kalan"
+
+#: features/addons/main.lua:34
+msgid "survivor voice or sound"
+msgstr "hayatta kalan sesi"
+
+#: features/addons/main.lua:35
+msgid "infected"
+msgstr "enfekte"
+
+#: features/addons/main.lua:35
+msgid "infected sound"
+msgstr "enfekte sesi"
+
+#: features/addons/main.lua:36
+msgid "music"
+msgstr "müzik"
+
+#: features/addons/main.lua:36
+msgid "sound"
+msgstr "ses"
+
+#: features/addons/main.lua:36
+msgid "script"
+msgstr "script"
+
+#: features/addons/main.lua:36
+msgid "menus and HUD"
+msgstr "menüler ve HUD"
+
+#: features/addons/main.lua:36
+msgid "map"
+msgstr "harita"
+
+#: features/addons/main.lua:37
+msgid "effects"
+msgstr "efektler"
+
+#: features/addons/main.lua:37
+msgid "objects"
+msgstr "nesneler"
+
+#: features/addons/main.lua:37
+msgid "textures"
+msgstr "kaplamalar"
+
+#: features/addons/main.lua:37
+msgid "game settings"
+msgstr "oyun ayarları"
+
+#: features/addons/main.lua:38
+msgid "other files"
+msgstr "diğer dosyalar"
+
+#: features/addons/main.lua:189
+#, c-format
+msgid "%d addons, %d on"
+msgstr "%d eklenti, %d açık"
+
+#: features/addons/main.lua:192
+msgid "Search"
+msgstr "Ara"
+
+#: features/addons/main.lua:202
+msgid "Refresh"
+msgstr "Yenile"
+
+#: features/addons/main.lua:206 features/addons/main.lua:452
+msgid "Turn all off"
+msgstr "Hepsini kapat"
+
+#: features/addons/main.lua:210
+msgid "There are no addons in the game's addons folder."
+msgstr "Oyunun addons klasöründe eklenti yok."
+
+#: features/addons/main.lua:215
+msgid "On"
+msgstr "Açık"
+
+#: features/addons/main.lua:216
+msgid "Title"
+msgstr "Başlık"
+
+#: features/addons/main.lua:218
+msgid "Version"
+msgstr "Sürüm"
+
+#: features/addons/main.lua:219
+msgid "Size"
+msgstr "Boyut"
+
+#: features/addons/main.lua:237
+#, c-format
+msgid "%s (can't be read)"
+msgstr "%s (okunamıyor)"
+
+#: features/addons/main.lua:248
+msgid "Open"
+msgstr "Aç"
+
+#: features/addons/main.lua:262
+msgid "Files that more than one addon that is on has. Which addon the game takes them from isn't known here: if something looks or sounds wrong, turn one of them off."
+msgstr "Açık eklentilerden birden fazlasında bulunan dosyalar. Oyunun bunları hangisinden aldığı burada bilinmiyor: bir şey yanlış görünüyor ya da duyuluyorsa birini kapat."
+
+#: features/addons/main.lua:265
+msgid "Check again"
+msgstr "Yeniden bak"
+
+#: features/addons/main.lua:269
+msgid "Also show identical copies (harmless)"
+msgstr "Aynı kopyaları da göster (zararsız)"
+
+#: features/addons/main.lua:273
+#, c-format
+msgid "%d addons can't be read and were left out."
+msgstr "%d eklenti okunamadığı için hesaba katılmadı."
+
+#: features/addons/main.lua:293
+#, c-format
+msgid "Different files: %s"
+msgstr "Farklı dosyalar: %s"
+
+#: features/addons/main.lua:294
+#, c-format
+msgid "and %d identical ones"
+msgstr "ve %d tane aynısı"
+
+#: features/addons/main.lua:296
+#, c-format
+msgid "Identical copies, harmless: %s"
+msgstr "Aynı kopyalar, zararsız: %s"
+
+#: features/addons/main.lua:299
+msgid "Hide"
+msgstr "Gizle"
+
+#: features/addons/main.lua:299
+msgid "Details"
+msgstr "Ayrıntılar"
+
+#: features/addons/main.lua:313 features/addons/main.lua:446
+#, c-format
+msgid "... and %d more"
+msgstr "... ve %d tane daha"
+
+#: features/addons/main.lua:319
+msgid "No conflicts between the addons that are on."
+msgstr "Açık eklentiler arasında çakışma yok."
+
+#: features/addons/main.lua:328
+msgid "before a search"
+msgstr "aramadan önce"
+
+#: features/addons/main.lua:328
+msgid "before a restore"
+msgstr "geri yüklemeden önce"
+
+#: features/addons/main.lua:328
+msgid "first change of the day"
+msgstr "günün ilk değişikliği"
+
+#: features/addons/main.lua:335
+msgid "A preset remembers which addons are on and off. Addons you get after saving one are left as they are."
+msgstr "Hazır set hangi eklentilerin açık ve kapalı olduğunu saklar. Seti kaydettikten sonra aldığın eklentilere dokunulmaz."
+
+#: features/addons/main.lua:341
+msgid "Save the current set"
+msgstr "Şu anki seti kaydet"
+
+#: features/addons/main.lua:347
+msgid "Preset"
+msgstr "Set"
+
+#: features/addons/main.lua:348
+msgid "Addons on"
+msgstr "Açık sayısı"
+
+#: features/addons/main.lua:361
+msgid "Apply..."
+msgstr "Uygula..."
+
+#: features/addons/main.lua:365
+msgid "Rename..."
+msgstr "Adlandır..."
+
+#: features/addons/main.lua:367 features/addons/main.lua:482
+msgid "Delete"
+msgstr "Sil"
+
+#: features/addons/main.lua:374
+msgid "Backups of addonlist.txt"
+msgstr "addonlist.txt yedekleri"
+
+#: features/addons/main.lua:376
+msgid "None yet: one is made before the first change of a day."
+msgstr "Henüz yok: günün ilk değişikliğinden önce bir tane alınır."
+
+#: features/addons/main.lua:381
+msgid "Restore..."
+msgstr "Geri yükle..."
+
+#: features/addons/main.lua:394
+#, c-format
+msgid "Found it: %s"
+msgstr "Bulundu: %s"
+
+#: features/addons/main.lua:396
+msgid "Your addons are as before. Turn this one off in the list, or replace it."
+msgstr "Eklentilerin eski haline döndü. Bunu listeden kapat ya da yenisiyle değiştir."
+
+#: features/addons/main.lua:398
+#, c-format
+msgid "%s is part of it, but doesn't break the game by itself."
+msgstr "%s işin içinde, ama oyunu tek başına bozmuyor."
+
+#: features/addons/main.lua:399
+msgid "It takes two or more addons together, and this search can't pin down the others. Turning that one off should stop the problem. Your addons are as before."
+msgstr "Sorun iki ya da daha çok eklenti bir arada olunca çıkıyor; bu arama diğerlerini belirleyemiyor. Bunu kapatmak sorunu durdurmalı. Eklentilerin eski haline döndü."
+
+#: features/addons/main.lua:401
+msgid "It isn't one of your addons: the problem stayed with all of them off."
+msgstr "Sorun eklentilerinden birinde değil: hepsi kapalıyken de sürdü."
+
+#: features/addons/main.lua:402
+msgid "Your addons are as before. Look elsewhere: the game files (Steam can verify them), the server, or your settings."
+msgstr "Eklentilerin eski haline döndü. Başka yere bak: oyun dosyaları (Steam doğrulayabilir), sunucu ya da ayarların."
+
+#: features/addons/main.lua:404
+msgid "OK"
+msgstr "Tamam"
+
+#: features/addons/main.lua:410
+msgid "Something breaks or crashes your game and you don't know which addon? This turns some of them off, you try the game, and answer whether it is still broken. Your set is put back at the end, or when you stop."
+msgstr "Bir eklenti oyunu bozuyor ya da çökertiyor ama hangisi olduğunu bilmiyor musun? Burası bir kısmını kapatır, sen oyunu dener ve sorunun sürüp sürmediğini söylersin. Sonunda ya da durdurduğunda eski setin geri gelir."
+
+#: features/addons/main.lua:411
+msgid "Each round: close the game before you answer, then start it and try again."
+msgstr "Her turda: cevap vermeden önce oyunu kapat, sonra açıp yeniden dene."
+
+#: features/addons/main.lua:413
+#, c-format
+msgid "Start with the %d addons that are on"
+msgstr "Açık olan %d eklentiyle başla"
+
+#: features/addons/main.lua:420
+msgid "First check: all your addons are now off."
+msgstr "İlk kontrol: şu an bütün eklentilerin kapalı."
+
+#: features/addons/main.lua:422
+#, c-format
+msgid "Last check: only %s is on now."
+msgstr "Son kontrol: şu an yalnızca %s açık."
+
+#: features/addons/main.lua:424
+#, c-format
+msgid "%d suspects left. %d of your %d addons are off for this round."
+msgstr "%d şüpheli kaldı. Bu turda %d eklenti kapalı (toplam %d)."
+
+#: features/addons/main.lua:426
+msgid "Start the game and try what was broken. Then close the game and answer."
+msgstr "Oyunu aç ve bozuk olan şeyi dene. Sonra oyunu kapatıp cevap ver."
+
+#: features/addons/main.lua:428
+msgid "Is it still broken?"
+msgstr "Hâlâ bozuk mu?"
+
+#: features/addons/main.lua:430
+msgid "Yes"
+msgstr "Evet"
+
+#: features/addons/main.lua:432
+msgid "No"
+msgstr "Hayır"
+
+#: features/addons/main.lua:434
+msgid "Stop and put my addons back"
+msgstr "Durdur ve eklentilerimi geri getir"
+
+#: features/addons/main.lua:450
+msgid "Turn all addons off?"
+msgstr "Bütün eklentiler kapatılsın mı?"
+
+#: features/addons/main.lua:451
+msgid "Every addon will be off. A preset or a backup brings them back."
+msgstr "Bütün eklentiler kapanacak. Bir hazır set ya da yedek geri getirir."
+
+#: features/addons/main.lua:454
+msgid "Apply this preset?"
+msgstr "Bu set uygulansın mı?"
+
+#: features/addons/main.lua:456
+#, c-format
+msgid "Turned on: %d"
+msgstr "Açılacak: %d"
+
+#: features/addons/main.lua:458
+#, c-format
+msgid "Turned off: %d"
+msgstr "Kapanacak: %d"
+
+#: features/addons/main.lua:461
+#, c-format
+msgid "In the preset but not installed: %d"
+msgstr "Sette olup kurulu olmayan: %d"
+
+#: features/addons/main.lua:465
+#, c-format
+msgid "Newer than the preset, left as they are: %d"
+msgstr "Setten sonra gelen, olduğu gibi kalacak: %d"
+
+#: features/addons/main.lua:469
+msgid "Apply"
+msgstr "Uygula"
+
+#: features/addons/main.lua:473
+msgid "Rename preset"
+msgstr "Seti adlandır"
+
+#: features/addons/main.lua:476
+msgid "Rename"
+msgstr "Adlandır"
+
+#: features/addons/main.lua:480
+msgid "Delete preset?"
+msgstr "Set silinsin mi?"
+
+#: features/addons/main.lua:484
+msgid "Restore this backup?"
+msgstr "Bu yedek geri yüklensin mi?"
+
+#: features/addons/main.lua:486
+msgid "addonlist.txt becomes what it was then. What it is now is backed up first."
+msgstr "addonlist.txt o günkü haline döner. Şu anki hali önce yedeklenir."
+
+#: features/addons/main.lua:487
+msgid "Restore"
+msgstr "Geri yükle"
+
+#: features/addons/main.lua:502
+msgid "Cancel"
+msgstr "Vazgeç"
+
+#: features/addons/main.lua:533
+msgid "A search for a broken addon is under way: your addons are not as you set them."
+msgstr "Bozan eklentiyi arama sürüyor: eklentilerin senin ayarladığın gibi değil."
+
+#: features/addons/main.lua:535
+msgid "Put my addons back"
+msgstr "Eklentilerimi geri getir"
+
+#: features/addons/main.lua:539
+msgid "The game is running: close it to change which addons are on."
+msgstr "Oyun çalışıyor: eklentileri açıp kapatmak için kapat."
+
+#: features/addons/main.lua:542
+msgid "The addons program failed."
+msgstr "Eklenti programı hata verdi."
+
+#: features/addons/main.lua:548
+#, c-format
+msgid "Reading addons... %d / %d"
+msgstr "Eklentiler okunuyor... %d / %d"

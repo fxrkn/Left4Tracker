@@ -21,9 +21,10 @@ static bool ReadPod(const std::string& buf, size_t& pos, T& out) {
     return true;
 }
 
-bool VpkArchive::Open(const std::string& path) {
+bool VpkArchive::Open(const std::string& path, uint32_t maxTree, size_t maxEntries) {
     path_ = path;
     entries_.clear();
+    complete_ = false;
     std::ifstream in(Widen(path), std::ios::binary);
     if (!in) return false;
 
@@ -32,7 +33,7 @@ bool VpkArchive::Open(const std::string& path) {
     if (!in || header[0] != 0x55AA1234 || (header[1] != 1 && header[1] != 2)) return false;
     uint32_t treeSize = header[2];
     uint64_t headerSize = header[1] == 2 ? 28 : 12;
-    if (treeSize == 0 || treeSize > 256u * 1024 * 1024) return false;
+    if (treeSize == 0 || treeSize > maxTree) return false;
     in.seekg(0, std::ios::end);
     if (headerSize + treeSize > (uint64_t)in.tellg()) return false;
 
@@ -65,12 +66,22 @@ bool VpkArchive::Open(const std::string& path) {
                 e.length = length;
                 e.preload.assign(tree, pos, preloadSize);
                 pos += preloadSize;
+                e.crc = crc;
+                if (entries_.size() >= maxEntries) return false;
                 std::string full = (dir == " " ? "" : dir + "/") + name + "." + ext;
                 entries_[ToLowerAscii(full)] = std::move(e);
             }
+            if (!name.empty()) return true;   // cut off in the middle: what was read stays
         }
+        if (!dir.empty()) return true;
     }
+    complete_ = ext.empty() && pos > 0 && tree[pos - 1] == '\0';
     return true;
+}
+
+uint64_t VpkArchive::Size(const std::string& path) const {
+    auto it = entries_.find(ToLowerAscii(path));
+    return it == entries_.end() ? 0 : (uint64_t)it->second.preload.size() + it->second.length;
 }
 
 bool VpkArchive::Read(const std::string& path, std::string& out) const {
