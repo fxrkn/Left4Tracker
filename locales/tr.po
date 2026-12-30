@@ -1737,3 +1737,9 @@ msgstr "Oyunu Başlat"
 #: src/main.cpp
 msgid "Starting..."
 msgstr "Başlatılıyor..."
+
+msgid "Launch options (in Steam)"
+msgstr "Başlatma seçenekleri (Steam'de)"
+
+msgid "Library page (in Steam)"
+msgstr "Kütüphane sayfası (Steam'de)"

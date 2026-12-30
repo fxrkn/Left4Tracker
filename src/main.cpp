@@ -3,6 +3,7 @@
 // It reads the game's own `status` command through the netcon port (-netconport); it never touches game memory.
 
 #include "imgui.h"
+#include "imgui_internal.h"   // ShadeVertsLinearColorGradientKeepAlpha
 #include "imgui_impl_dx11.h"
 #include "imgui_impl_win32.h"
 
@@ -947,28 +948,68 @@ static void DrawStartGame(App& a, const ImVec2& pos, const ImVec2& size) {
     }
 
     const bool starting = NowSec() < g_startingUntil;
-    const char* label = starting ? T("Starting...###startgame") : T("Start Game###startgame");
-    const float width = std::max(S(180), ImGui::CalcTextSize(label, nullptr, true).x + S(48));
-    ImGui::SetCursorScreenPos(ImVec2(b0.x - S(10) - width, b0.y));
-    // Steam's play-button green in every theme: it means "start"
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.24f, 0.54f, 0.13f, 1.0f));
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.30f, 0.66f, 0.17f, 1.0f));
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.20f, 0.45f, 0.11f, 1.0f));
-    ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 1));
+    const char* label = starting ? T("Starting...") : T("Start Game");
+    ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * 1.25f);
+    const ImVec2 ts = ImGui::CalcTextSize(label);
+    const float icon = S(13), gap = S(12), arrowW = S(26);
+    const float width = std::max(S(190), ts.x + (starting ? 0 : icon + gap) + S(48));
+    const ImVec2 p0(b0.x - S(12) - arrowW - S(2) - width, b0.y), p1(p0.x + width, b1.y);
+    const ImVec2 q0(p1.x + S(2), b0.y), q1(q0.x + arrowW, b1.y);
+    // Like Steam's play button, in every theme: green from left to right, brighter under the mouse
+    auto part = [&](const ImVec2& from, const ImVec2& to, bool hovered, bool held, ImDrawFlags corners) {
+        const float k = starting ? 0.55f : held ? 0.88f : hovered ? 1.12f : 1.0f;
+        auto green = [&](int red, int grn, int blu) {
+            return IM_COL32(std::min(255, (int)(red * k)), std::min(255, (int)(grn * k)), std::min(255, (int)(blu * k)), 255);
+        };
+        const int first = dl->VtxBuffer.Size;
+        dl->AddRectFilled(from, to, IM_COL32_WHITE, S(2), corners);
+        ImGui::ShadeVertsLinearColorGradientKeepAlpha(dl, first, dl->VtxBuffer.Size, p0, ImVec2(p0.x + width * 0.9f, p0.y),
+                                                      green(0x5c, 0xce, 0x28), green(0x19, 0xb1, 0x4e));
+    };
     ImGui::BeginDisabled(starting);
-    if (ImGui::Button(label, ImVec2(width, height))) {
-        g_startingUntil = NowSec() + 90;   // Steam may update or sync first; after that, offer it again
-#ifdef UI_TEST
-        if (const char* log = getenv("TRACKER_TEST_LAUNCHLOG"))   // a test never starts the game
-            std::ofstream(log, std::ios::app) << kLaunchUrl << "\n";
-#else
-        OpenUrl(kLaunchUrl);
-#endif
-    }
+    ImGui::SetCursorScreenPos(p0);
+    const bool start = ImGui::InvisibleButton("startgame", ImVec2(width, height));
+    part(p0, p1, ImGui::IsItemHovered(), ImGui::IsItemActive(), ImDrawFlags_RoundCornersLeft);
+    ImGui::SetCursorScreenPos(q0);
+    if (ImGui::InvisibleButton("startmenu", ImVec2(arrowW, height))) ImGui::OpenPopup("startmenu");
+    part(q0, q1, ImGui::IsItemHovered(), ImGui::IsItemActive(), ImDrawFlags_RoundCornersRight);
     ImGui::EndDisabled();
-    ImGui::PopStyleColor(4);
-}
 
+    const float middle = (p0.y + p1.y) * 0.5f;
+    const ImU32 white = IM_COL32(255, 255, 255, starting ? 170 : 255);
+    float x = p0.x + (width - ts.x - (starting ? 0 : icon + gap)) * 0.5f;
+    if (!starting) {
+        dl->AddTriangleFilled(ImVec2(x, middle - icon * 0.56f), ImVec2(x + icon, middle), ImVec2(x, middle + icon * 0.56f),
+                              IM_COL32(0xc4, 0xfa, 0xc8, 255));
+        x += icon + gap;
+    }
+    dl->AddText(ImVec2(x, middle - ts.y * 0.5f), white, label);
+    ImGui::PopFont();
+    const float ax = (q0.x + q1.x) * 0.5f;
+    dl->AddTriangleFilled(ImVec2(ax - S(5), middle - S(2)), ImVec2(ax + S(5), middle - S(2)), ImVec2(ax, middle + S(3)), white);
+
+    auto open = [](const char* url) {
+#ifdef UI_TEST
+        if (const char* log = getenv("TRACKER_TEST_LAUNCHLOG"))   // a test never opens Steam or the game
+            std::ofstream(log, std::ios::app) << url << "\n";
+#else
+        OpenUrl(url);
+#endif
+    };
+    if (start) {
+        g_startingUntil = NowSec() + 90;   // Steam may update or sync first; after that, offer it again
+        open(kLaunchUrl);
+    }
+#ifdef UI_TEST
+    if (getenv("TRACKER_TEST_STARTMENU") && !ImGui::IsPopupOpen("startmenu")) ImGui::OpenPopup("startmenu");
+#endif
+    ImGui::SetNextWindowPos(ImVec2(q1.x, q0.y - S(4)), ImGuiCond_Always, ImVec2(1, 1));
+    if (ImGui::BeginPopup("startmenu")) {
+        if (ImGui::MenuItem(T("Launch options (in Steam)"))) open("steam://gameproperties/550");
+        if (ImGui::MenuItem(T("Library page (in Steam)"))) open("steam://nav/games/details/550");
+        ImGui::EndPopup();
+    }
+}
 static void DrawStatusBar(App& a) {
     bool fresh = a.lobby.updated > 0 && NowUnix() - a.lobby.updated <= a.cfg.pollSeconds * 3 + 5;
     bool joining = a.lobby.joiningAt > 0 && NowUnix() - a.lobby.joiningAt <= 90;
